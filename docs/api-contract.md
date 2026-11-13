@@ -1,6 +1,6 @@
 # Contrato de la API - SilkRoad Estética (Etapa 2)
 
-Versión: borrador 0.1 (12/11/2026) - propuesto por David, pendiente de revisión de JP.
+Versión: 1.0 (12/11/2026) - propuesto por David, revisado y aprobado por JP (sección 13).
 
 Este documento es la especificación de la API REST entre el frontend (React) y el backend
 (Django + Django REST Framework). Cuando esté implementada, la documentación navegable se
@@ -541,11 +541,14 @@ Esta tabla es la base de la matriz de pruebas de permisos (RF-26).
 
 ---
 
-## 13. Decisiones abiertas para revisar con JP
+## 13. Decisiones de la revisión (JP, 12/11/2026)
 
-1. Nombres de campos en español (para calzar con el Modelo de Datos) vs. inglés.
-2. JWT guardado en memoria + refresh en localStorage, o ambos en localStorage. Afecta solo
-   al frontend.
-3. ¿El frontend necesita algún endpoint agregado para alguna pantalla del prototipo de Figma
-   que no esté aquí?
-4. Tamaño de página por defecto (20).
+| # | Pregunta | Decisión |
+|---|---|---|
+| 1 | Nombres de campos en español o en inglés | **Español**, siguiendo el Modelo de Datos. |
+| 2 | Dónde guarda el frontend los tokens | **Token de acceso en memoria y token de refresco en localStorage.** Al recargar la página, el frontend usa el refresh para pedir un nuevo access (`POST /auth/refresh`). |
+| 3 | Endpoints faltantes para las pantallas del prototipo de Figma | **Ninguno.** El contrato cubre todas las pantallas. |
+| 4 | Tamaño de página por defecto | **20** (máximo 100). |
+
+Con esto el contrato queda aprobado como versión 1.0 para la Etapa 2. Cualquier cambio
+posterior se hace primero aquí y se registra en `docs/registro-cambios-arquitectonicos.md`.

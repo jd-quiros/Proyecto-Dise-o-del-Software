@@ -63,8 +63,13 @@ y defender el resultado, como exige el curso.
 | Base de datos | El SQL lo diseña Carlos y se traduce a modelos y migraciones de Django; las migraciones son la fuente de verdad | Evita dos versiones del esquema que se desincronicen. |
 | Pagos | Pasarela simulada detrás de un adaptador, con webhook firmado | Permite demostrar idempotencia y deduplicación (ADR-003) sin depender de un proveedor externo; se puede reemplazar por ONVO Pay en la Etapa 3. |
 
-**Modificaciones realizadas:** pendientes. Los borradores se suben a revisión mediante un
-Pull Request; los cambios que surjan de la revisión del equipo se anotarán aquí.
+**Modificaciones realizadas:**
+- Revisión del contrato de la API por JP (12/11/2026): se confirmaron los nombres de campos
+  en español, el almacenamiento de tokens (acceso en memoria, refresco en localStorage), que
+  no faltan endpoints para las pantallas del prototipo y el tamaño de página de 20. El
+  contrato pasó de borrador 0.1 a versión 1.0 (sección 13).
+- Se corrigió un conteo esperado en el caso de prueba 1 del DSL, detectado al revisar el
+  documento.
 
 **Validación realizada:**
 - Se verificó que cada endpoint del contrato esté asociado a un requerimiento funcional
@@ -73,3 +78,35 @@ Pull Request; los cambios que surjan de la revisión del equipo se anotarán aqu
   arquitectura (ADR-001 a ADR-003) con los documentos de la Etapa 1.
 - Revisión cruzada en el Pull Request: JP revisa el contrato de la API y Carlos revisa los
   cambios al modelo que propone el DSL.
+
+---
+
+## Sesión 2 - 12/11/2026 - Esqueleto del backend, entorno local y pendientes
+
+**Herramienta:** Claude (Anthropic), modelo Claude Opus 5.5.
+
+**Propósito:**
+- Generar el esqueleto del proyecto Django siguiendo la estructura de componentes del C4
+  nivel 3 (trabajo mecánico).
+- Preparar el entorno local reproducible (PostgreSQL con Docker) y su documentación.
+- Iniciar el registro de cambios arquitectónicos.
+- Organizar la lista de pendientes de la Etapa 2 por componente.
+
+**Prompt o especificación relevante (resumen):**
+- "Armá el esqueleto de Django con una app por módulo de la arquitectura."
+- "Dejá listo el entorno para levantar el backend y el registro de cambios."
+- "Dejá el to do list completo de lo que falta de la Etapa 2, por componente."
+
+**Resultado obtenido:**
+- `backend/` con una app por componente del C4 nivel 3, capas presentación / aplicación /
+  persistencia, configuración por variables de entorno, JWT, Argon2id y Swagger.
+- `docker-compose.yml` y `backend/README.md` con los pasos para levantar el entorno.
+- `docs/registro-cambios-arquitectonicos.md` con los cambios respecto a la Etapa 1.
+- `docs/pendientes-etapa-2.md` con la lista de trabajo restante por componente.
+
+**Modificaciones realizadas:** el estudiante definió la estructura por módulos, la
+convención de nombres en español y la decisión de no agregar capas adicionales
+(repositorios, interfaces genéricas) para evitar sobreingeniería.
+
+**Validación realizada:** `manage.py check` sin errores; migraciones iniciales aplicadas
+sobre PostgreSQL 16; `/api/docs/` y `/api/schema/` responden correctamente.

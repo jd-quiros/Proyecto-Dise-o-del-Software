@@ -1,0 +1,28 @@
+"""
+Rutas principales. Cada módulo expone sus endpoints bajo /api/v1/ (docs/api-contract.md).
+La documentación OpenAPI se genera en /api/schema/ y se navega en /api/docs/.
+"""
+
+from django.contrib import admin
+from django.urls import include, path
+from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+
+api_v1 = [
+    path("", include("apps.identidad.urls")),
+    path("", include("apps.catalogo.urls")),
+    path("", include("apps.citas.urls")),
+    path("", include("apps.agente.urls")),
+    path("", include("apps.pedidos.urls")),
+    path("", include("apps.inventario.urls")),
+    path("", include("apps.pagos.urls")),
+    path("", include("apps.administracion.urls")),
+    path("", include("apps.auditoria.urls")),
+    path("", include("apps.importacion.urls")),
+]
+
+urlpatterns = [
+    path("django-admin/", admin.site.urls),
+    path("api/v1/", include(api_v1)),
+    path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
+    path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+]

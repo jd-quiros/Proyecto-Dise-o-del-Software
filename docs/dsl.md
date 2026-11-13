@@ -194,7 +194,7 @@ llama el endpoint `PUT /admin/horario`.
 
 | # | Entrada | Resultado esperado |
 |---|---|---|
-| 1 | El ejemplo de la sección 1 | válido, 10 + 1 filas de horario, 3 bloqueos |
+| 1 | El ejemplo de la sección 1 | válido: 11 filas en `HORARIO_ATENCION` (10 de lunes a viernes + 1 de sábado) y 4 en `BLOQUEO_AGENDA` (2 feriados, 2 bloqueos) |
 | 2 | `lunes 18:00-09:00` | error S1 en línea 1 |
 | 3 | `lunes 09:00-13:00, 12:00-18:00` | error S2 |
 | 4 | `lunes 09:00-12:00` + `lunes a viernes 09:00-18:00` | error S3 en línea 2 |

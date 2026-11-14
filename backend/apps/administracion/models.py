@@ -1,5 +1,19 @@
-"""
-Persistencia del módulo (modelos de Django).
-Los modelos se generan a partir del esquema SQL diseñado por Carlos
-(Modelo de Datos de la Etapa 1). Las migraciones son la fuente de verdad del esquema.
-"""
+"""Modelos del módulo basados en las tablas de schema.sql."""
+
+from django.db import models
+
+
+class ConfiguracionHorario(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    fuente = models.TextField()
+    intervalo_minutos = models.IntegerField()
+    actualizado_por = models.ForeignKey(
+        'identidad.Usuario',
+        on_delete=models.RESTRICT,
+        db_column="actualizado_por",
+        related_name="configuracion_horario_actualizado_por",
+    )
+    actualizado_en = models.DateTimeField()
+
+    class Meta:
+        db_table = "CONFIGURACION_HORARIO"

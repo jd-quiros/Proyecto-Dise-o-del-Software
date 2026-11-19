@@ -21,6 +21,7 @@ api_v1 = [
 ]
 
 urlpatterns = [
+    path("", include("apps.core.urls")),
     path("django-admin/", admin.site.urls),
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),

@@ -62,6 +62,7 @@ INSTALLED_APPS = [
     "apps.catalogo",
     "apps.citas",
     "apps.agente",
+    "apps.core",
     "apps.pedidos",
     "apps.inventario",
     "apps.pagos",
@@ -174,9 +175,12 @@ SPECTACULAR_SETTINGS = {
 }
 
 
-# CORS: el frontend de React corre en otro puerto durante el desarrollo.
 
-CORS_ALLOWED_ORIGINS = leer_lista("CORS_ALLOWED_ORIGINS", ["http://localhost:5173"])
+# Frontend: plantillas Django renderizadas en servidor.
+# No se requiere CORS para las páginas y solicitudes
+# realizadas desde el mismo origen.
+
+CORS_ALLOWED_ORIGINS = leer_lista("CORS_ALLOWED_ORIGINS", [])
 
 
 # Correo: en el prototipo se "envía" a la consola (adaptador de notificaciones).

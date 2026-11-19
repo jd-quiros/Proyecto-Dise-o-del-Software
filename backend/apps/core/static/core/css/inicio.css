@@ -1630,3 +1630,682 @@ a:focus-visible {
     }
 }
 
+/* ==========================================
+   6. RESERVÁ EN TRES PASOS
+   ========================================== */
+
+.booking-steps-section {
+    width: 100%;
+    padding: 75px 5% 85px;
+    background: #f3ece4;
+}
+
+.booking-steps-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.booking-steps-title {
+    margin: 0 0 42px;
+    text-align: center;
+
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(36px, 3.3vw, 48px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: #2b211c;
+}
+
+.booking-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+}
+
+.booking-step-card {
+    min-height: 185px;
+    padding: 28px 28px 26px;
+
+    background: #fff;
+    border-radius: 20px;
+}
+
+.booking-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 50px;
+    height: 50px;
+    margin-bottom: 20px;
+
+    border-radius: 50%;
+    background: #f8e2d8;
+    color: #b5543a;
+}
+
+.booking-step-icon svg {
+    width: 23px;
+    height: 23px;
+}
+
+.booking-step-card h3 {
+    margin: 0 0 12px;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.4;
+    color: #2b211c;
+}
+
+.booking-step-card p {
+    margin: 0;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #6d5a50;
+}
+
+/* ==========================================
+   7. TIENDA / CUIDADO EN CASA
+   ========================================== */
+
+.home-care-section {
+    width: 100%;
+    padding: 80px 5% 95px;
+    background: #fbf8f4;
+}
+
+.home-care-container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+/* Encabezado */
+.home-care-header {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 24px;
+    margin-bottom: 35px;
+}
+
+.home-care-eyebrow {
+    display: block;
+    margin-bottom: 12px;
+
+    color: #b5543a;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.home-care-heading h2 {
+    margin: 0 0 9px;
+
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: clamp(36px, 3.4vw, 48px);
+    font-weight: 500;
+    line-height: 1.1;
+    color: #2b211c;
+}
+
+.home-care-heading p {
+    margin: 0;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: #6d5a50;
+}
+
+.home-care-view-all {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    min-height: 42px;
+    padding: 10px 22px;
+
+    border: 1px solid #b5543a;
+    border-radius: 999px;
+
+    background: transparent;
+    color: #b5543a;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+
+    transition: background 0.2s ease, color 0.2s ease;
+}
+
+.home-care-view-all:hover {
+    background: #b5543a;
+    color: #fff;
+}
+
+/* Grid de productos */
+.home-care-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.home-care-product {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+/* Imágenes */
+.home-care-image {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1.15;
+    overflow: hidden;
+    border-radius: 15px;
+    background: #e5d6c9;
+}
+
+.home-care-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Fondos provisionales para los productos */
+.home-care-image-serum {
+    background:
+        radial-gradient(
+            circle at 55% 35%,
+            rgba(255, 244, 227, 0.7),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #d6b89a, #a87952);
+}
+
+.home-care-image-shampoo {
+    background:
+        radial-gradient(
+            circle at 70% 25%,
+            rgba(255, 245, 229, 0.7),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #d8b49a, #a56f52);
+}
+
+.home-care-image-cream {
+    background:
+        radial-gradient(
+            circle at 35% 35%,
+            rgba(255, 251, 245, 0.85),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #d5bda6, #9d8068);
+}
+
+.home-care-image-oil {
+    background:
+        radial-gradient(
+            circle at 55% 40%,
+            rgba(255, 252, 242, 0.8),
+            transparent 55%
+        ),
+        linear-gradient(135deg, #e8dac4, #c1a889);
+}
+
+/* Etiqueta agotado */
+.home-care-sold-out-badge {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+
+    display: inline-flex;
+    align-items: center;
+
+    padding: 6px 12px;
+    border-radius: 999px;
+
+    background: #fff0ed;
+    color: #b5543a;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Información de producto */
+.home-care-product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    padding-top: 12px;
+}
+
+.home-care-category {
+    display: block;
+    margin-bottom: 6px;
+
+    color: #756157;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 12px;
+}
+
+.home-care-product-info h3 {
+    margin: 0 0 7px;
+
+    color: #2b211c;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.45;
+}
+
+.home-care-price {
+    margin: 0 0 13px;
+
+    color: #2b211c;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+/* Botón de carrito */
+.home-care-add-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+
+    width: 100%;
+    min-height: 43px;
+    margin-top: auto;
+    padding: 10px 12px;
+
+    border: 1px solid #b5543a;
+    border-radius: 999px;
+
+    background: transparent;
+    color: #b5543a;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+
+    cursor: pointer;
+    transition:
+        background 0.2s ease,
+        color 0.2s ease;
+}
+
+.home-care-add-button svg {
+    width: 16px;
+    height: 16px;
+}
+
+.home-care-add-button:hover:not(:disabled) {
+    background: #b5543a;
+    color: #fff;
+}
+
+.home-care-add-button:disabled {
+    border-color: #e9ddce;
+    background: #e9ddce;
+    color: #88796e;
+    cursor: not-allowed;
+}
+
+/* Mensaje del carrito */
+.home-care-feedback {
+    margin-top: 16px;
+    color: #6d5a50;
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+}
+
+.home-care-feedback:empty {
+    display: none;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1000px) {
+    .booking-steps-grid {
+        gap: 16px;
+    }
+
+    .booking-step-card {
+        padding: 24px 20px;
+    }
+
+    .home-care-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 28px 20px;
+    }
+}
+
+@media (max-width: 700px) {
+    .booking-steps-section {
+        padding: 60px 6%;
+    }
+
+    .booking-steps-title {
+        font-size: 36px;
+        margin-bottom: 30px;
+    }
+
+    .booking-steps-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .booking-step-card {
+        min-height: auto;
+        padding: 24px;
+    }
+
+    .home-care-section {
+        padding: 65px 6% 75px;
+    }
+
+    .home-care-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 18px;
+    }
+
+    .home-care-heading h2 {
+        font-size: 38px;
+    }
+}
+
+@media (max-width: 480px) {
+    .home-care-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .home-care-image {
+        aspect-ratio: 1.4;
+    }
+
+    .home-care-product-info h3 {
+        font-size: 16px;
+    }
+}
+
+
+
+/* ==========================================
+   CORRECCIÓN DE ÍCONOS - RESERVAS
+   ========================================== */
+
+.booking-steps-section .booking-step-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 50px;
+    height: 50px;
+    min-width: 50px;
+    min-height: 50px;
+
+    margin-bottom: 20px;
+    border-radius: 50%;
+
+    background-color: #f8e2d8;
+    color: #b5543a;
+}
+
+.booking-steps-section .booking-step-icon svg {
+    display: block;
+
+    width: 23px;
+    height: 23px;
+
+    min-width: 23px;
+    min-height: 23px;
+
+    max-width: 23px;
+    max-height: 23px;
+
+    flex-shrink: 0;
+}
+
+/* Asegurar distribución de las tarjetas */
+
+.booking-steps-section .booking-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+}
+
+.booking-steps-section .booking-step-card {
+    min-width: 0;
+    padding: 28px;
+    background: #ffffff;
+    border-radius: 20px;
+}
+
+/* ==========================================
+   CORRECCIÓN DE ÍCONOS - TIENDA
+   ========================================== */
+
+.home-care-section .home-care-add-button svg {
+    display: block;
+
+    width: 16px;
+    height: 16px;
+
+    min-width: 16px;
+    min-height: 16px;
+
+    max-width: 16px;
+    max-height: 16px;
+
+    flex-shrink: 0;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 700px) {
+    .booking-steps-section .booking-steps-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+
+/* ==========================================
+   8. FOOTER
+   ========================================== */
+
+.site-footer {
+    width: 100%;
+    background-color: #2b211c;
+    color: #f8f2ed;
+    padding: 55px 5% 60px;
+}
+
+.footer-container {
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 1.15fr 1fr;
+    gap: 55px;
+
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+.footer-column {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-width: 0;
+}
+
+/* ==========================================
+   LOGO
+   ========================================== */
+
+.footer-logo {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    margin-bottom: 18px;
+    color: #fff;
+    text-decoration: none;
+}
+
+.footer-logo-name {
+    font-family: "Cormorant Garamond", Georgia, serif;
+    font-size: 32px;
+    font-weight: 500;
+    line-height: 0.95;
+    letter-spacing: -0.5px;
+}
+
+.footer-logo-subtitle {
+    margin-top: 5px;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 3px;
+}
+
+.footer-description {
+    max-width: 250px;
+    margin: 0;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #e0d5cd;
+}
+
+/* ==========================================
+   ENCABEZADOS
+   ========================================== */
+
+.footer-heading {
+    margin: 0 0 17px;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: #d6bdb0;
+}
+
+/* ==========================================
+   CONTACTO
+   ========================================== */
+
+.footer-contact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+
+    margin: 0;
+    font-style: normal;
+}
+
+.footer-contact p,
+.footer-contact a {
+    margin: 0;
+
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.65;
+    color: #e8ded7;
+    text-decoration: none;
+}
+
+.footer-contact a:hover {
+    color: #e6a58f;
+}
+
+/* ==========================================
+   ENLACES
+   ========================================== */
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 11px;
+}
+
+.footer-links a {
+    font-family: "DM Sans", Arial, sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #e8ded7;
+    text-decoration: none;
+
+    transition: color 0.2s ease;
+}
+
+.footer-links a:hover {
+    color: #e6a58f;
+}
+
+.footer-links a:focus-visible,
+.footer-contact a:focus-visible,
+.footer-logo:focus-visible {
+    outline: 2px solid #e6a58f;
+    outline-offset: 4px;
+    border-radius: 2px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
+@media (max-width: 1000px) {
+    .footer-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 45px 35px;
+    }
+}
+
+@media (max-width: 600px) {
+    .site-footer {
+        padding: 50px 6%;
+    }
+
+    .footer-container {
+        grid-template-columns: 1fr;
+        gap: 35px;
+    }
+
+    .footer-logo-name {
+        font-size: 34px;
+    }
+
+    .footer-heading {
+        margin-bottom: 13px;
+    }
+
+    .footer-description {
+        max-width: 320px;
+    }
+
+    .footer-contact,
+    .footer-links {
+        gap: 10px;
+    }
+}

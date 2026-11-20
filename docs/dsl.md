@@ -171,7 +171,7 @@ aplicar: campo `origen` (`dsl` | `manual`).
 
 ## 8. Diseño de la implementación
 
-Ubicación: módulo de Administración, en `horarios/dsl/`, como código de **dominio en Python
+Ubicación: módulo de Administración, en `horario_dsl/`, como código de **dominio en Python
 puro, sin depender de Django**. Así se prueba con pruebas unitarias simples.
 
 Etapas, cada una con una sola responsabilidad:

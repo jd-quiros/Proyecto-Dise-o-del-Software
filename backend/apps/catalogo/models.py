@@ -29,6 +29,9 @@ class Servicio(models.Model):
 
     class Meta:
         db_table = "SERVICIO"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(precio__gte=0, duracion_minutos__gt=0), name="servicio_valores_validos"),
+        ]
 
 
 class EspecialistaServicio(models.Model):
@@ -83,3 +86,6 @@ class Producto(models.Model):
 
     class Meta:
         db_table = "PRODUCTO"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(precio__gte=0), name="producto_valores_validos"),
+        ]

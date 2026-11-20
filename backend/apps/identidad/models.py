@@ -3,7 +3,9 @@ Persistencia de identidad basada en las tablas de schema.sql.
 Las migraciones son la fuente de verdad del esquema de Django.
 """
 
+from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
+from django.utils import timezone
 
 
 class Rol(models.Model):
@@ -20,7 +22,25 @@ class Rol(models.Model):
         return self.nombre
 
 
-class Usuario(models.Model):
+class GestorUsuarios(BaseUserManager):
+    use_in_migrations = True
+
+    def create_user(self, correo, password=None, **campos):
+        if not correo:
+            raise ValueError("El correo es obligatorio.")
+        if "rol" not in campos and "rol_id" not in campos:
+            campos["rol"] = Rol.objects.get_or_create(nombre="cliente")[0]
+        usuario = self.model(correo=self.normalize_email(correo).lower(), **campos)
+        usuario.set_password(password)
+        usuario.save(using=self._db)
+        return usuario
+
+    def create_superuser(self, correo, password=None, **campos):
+        campos["rol"] = Rol.objects.get_or_create(nombre="administrador")[0]
+        return self.create_user(correo, password, **campos)
+
+
+class Usuario(AbstractBaseUser):
     id_usuario = models.BigAutoField(primary_key=True)
     rol = models.ForeignKey(
         Rol,
@@ -31,10 +51,30 @@ class Usuario(models.Model):
     nombre = models.CharField(max_length=255)
     apellido = models.CharField(max_length=255)
     correo = models.EmailField(max_length=255, unique=True)
-    password_hash = models.CharField(max_length=255)
+    password = models.CharField(max_length=255, db_column="password_hash")
     telefono = models.CharField(max_length=255)
-    activo = models.BooleanField()
-    fecha_registro = models.DateTimeField()
+    activo = models.BooleanField(default=True)
+    fecha_registro = models.DateTimeField(default=timezone.now)
+
+    objects = GestorUsuarios()
+    USERNAME_FIELD = "correo"
+    EMAIL_FIELD = "correo"
+    REQUIRED_FIELDS = ["nombre", "apellido", "telefono"]
+
+    @property
+    def is_active(self):
+        return self.activo
+
+    @property
+    def is_staff(self):
+        return self.activo and self.rol.nombre == "administrador"
+
+    def has_perm(self, perm, obj=None):
+        return self.is_staff
+
+    def has_module_perms(self, app_label):
+        return self.is_staff
+
 
     class Meta:
         db_table = "USUARIO"

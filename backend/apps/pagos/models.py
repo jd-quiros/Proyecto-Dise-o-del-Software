@@ -22,6 +22,11 @@ class Pago(models.Model):
     class Meta:
         db_table = "PAGO"
         constraints = [
+            models.CheckConstraint(condition=models.Q(monto__gte=0), name="pago_valores_validos"),
+            models.CheckConstraint(
+                condition=models.Q(estado__in=["pendiente", "aprobado", "rechazado", "expirado"]),
+                name="pago_estado_valido",
+            ),
             models.UniqueConstraint(
                 fields=['proveedor', 'referencia_externa'],
                 name="uq_pago",

@@ -17,3 +17,9 @@ class ConfiguracionHorario(models.Model):
 
     class Meta:
         db_table = "CONFIGURACION_HORARIO"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(intervalo_minutos__in=[5, 10, 15, 20, 30, 60]),
+                name="configuracion_intervalo_valido",
+            ),
+        ]

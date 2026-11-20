@@ -1,5 +1,12 @@
-"""Rutas del módulo. Se montan bajo /api/v1/ (ver docs/api-contract.md)."""
-
 from django.urls import path
+from rest_framework_simplejwt.views import TokenRefreshView
 
-urlpatterns = []
+from . import views
+
+urlpatterns = [
+    path("auth/registro", views.registrar),
+    path("auth/login", views.iniciar_sesion),
+    path("auth/refresh", TokenRefreshView.as_view()),
+    path("auth/logout", views.cerrar_sesion),
+    path("auth/yo", views.perfil),
+]

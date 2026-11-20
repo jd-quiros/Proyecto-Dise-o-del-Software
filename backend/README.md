@@ -23,11 +23,13 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Variables de entorno
-cp .env.example .env
+# Configurar variables POSTGRES_* si se difiere de docker-compose.yml.
 
 # 4. Tablas y usuario administrador
 python manage.py migrate
 python manage.py createsuperuser
+# Opcional: cargar servicios, productos, agenda, citas y un pedido de demostración.
+python manage.py cargar_datos_prueba
 
 # 5. Servidor
 python manage.py runserver
@@ -99,3 +101,11 @@ módulo, nunca lee sus tablas directamente.
 ```bash
 python manage.py test
 ```
+
+El comando `cargar_datos_prueba` conserva los registros demo existentes. Los usuarios demo se
+crean sin acceso por contraseña si no se suministra `SILKROAD_CLAVE_DEMO` al cargar por primera
+vez. El administrador se puede crear de forma interactiva con `createsuperuser`.
+
+Para probar el ETL, envíe `docs/importacion-ejemplo.csv` como `archivo` a
+`POST /api/v1/admin/importaciones` usando un token de administrador y confirme el identificador
+devuelto. El archivo contiene dos filas válidas, un SKU repetido y una fila inválida.

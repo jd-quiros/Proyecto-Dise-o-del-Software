@@ -58,61 +58,56 @@ simulados por la API real.
 ## 3. Base de datos, ETL y agente (Carlos)
 
 ### 3.1 Base de datos
-- [ ] Esquema SQL a partir del Modelo de datos de la Etapa 1, **incluyendo los cambios del
+- [x] Esquema SQL a partir del Modelo de datos de la Etapa 1, **incluyendo los cambios del
       DSL** (RCA-04): tabla `CONFIGURACION_HORARIO` y campo `BLOQUEO_AGENDA.origen`.
-- [ ] Traducir el SQL a `models.py` en cada app (nombres en español, `snake_case`). Las
+- [x] Traducir el SQL a `models.py` en cada app (nombres en español, `snake_case`). Las
       migraciones quedan como fuente de verdad (RCA-06).
-- [ ] Agregar `"django.contrib.postgres"` a `INSTALLED_APPS` y una migración con
+- [x] Agregar `"django.contrib.postgres"` a `INSTALLED_APPS` y una migración con
       `BtreeGistExtension()` antes de la de citas.
-- [ ] Restricción de exclusión de citas (ADR-002): sin traslapes de `[inicio, fin)` para el
-      mismo servicio cuando la cita está activa. Pista: `ExclusionConstraint` de
-      `django.contrib.postgres.constraints` con `RangeOperators.OVERLAPS` sobre un rango
-      de `inicio` y `fin`, `RangeOperators.EQUAL` sobre `servicio`, y
-      `condition=Q(estado="confirmada")`.
-- [ ] CHECK de no negativos (precio, cantidades, stock), `fin > inicio`, estados permitidos.
-- [ ] Índices del Modelo de datos, sección 8 (incluye únicos de `sku`, correo, clave de
+- [x] Restricción de exclusión de citas (ADR-002): sin traslapes de `[inicio, fin)` para el
+      mismo servicio o el mismo especialista asignado cuando la cita está confirmada.
+- [x] CHECK de no negativos (precio, cantidades, stock), `fin > inicio`, estados permitidos.
+- [x] Índices del Modelo de datos, sección 8 (incluye únicos de `sku`, correo, clave de
       idempotencia e `id_evento_externo`; índices parciales de carrito activo y dirección
       predeterminada).
-- [ ] Usuario: usar el `User` de Django con rol, o un modelo propio
-      (`AUTH_USER_MODEL`). **Decidirlo antes de la primera migración**: cambiarlo después
-      obliga a borrar la base.
-- [ ] Mínimo 50 datos de prueba: comando `python manage.py cargar_datos_prueba` o fixtures.
+- [x] Usuario propio `identidad.Usuario` con `AUTH_USER_MODEL`, correo y rol.
+- [x] Mínimo 50 datos de prueba: comando `python manage.py cargar_datos_prueba` o fixtures.
       Incluir usuarios de los tres roles, servicios, productos, citas, pedidos.
 
 ### 3.2 ETL (RF-28, RNF-26) - app `importacion`
-- [ ] `POST /admin/importaciones` (vista previa) y `POST /admin/importaciones/{id}/confirmar`.
-- [ ] Extraer: validar extensión, tamaño, UTF-8 y encabezados
+- [x] `POST /admin/importaciones` (vista previa) y `POST /admin/importaciones/{id}/confirmar`.
+- [x] Extraer: validar extensión, tamaño, UTF-8 y encabezados
       (`sku,nombre,categoria,precio,stock,umbral_minimo,activo`).
-- [ ] Transformar: limpiar espacios, decimales con coma o punto, booleanos (`si/no`,
+- [x] Transformar: limpiar espacios, decimales con coma o punto, booleanos (`si/no`,
       `true/false`, `1/0`).
-- [ ] Validar por fila; guardar errores en `ERROR_IMPORTACION`.
-- [ ] Cargar: crear o actualizar por SKU en una transacción, registrar
+- [x] Validar por fila; guardar errores en `ERROR_IMPORTACION`.
+- [x] Cargar: crear o actualizar por SKU en una transacción, registrar
       `MOVIMIENTO_INVENTARIO` cuando cambie el stock y auditoría.
-- [ ] Repetir el mismo archivo no duplica nada.
-- [ ] Archivo CSV de prueba con filas válidas, duplicadas e inválidas (sirve para el video).
+- [x] Repetir el mismo archivo no duplica nada.
+- [x] Archivo CSV de prueba con filas válidas, duplicadas e inválidas (sirve para el video).
 
 ### 3.3 Agente BeautyAdvisor (RF-27, RNF-24, RNF-25) - app `agente`
-- [ ] `GET /servicios/{id}/sugerencias?inicio=...`: hasta 3 alternativas cercanas.
-- [ ] Usar **solo** la función de disponibilidad de `citas/services.py` (solo lectura).
-- [ ] Ordenar por cercanía al horario pedido (antes y después, y luego días siguientes).
-- [ ] Si falla, responder 503 `agente_no_disponible`; la reserva normal sigue funcionando.
-- [ ] Pruebas: horario ocupado, feriado, bloqueo, sin alternativas.
+- [x] `GET /servicios/{id}/sugerencias?inicio=...`: hasta 3 alternativas cercanas.
+- [x] Usar **solo** la función de disponibilidad de `citas/services.py` (solo lectura).
+- [x] Ordenar por cercanía al horario pedido (antes y después, y luego días siguientes).
+- [x] Si falla, responder 503 `agente_no_disponible`; la reserva normal sigue funcionando.
+- [x] Pruebas: horario ocupado, feriado, bloqueo, sin alternativas.
 
 ---
 
 ## 4. Backend: API, servicios y DSL
 
 ### 4.1 Base común - app `comun`
-- [ ] Manejador de excepciones de DRF que devuelva siempre el formato de error del contrato
+- [x] Manejador de excepciones de DRF que devuelva siempre el formato de error del contrato
       (sección 1.6) y configurarlo en `REST_FRAMEWORK["EXCEPTION_HANDLER"]`.
 - [ ] Paginación propia con la forma `{total, pagina, paginas, resultados}`, tamaño 20,
       máximo 100.
 - [ ] Permisos por rol: `EsCliente`, `EsAdministrador`, `EsEspecialista`.
-- [ ] Middleware que agregue `X-Correlation-Id` a cada respuesta (RNF-22).
+- [x] Middleware que agregue `X-Correlation-Id` a cada respuesta (RNF-22).
 
 ### 4.2 Identidad (RF-05, RF-06)
-- [ ] `/auth/registro`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/yo`.
-- [ ] El login responde con mensaje genérico ante credenciales inválidas.
+- [x] `/auth/registro`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/yo`.
+- [x] El login responde con mensaje genérico ante credenciales inválidas.
 - [ ] [P2] Recuperar contraseña con token de un solo uso (RF-07).
 
 ### 4.3 Catálogo (RF-01 a RF-04)
@@ -123,25 +118,25 @@ simulados por la API real.
 
 ### 4.4 DSL de horarios (RF-22) - `administracion/horario_dsl/`
 Especificación completa en `docs/dsl.md` (gramática, reglas S1 a S7, casos de prueba).
-- [ ] Lexer: texto a tokens con línea y columna.
-- [ ] Parser: tokens a objetos `Horario`, `Feriado`, `Bloqueo`, `Intervalo` (la primera
+- [x] Lexer: texto a tokens con línea y columna.
+- [x] Parser: tokens a objetos `Horario`, `Feriado`, `Bloqueo`, `Intervalo` (la primera
       palabra de cada línea indica qué instrucción es).
-- [ ] Validador: reglas S1 a S7 y advertencias A1 y A2.
-- [ ] Compilador: objetos a filas de `HORARIO_ATENCION` y `BLOQUEO_AGENDA`.
-- [ ] Pruebas unitarias con los 10 casos de `docs/dsl.md` (sección 9). Es Python puro: se
+- [x] Validador: reglas S1 a S7 y advertencias A1 y A2.
+- [x] Compilador: objetos a filas de `HORARIO_ATENCION` y `BLOQUEO_AGENDA`.
+- [x] Pruebas unitarias con los 10 casos de `docs/dsl.md` (sección 9). Es Python puro: se
       prueba sin base de datos.
-- [ ] Endpoints `GET /admin/horario`, `POST /admin/horario/validar`, `PUT /admin/horario`
+- [x] Endpoints `GET /admin/horario`, `POST /admin/horario/validar`, `PUT /admin/horario`
       (aplica todo en una transacción y devuelve `citas_afectadas`).
 
 ### 4.5 Disponibilidad y citas (RF-08 a RF-10) - app `citas`
-- [ ] Servicio de disponibilidad (algoritmo en `docs/dsl.md`, sección 5): franjas del día,
+- [x] Servicio de disponibilidad (algoritmo en `docs/dsl.md`, sección 5): franjas del día,
       feriados, intervalo, bloqueos, citas activas y horas pasadas.
-- [ ] `GET /servicios/{id}/disponibilidad?fecha=...`
-- [ ] `POST /citas`: revalidar en transacción; si la base rechaza por la restricción de
+- [x] `GET /servicios/{id}/disponibilidad?fecha=...`
+- [x] `POST /citas`: revalidar en transacción; si la base rechaza por la restricción de
       exclusión, responder 409 `horario_ocupado`.
-- [ ] `GET /citas/mias`, `POST /citas/{id}/cancelar` (regla de 24 horas, solo citas propias).
-- [ ] **Prueba de concurrencia obligatoria** (RF-09, RNF-06): 100 solicitudes simultáneas al
-      mismo bloque producen una sola cita confirmada. Pista: `TransactionTestCase` con hilos.
+- [x] `GET /citas/mias`, `POST /citas/{id}/cancelar` (regla de 24 horas, solo citas propias).
+- [x] Prueba de concurrencia (RF-09, RNF-06): 100 solicitudes simultáneas al mismo
+      bloque producen una sola cita confirmada.
 - [ ] [P2] Reprogramar, administración de citas, agenda del especialista (RF-11, RF-12).
 
 ### 4.6 Carrito, checkout, pagos y pedidos (RF-13 a RF-17) - apps `pedidos`, `inventario`, `pagos`
@@ -210,8 +205,8 @@ Especificación completa en `docs/dsl.md` (gramática, reglas S1 a S7, casos de 
 | README | JP | Pendiente |
 | Especificaciones actualizadas | Todos | Contrato y DSL listos |
 | Evidencia de funcionamiento (video) | JP | Pendiente |
-| Agente integrado | Carlos | Pendiente |
-| ETL funcional | Carlos | Pendiente |
+| Agente integrado | Carlos | API y pruebas listas |
+| ETL funcional | Carlos | API y pruebas listas |
 | UI/UX implementado | JP | En curso |
 | Registro de cambios arquitectónicos | Backend | Iniciado |
 | Minuta de trabajo por estudiante | Cada uno | Pendiente |

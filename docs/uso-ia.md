@@ -110,3 +110,11 @@ convención de nombres en español y la decisión de no agregar capas adicionale
 
 **Validación realizada:** `manage.py check` sin errores; migraciones iniciales aplicadas
 sobre PostgreSQL 16; `/api/docs/` y `/api/schema/` responden correctamente.
+
+## Sesión del 20/11/2026 — Pendientes de base de datos, ETL y BeautyAdvisor
+
+- **Herramienta**. Codex (OpenAI).
+- **Solicitud**. Añadir una restricción de solapamiento por especialista y completar los pendientes revisados de Carlos.
+- **Resultado**. Migraciones de PostgreSQL, datos de demostración, ETL por API, BeautyAdvisor y las dependencias de horario, citas e identidad necesarias para probarlos.
+- **Decisiones de implementación**. Restricciones GiST por servicio y por especialista, usuario propio con roles, confirmación transaccional del CSV con errores persistentes y un horizonte de 14 días para alternativas.
+- **Validación**. Migraciones en PostgreSQL temporal, pruebas de dominio y API, prueba de reservas concurrentes y carga repetida de datos.

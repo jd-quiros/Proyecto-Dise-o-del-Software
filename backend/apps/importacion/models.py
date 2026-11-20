@@ -13,7 +13,7 @@ class ImportacionProductos(models.Model):
     )
     nombre_archivo = models.CharField(max_length=255)
     archivo_referencia = models.CharField(max_length=255)
-    hash_archivo = models.CharField(max_length=255)
+    hash_archivo = models.CharField(max_length=255, unique=True)
     total_registros = models.IntegerField()
     registros_validos = models.IntegerField()
     registros_con_error = models.IntegerField()
@@ -42,3 +42,12 @@ class DetalleImportacion(models.Model):
 
     class Meta:
         db_table = "DETALLE_IMPORTACION"
+
+
+class ErrorImportacion(models.Model):
+    detalle = models.ForeignKey(DetalleImportacion, on_delete=models.CASCADE, related_name="errores")
+    campo = models.CharField(max_length=255)
+    mensaje = models.TextField()
+
+    class Meta:
+        db_table = "ERROR_IMPORTACION"

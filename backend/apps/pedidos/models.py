@@ -17,6 +17,9 @@ class Carrito(models.Model):
 
     class Meta:
         db_table = "CARRITO"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario"], condition=models.Q(estado="activo"), name="uq_carrito_activo_usuario"),
+        ]
 
 
 class Direccion(models.Model):
@@ -36,6 +39,9 @@ class Direccion(models.Model):
 
     class Meta:
         db_table = "DIRECCION"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario"], condition=models.Q(es_principal=True, estado__in=["activo", "activa"]), name="uq_direccion_principal_usuario"),
+        ]
 
 
 class Pedido(models.Model):
@@ -65,6 +71,18 @@ class Pedido(models.Model):
 
     class Meta:
         db_table = "PEDIDO"
+        indexes = [
+            models.Index(fields=["usuario", "fecha_pedido"], name="pedido_usuario_fecha_idx"),
+        ]
+        constraints = [
+            models.CheckConstraint(condition=models.Q(subtotal__gte=0, impuestos__gte=0, costo_envio__gte=0, total__gte=0), name="pedido_valores_validos"),
+            models.CheckConstraint(
+                condition=models.Q(estado__in=[
+                    "pendiente_pago", "pagado", "en_preparacion", "enviado", "entregado", "cancelado",
+                ]),
+                name="pedido_estado_valido",
+            ),
+        ]
 
 
 class DetallePedido(models.Model):
@@ -90,6 +108,9 @@ class DetallePedido(models.Model):
 
     class Meta:
         db_table = "DETALLE_PEDIDO"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(cantidad__gt=0, precio_unitario__gte=0, subtotal__gte=0, cantidad_reservada__gte=0), name="detalle_pedido_valores_validos"),
+        ]
 
 
 class HistorialEstadoPedido(models.Model):
@@ -137,6 +158,7 @@ class DetalleCarrito(models.Model):
     class Meta:
         db_table = "DETALLE_CARRITO"
         constraints = [
+            models.CheckConstraint(condition=models.Q(cantidad__gt=0, precio_unitario__gte=0), name="detalle_carrito_valores_validos"),
             models.UniqueConstraint(
                 fields=['carrito', 'producto'],
                 name="uq_detalle_carrito",

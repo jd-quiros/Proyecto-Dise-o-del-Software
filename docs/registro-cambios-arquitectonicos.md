@@ -13,6 +13,7 @@ reflejarse también en el documento de la Etapa 1 que corresponda (columna "Actu
 | RCA-05 | 12/11/2026 | Notificaciones por adaptador de consola | Notificaciones | Arquitectura (C4 nivel 2) |
 | RCA-06 | 12/11/2026 | Las migraciones de Django son la fuente de verdad del esquema | Base de datos | Modelo de datos (sección 8) |
 | RCA-07 | 12/11/2026 | Reserva temporal de stock de 15 minutos con liberación por tarea programada | Inventario, Pagos | Arquitectura (ADR-003), Modelo de datos (6.2) |
+| RCA-08 | 20/11/2026 | Exclusión de citas por especialista, usuario propio y ETL en dos pasos | Citas, Identidad, Importación | Modelo de datos, contrato de API |
 
 ---
 
@@ -104,3 +105,15 @@ reflejarse también en el documento de la Etapa 1 que corresponda (columna "Actu
   marca el pago como `expirado` y el pedido como `cancelado`.
 - **Motivo:** cubre el requisito "Cron Jobs (si aplica)" del enunciado con una necesidad
   real del negocio.
+
+## RCA-08 — Integridad de citas e importaciones
+
+- **Citas**. PostgreSQL aplica dos exclusiones GiST a citas confirmadas, una por
+  servicio y otra por especialista asignado. Los rangos incluyen el inicio y excluyen
+  el final para permitir citas contiguas.
+- **Identidad**. `identidad.Usuario` integra el correo y el rol del modelo de datos con
+  la autenticación de Django y JWT.
+- **Importación**. La vista previa guarda una huella SHA-256 del archivo, una fila de
+  detalle por registro y los errores de cada campo en `ERROR_IMPORTACION`. La confirmación
+  aplica las filas válidas en una transacción y registra los movimientos de inventario
+  y la auditoría. La carga se cancela si el stock entrante queda por debajo del reservado.

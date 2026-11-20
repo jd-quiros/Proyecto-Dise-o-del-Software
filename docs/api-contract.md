@@ -235,7 +235,8 @@ Si el día es feriado o está cerrado: `bloques: []` y `motivo: "feriado"` o `"c
 
 ### GET `/servicios/{id}/sugerencias?inicio=2026-11-20T14:00:00-06:00` [E2E] - RF-27
 Público. **BeautyAdvisor Agent**: cuando el horario pedido está ocupado, devuelve hasta 3
-alternativas cercanas. Solo lectura.
+alternativas cercanas. Busca primero en la fecha solicitada y luego hasta 14 días hacia
+adelante. Solo lectura.
 ```json
 {
   "solicitado": "2026-11-20T14:00:00-06:00",
@@ -252,7 +253,8 @@ Sin alternativas: `alternativas: []` y un mensaje explicativo. Si el agente fall
 503 `agente_no_disponible` y el frontend sigue mostrando la disponibilidad normal (RNF-25).
 
 ### POST `/citas` [E2E] - RF-09
-Cliente. Revalida dentro de una transacción; la BD impide solapamientos.
+Cliente. Revalida dentro de una transacción. PostgreSQL impide solapamientos de citas
+confirmadas del mismo servicio o del mismo especialista asignado.
 ```json
 // Solicitud
 { "servicio_id": 4, "inicio": "2026-11-20T09:00:00-06:00" }
@@ -506,11 +508,15 @@ Administrador. `multipart/form-data` con el campo `archivo`. Columnas esperadas:
   "errores": [ { "fila": 12, "campo": "precio", "mensaje": "El precio no puede ser negativo." } ]
 }
 ```
-Errores: 400 si no es CSV, falta un encabezado o supera el tamaño máximo.
+Errores: 400 si no es CSV UTF-8, los encabezados no coinciden o supera 2 MiB.
+Se admite coma o punto y coma como separador. La primera fila válida de un SKU se
+conserva y las siguientes del mismo SKU se rechazan. Si el contenido ya se subió,
+se devuelve la importación existente con 200.
 
 ### POST `/admin/importaciones/{id}/confirmar` [E2E]
 Aplica solo las filas válidas. -> 200 con `estado: "aplicada"` y conteos finales.
-Confirmar dos veces -> 409 `transicion_invalida` (no duplica nada).
+Confirmar dos veces -> 409 `transicion_invalida`. Si el stock del CSV es inferior a las
+unidades reservadas al confirmar, responde 409 `stock_insuficiente` y revierte la carga.
 
 ### GET `/admin/importaciones/{id}` [E2E]
 

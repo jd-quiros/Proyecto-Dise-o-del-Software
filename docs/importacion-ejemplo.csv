@@ -1,0 +1,5 @@
+sku,nombre,categoria,precio,stock,umbral_minimo,activo
+DEMO-001,Champú hidratante,Cabello,"4500,50",20,5,sí
+DEMO-002,Aceite para uñas,Uñas,3500.00,10,2,true
+DEMO-001,SKU duplicado,Cabello,4000,3,1,1
+DEMO-003,Fila inválida,Cabello,-500,4,1,quizá

@@ -19,6 +19,9 @@ class Inventario(models.Model):
 
     class Meta:
         db_table = "INVENTARIO"
+        constraints = [
+            models.CheckConstraint(condition=models.Q(cantidad_disponible__gte=0, cantidad_reservada__gte=0, stock_minimo__gte=0), name="inventario_valores_validos"),
+        ]
 
 
 class MovimientoInventario(models.Model):
@@ -61,3 +64,13 @@ class MovimientoInventario(models.Model):
 
     class Meta:
         db_table = "MOVIMIENTO_INVENTARIO"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(pedido__isnull=True) | models.Q(importacion__isnull=True),
+                name="movimiento_un_solo_origen",
+            ),
+            models.CheckConstraint(
+                condition=~models.Q(tipo="importacion") | models.Q(importacion__isnull=False),
+                name="movimiento_importacion_con_origen",
+            ),
+        ]

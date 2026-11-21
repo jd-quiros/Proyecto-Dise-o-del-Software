@@ -1,0 +1,248 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><meta content="Mis direcciones | SilkRoad Estética" name="description"/><title>Mis direcciones | SilkRoad Estética</title><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&amp;family=DM+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><script>try{if(localStorage.getItem('silkroad-theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script><link href="{% static 'core/css/inicio.css' %}?v=9" rel="stylesheet"/><link href="{% static 'core/css/panel_cuenta.css' %}?v=1" rel="stylesheet"/><script defer="" src="{% static 'core/js/inicio.js' %}?v=11"></script><script defer="" src="{% static 'core/js/panel_cuenta.js' %}?v=2"></script></head><body class="portal-body" data-portal-page="direcciones"> <!-- Estilos del skeleton loader -->
+<link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
+
+<!-- JavaScript del skeleton loader -->
+<script src="{% static 'core/js/skeleton.js' %}?v=1" defer></script><header class="site-header">
+<div class="header-inner">
+<a aria-label="SilkRoad Estética, inicio" class="brand" href="/">
+<span class="brand-name">SilkRoad</span><span class="brand-subtitle">ESTÉTICA</span>
+</a>
+<nav aria-label="Navegación principal" class="main-nav" id="main-nav">
+<a class="nav-link" href="/">Inicio</a>
+<a class="nav-link" href="/servicios/">Servicios</a>
+<a class="nav-link" href="/tienda/">Tienda</a>
+<a class="nav-link" href="/servicios/">Reservar cita</a>
+<a class="nav-link" href="/mis-citas/">Mis citas</a>
+<a class="nav-link" href="/#contacto">Contacto</a>
+</nav>
+<div class="header-actions">
+<a class="login-link" href="/iniciar-sesion/"><span aria-hidden="true">
+<svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="20">
+<circle cx="12" cy="8" r="3.5"></circle>
+<path d="M5.5 20v-2a6.5 6.5 0 0 1 13 0v2"></path>
+</svg>
+</span> Iniciar sesión</a>
+<a aria-label="Ir a tienda" class="cart-link" href="/tienda/"><span aria-hidden="true">
+<svg aria-hidden="true" fill="none" height="21" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="21">
+<circle cx="9" cy="20" r="1"></circle>
+<circle cx="18" cy="20" r="1"></circle>
+<path d="M3 4h2l2.3 11h10.9l2-8H6"></path>
+</svg>
+</span><span class="cart-count">0</span></a>
+<!-- Control de modo oscuro exclusivo de escritorio -->
+<button aria-label="Activar modo oscuro" aria-pressed="false" class="desktop-theme-toggle" id="desktop-dark-mode" title="Cambiar modo de color" type="button">
+<svg aria-hidden="true" class="theme-icon-moon" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22">
+<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+</svg>
+<svg aria-hidden="true" class="theme-icon-sun" fill="none" height="22" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="22">
+<circle cx="12" cy="12" r="4"></circle>
+<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+</svg>
+</button>
+<button aria-controls="mobile-side-menu" aria-expanded="false" aria-label="Abrir menú" class="menu-toggle" id="mobile-menu-toggle" type="button">
+<svg aria-hidden="true" fill="currentColor" height="22" viewbox="0 0 24 24" width="22">
+<circle cx="5" cy="12" r="1.8"></circle>
+<circle cx="12" cy="12" r="1.8"></circle>
+<circle cx="19" cy="12" r="1.8"></circle>
+</svg>
+</button>
+</div>
+</div>
+</header><div class="mobile-menu-overlay" id="mobile-menu-overlay"></div><aside aria-hidden="true" aria-label="Menú de navegación móvil" class="mobile-side-menu" id="mobile-side-menu" inert="">
+<!-- ENCABEZADO -->
+<div class="mobile-menu-header">
+<h2>Menú</h2>
+<button aria-label="Cerrar menú" class="mobile-menu-close" id="mobile-menu-close" type="button">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="18">
+<path d="M18 6 6 18M6 6l12 12"></path>
+</svg>
+</button>
+</div>
+<!-- BUSCADOR -->
+<form action="/" class="mobile-menu-search" method="get" role="search">
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewbox="0 0 24 24" width="16">
+<circle cx="11" cy="11" r="7"></circle>
+<path d="m16 16 4 4"></path>
+</svg>
+<input aria-label="Buscar servicios o productos" name="q" placeholder="Buscar servicios o productos" type="search"/>
+</form>
+<!-- NAVEGACIÓN -->
+<nav aria-label="Navegación móvil" class="mobile-menu-links">
+<!-- INICIO -->
+<a class="mobile-menu-link" href="/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<path d="m3 10 9-7 9 7"></path>
+<path d="M5 9v11h14V9"></path>
+<path d="M9 20v-7h6v7"></path>
+</svg>
+                Inicio
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- SERVICIOS -->
+<a class="mobile-menu-link" href="/servicios/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<circle cx="6" cy="6" r="3"></circle>
+<circle cx="6" cy="18" r="3"></circle>
+<path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 11 13"></path>
+</svg>
+                Servicios
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- TIENDA -->
+<a class="mobile-menu-link" href="/tienda/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<path d="M5 8h14l1 12H4L5 8Z"></path>
+<path d="M9 9V6a3 3 0 0 1 6 0v3"></path>
+</svg>
+                Tienda
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- RESERVAR CITA -->
+<a class="mobile-menu-link" href="/servicios/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<rect height="16" rx="2" width="18" x="3" y="5"></rect>
+<path d="M7 3v4M17 3v4M3 10h18"></path>
+</svg>
+                Reservar cita
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- MIS CITAS -->
+<a class="mobile-menu-link" href="/mis-citas/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="12" r="9"></circle>
+<path d="M12 7v5l3 2"></path>
+</svg>
+                Mis citas
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- MIS PEDIDOS -->
+<a class="mobile-menu-link" href="/mis-pedidos/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"></path>
+<path d="m3 7 9 4 9-4M12 11v10"></path>
+</svg>
+                Mis pedidos
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+<!-- MI PERFIL -->
+<a class="mobile-menu-link" href="/perfil/">
+<span class="mobile-menu-link-label">
+<svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="18">
+<circle cx="12" cy="8" r="4"></circle>
+<path d="M4 21v-2a8 8 0 0 1 16 0v2"></path>
+</svg>
+                Mi perfil
+            </span>
+<span aria-hidden="true">›</span>
+</a>
+</nav>
+<!-- PARTE INFERIOR -->
+<div class="mobile-menu-bottom">
+<!-- MODO OSCURO -->
+<label class="mobile-theme-control">
+<span>
+<strong>
+<svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="16">
+<path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"></path>
+</svg>
+                    Modo oscuro
+                </strong>
+<small>Se recuerda en este dispositivo</small>
+</span>
+<input id="mobile-dark-mode" type="checkbox"/>
+<span aria-hidden="true" class="mobile-theme-switch"></span>
+</label>
+<!-- WHATSAPP -->
+<a class="" href="https://wa.me/50688880000" rel="noopener noreferrer" target="_blank">
+<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17">
+<path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5Z"></path>
+<path d="M9 9c1 3 3 5 6 6l2-2"></path>
+</svg>
+            Escribinos por WhatsApp
+        </a>
+<!-- UBICACIÓN -->
+<a class="" href="/#contacto">
+<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17">
+<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path>
+<circle cx="12" cy="10" r="2.5"></circle>
+</svg>
+            Ubicación y horario
+        </a>
+<!-- CERRAR SESIÓN -->
+<a class="" href="/iniciar-sesion/">
+<svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17">
+<path d="M10 17l5-5-5-5"></path>
+<path d="M15 12H3"></path>
+<path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path>
+</svg>
+            Cerrar sesión
+        </a>
+</div>
+</aside><main class="portal-page" id="contenido-principal"><div class="portal-container"><aside aria-label="Secciones de mi cuenta" class="portal-sidebar"><div class="portal-person"><span class="portal-avatar">MA</span><div><strong>María Solano</strong><small>Cliente desde 2025 · Demo</small></div></div><nav aria-label="Mi cuenta" class="portal-side-nav"><a class="portal-side-link" href="/mis-citas/"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17"><rect height="16" rx="2" width="18" x="3" y="5"></rect><path d="M7 3v4M17 3v4M3 10h18"></path></svg><span>Mis citas</span></a><a class="portal-side-link" href="/mis-pedidos/"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17"><path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"></path><path d="m3 7 9 4 9-4M12 11v10"></path></svg><span>Mis pedidos</span></a><a class="portal-side-link" href="/perfil/"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17"><circle cx="12" cy="8" r="4"></circle><path d="M4 21v-2a8 8 0 0 1 16 0v2"></path></svg><span>Perfil</span></a><a aria-current="page" class="portal-side-link is-active" href="/direcciones/"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"></path><circle cx="12" cy="10" r="2.5"></circle></svg><span>Direcciones</span></a><a class="portal-side-link" href="/iniciar-sesion/"><svg aria-hidden="true" fill="none" height="17" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewbox="0 0 24 24" width="17"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"></path></svg><span>Cerrar sesión</span></a></nav></aside><section aria-label="Mis direcciones" class="portal-content"><div class="portal-heading"><h1>Mis direcciones</h1><button class="portal-primary" id="address-add" type="button">+ Nueva dirección</button></div><p class="portal-intro">Guardá direcciones para agilizar tus pedidos. Esta versión utiliza datos demostrativos en tu navegador.</p><div class="portal-address-grid" id="address-list"></div><form class="portal-surface portal-form" hidden="" id="address-form" novalidate=""><h2 id="address-form-title">Nueva dirección</h2><div class="portal-fields"><div class="portal-field"><label for="address-label">Nombre de la dirección</label><input id="address-label" maxlength="45" name="label" placeholder="Ej. Casa u Oficina" required=""/><small class="portal-field-error" id="address-label-error"></small></div><div class="portal-field"><label for="address-recipient">Persona que recibe</label><input autocomplete="name" id="address-recipient" name="recipient" placeholder="Nombre y apellidos" required=""/><small class="portal-field-error" id="address-recipient-error"></small></div><div class="portal-field"><label for="address-province">Provincia</label><select id="address-province" name="province" required=""><option value="">Seleccioná una provincia</option><option>Alajuela</option><option>San José</option><option>Heredia</option><option>Cartago</option><option>Guanacaste</option><option>Puntarenas</option><option>Limón</option></select><small class="portal-field-error" id="address-province-error"></small></div><div class="portal-field"><label for="address-canton">Cantón</label><input id="address-canton" name="canton" placeholder="Ej. Alajuela" required=""/><small class="portal-field-error" id="address-canton-error"></small></div><div class="portal-field portal-field-full"><label for="address-line">Dirección exacta</label><textarea id="address-line" name="line" placeholder="Distrito, señas y número de casa" required="" rows="3"></textarea><small class="portal-field-error" id="address-line-error"></small></div><div class="portal-field portal-field-full"><label for="address-phone">Teléfono de contacto</label><input id="address-phone" name="phone" placeholder="8888 0000" required="" type="tel"/><small class="portal-field-error" id="address-phone-error"></small></div></div><label class="portal-check"><input id="address-default" type="checkbox"/> Usar como dirección principal</label><div class="portal-form-footer"><button class="portal-primary" type="submit">Guardar dirección</button><button class="portal-outline" id="address-cancel" type="button">Volver sin guardar</button></div><p aria-live="polite" class="portal-feedback" id="address-feedback" role="status"></p></form><div class="portal-note"><span>ⓘ</span><div><strong>Direcciones de demostración</strong><small>Podés agregar, editar y eliminar direcciones localmente; todavía no se envían a Django ni se usan en compras reales.</small></div></div></section></div></main><footer class="site-footer" id="contacto">
+<div class="footer-container">
+<!-- Columna 1: Marca -->
+<div class="footer-column footer-brand">
+<a aria-label="SilkRoad Estética - Inicio" class="footer-logo" href="/">
+<span class="footer-logo-name">SilkRoad</span>
+<span class="footer-logo-subtitle">ESTÉTICA</span>
+</a>
+<p class="footer-description">
+                Estética en Alajuela. Cejas, cabello,
+                depilación, masajes, faciales y
+                tratamientos corporales.
+            </p>
+</div>
+<!-- Columna 2: Información -->
+<div class="footer-column">
+<h3 class="footer-heading">VISITANOS</h3>
+<address class="footer-contact">
+<p>Lun a sáb, 8:00 a.m. a 7:00 p.m.</p>
+<p>
+                    Alajuela centro, 200 m norte del parque
+                </p>
+<a href="tel:+50688880000">
+                    +506 8888 0000
+                </a>
+</address>
+</div>
+<!-- Columna 3: Navegación -->
+<div class="footer-column">
+<h3 class="footer-heading">EXPLORAR</h3>
+<nav aria-label="Navegación del pie de página" class="footer-links">
+<a class="mobile-menu-link" href="/servicios/">Servicios</a>
+<a class="mobile-menu-link" href="/tienda/">Tienda</a>
+<a href="/servicios/">Reservar cita</a>
+<a href="/mis-citas/">Mis citas</a>
+</nav>
+</div>
+<!-- Columna 4: Legal -->
+<div class="footer-column">
+<h3 class="footer-heading">LEGAL</h3>
+<nav aria-label="Información legal" class="footer-links">
+<a href="/#privacidad">
+                    Política de privacidad (Ley 8968)
+                </a>
+<a href="/#terminos">
+                    Términos y condiciones
+                </a>
+<a href="/#cancelacion">
+                    Política de cancelación
+                </a>
+</nav>
+</div>
+</div>
+</footer></body></html>

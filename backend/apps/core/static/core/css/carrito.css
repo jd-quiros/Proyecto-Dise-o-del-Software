@@ -1,0 +1,47 @@
+/* SILKROAD · Carrito, checkout y pago simulado.
+   Reutiliza los colores de inicio.css y tienda.css. */
+
+.cart-page { padding: 40px 0 80px; }
+.cart-page h1 { font-family: var(--font-title); font-size: 40px; font-weight: 600; margin: 6px 0 24px; }
+.cart-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr); gap: 32px; align-items: start; }
+.cart-box { background: var(--white); border: 1px solid #e6d9cc; border-radius: 16px; padding: 22px; }
+.cart-box h2 { font-family: var(--font-title); font-size: 24px; font-weight: 600; margin: 0 0 14px; }
+
+.cart-item { display: grid; grid-template-columns: 64px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid #efe4d8; }
+.cart-item:last-child { border-bottom: 0; }
+.cart-item img { width: 64px; height: 64px; object-fit: cover; border-radius: 10px; }
+.cart-item strong { display: block; font-size: 15px; }
+.cart-item small { color: #7a6a60; }
+.cart-item.is-invalid small { color: var(--terracotta); }
+.cart-qty { display: flex; align-items: center; gap: 8px; }
+.cart-qty button { width: 30px; height: 30px; border-radius: 50%; border: 1px solid #cdbbaa; background: transparent; cursor: pointer; font-size: 15px; }
+.cart-remove { border: 0; background: none; color: var(--terracotta); cursor: pointer; font-size: 12px; margin-top: 4px; }
+
+.cart-line { display: flex; justify-content: space-between; margin: 8px 0; font-size: 14px; }
+.cart-line.total { font-size: 18px; font-weight: 700; border-top: 1px solid #efe4d8; padding-top: 12px; }
+
+.cart-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; margin-bottom: 12px; }
+.cart-field input, .cart-field select { height: 44px; border: 1px solid #cdbbaa; border-radius: 10px; padding: 0 12px; font: inherit; background: #fff; }
+.cart-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+.cart-button { display: block; width: 100%; padding: 13px 14px; border: 0; border-radius: 24px; background: var(--terracotta); color: #fff; font: 600 14px var(--font-body); text-align: center; text-decoration: none; cursor: pointer; margin-top: 12px; }
+.cart-button:hover:not(:disabled) { background: var(--terracotta-hover); }
+.cart-button[hidden] { display: none; }
+.cart-button:disabled { opacity: .5; cursor: not-allowed; }
+.cart-button.secondary { background: transparent; color: var(--brown); border: 1px solid #cdbbaa; }
+
+.cart-message { font-size: 13px; margin-top: 10px; min-height: 18px; }
+.cart-message.is-error { color: var(--terracotta); }
+.cart-empty { text-align: center; padding: 40px 10px; color: #7a6a60; }
+.cart-hint { background: #f6eee6; border-radius: 10px; padding: 10px 12px; font-size: 12px; line-height: 1.6; margin-bottom: 12px; }
+.cart-hint code { font-size: 12px; }
+.cart-result { text-align: center; padding: 30px 10px; }
+.cart-result .icon { font-size: 42px; }
+
+html.dark-mode .cart-box { background: #2a211d; border-color: #4a3b33; }
+html.dark-mode .cart-field input, html.dark-mode .cart-field select { background: #1f1916; color: #f3e9e0; border-color: #615047; }
+html.dark-mode .cart-hint { background: #3a2e28; }
+
+@media (max-width: 860px) {
+    .cart-layout { grid-template-columns: 1fr; }
+}

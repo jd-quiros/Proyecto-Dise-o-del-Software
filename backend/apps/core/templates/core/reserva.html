@@ -14,13 +14,13 @@
 <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=9">
 <link rel="stylesheet" href="{% static 'core/css/reserva.css' %}?v=3">
 <script src="{% static 'core/js/inicio.js' %}?v=9" defer></script>
-<script src="{% static 'core/js/reserva.js' %}?v=4" defer></script>
+<script src="{% static 'core/js/reserva.js' %}?v=6" defer></script>
 <!-- Estilos del skeleton loader -->
 <link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
 
 <!-- JavaScript del skeleton loader -->
 <script src="{% static 'core/js/skeleton.js' %}?v=1" defer></script>
-</head>
+<script src="{% static 'core/js/api.js' %}?v=2"></script></head>
 <body>
   <header class="site-header">
     <div class="header-inner">
@@ -47,7 +47,7 @@
 </svg>
 
         </span> Iniciar sesión</a>
-        <a class="cart-link" href="/tienda/" aria-label="Ir a tienda"><span aria-hidden="true">
+        <a class="cart-link" href="/carrito/" aria-label="Ir al carrito"><span aria-hidden="true">
 
 <svg width="21" height="21" viewBox="0 0 24 24"
      fill="none" stroke="currentColor" stroke-width="1.8"
@@ -384,17 +384,17 @@
       <section class="booking-wizard booking-stage" data-stage="calendar" aria-labelledby="booking-wizard-heading">
         <div class="booking-wizard-header"><button type="button" class="booking-wizard-back" id="booking-back-calendar" aria-label="Regresar al detalle">‹</button><h2 id="booking-wizard-heading">Reservá tu cita</h2></div>
         <div class="booking-progress"><span class="active" data-progress="1">1 <small>Fecha y hora</small></span><span data-progress="2">2 <small>Revisión</small></span><span data-progress="3">3 <small>Confirmada</small></span></div>
-        <div class="booking-demo-note">Disponibilidad de ejemplo · no son horarios reales</div>
+        <div class="booking-demo-note">Disponibilidad real según el horario de atención y las citas ya reservadas</div>
         <div class="booking-month-header"><button id="booking-prev-month" type="button" aria-label="Mes anterior">‹</button><strong id="booking-month-title"></strong><button id="booking-next-month" type="button" aria-label="Mes siguiente">›</button></div>
         <div class="booking-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
         <div class="booking-calendar-grid" id="booking-calendar" aria-label="Seleccionar fecha"></div>
         <div class="booking-mobile-days" id="booking-mobile-days" aria-label="Fechas disponibles"></div>
         <div class="booking-time-heading"><strong id="booking-selected-day-label">Elegí un día</strong><small>Hora de Costa Rica</small></div>
         <div id="booking-slots" class="booking-time-grid"></div>
-        <div id="booking-suggestions" class="booking-suggestions" hidden><strong>✦ La hora elegida no está disponible</strong><p>Estas son opciones de ejemplo cercanas:</p><div id="booking-suggestions-list"></div><small>Una sugerencia solo queda seleccionada al pulsarla.</small></div>
+        <div id="booking-suggestions" class="booking-suggestions" hidden><strong>✦ La hora elegida no está disponible</strong><p id="booking-suggestions-text">BeautyAdvisor te sugiere estos horarios cercanos:</p><div id="booking-suggestions-list"></div><small>Una sugerencia solo queda seleccionada al pulsarla.</small></div>
         <div class="booking-summary"><div><span>Servicio</span><strong id="summary-service">Microblading</strong></div><div><span>Fecha</span><strong id="summary-date">Por elegir</strong></div><div><span>Hora</span><strong id="summary-time">Por elegir</strong></div><div><span>Total</span><strong id="summary-price">₡85 000</strong></div></div>
         <button type="button" id="booking-to-review" class="booking-primary" disabled>Continuar</button>
-        <p class="booking-small-legal">Esta es una simulación de reserva; no se generan citas reales.</p>
+        <p class="booking-small-legal" id="booking-error" role="alert"></p>
       </section>
 
       <section class="booking-review booking-stage" data-stage="review" aria-labelledby="review-title" hidden>
@@ -402,18 +402,18 @@
         <div class="booking-step-caption">Paso 2 de 3 · Revisión</div><div class="booking-step-bar"><span style="width:66%"></span></div>
         <div class="booking-review-product"><img id="review-photo" alt="" src="https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=300"><div><strong id="review-name">Microblading</strong><span id="review-meta">120 min · ₡85 000</span></div></div>
         <div class="booking-review-card"><div><span>▦ Fecha</span><strong id="review-date"></strong></div><div><span>◷ Hora</span><strong id="review-time"></strong></div><div><span>⌖ Lugar</span><strong>SilkRoad Estética, Alajuela</strong></div></div>
-        <div class="booking-review-info"><strong>Información importante</strong><p>Esta pantalla es una demostración. No se envían correos ni mensajes y no se registra una cita en el sistema.</p></div>
+        <div class="booking-review-info"><strong>Información importante</strong><p>Al confirmar, la cita queda registrada en el sistema. El horario se vuelve a verificar en ese momento: si alguien lo tomó antes, te sugerimos alternativas.</p></div>
         <div class="booking-review-cancel">ⓘ Cancelaciones o cambios: hasta 24 h antes, sujetos a las políticas del negocio.</div>
-        <div class="booking-review-action"><div><span>Total</span><strong id="review-total">₡85 000</strong></div><button class="booking-primary" type="button" id="booking-confirm">Simular confirmación</button></div>
+        <div class="booking-review-action"><div><span>Total</span><strong id="review-total">₡85 000</strong></div><button class="booking-primary" type="button" id="booking-confirm">Confirmar cita</button></div>
       </section>
 
       <section class="booking-confirmed booking-stage" data-stage="confirmed" aria-labelledby="confirmed-title" hidden>
         <div class="booking-confirmed-icon" aria-hidden="true">✓</div>
-        <h2 id="confirmed-title">¡Reserva de demostración completada!</h2>
-        <p>Este es el diseño de confirmación. La cita <strong>no fue registrada</strong> y no se enviaron notificaciones.</p>
-        <div class="booking-confirmed-card"><div><strong id="confirmed-service">Microblading</strong><span class="booking-confirmed-badge">Demostración</span></div><div><span>Fecha</span><strong id="confirmed-date"></strong></div><div><span>Hora</span><strong id="confirmed-time"></strong></div><div><span>Total</span><strong id="confirmed-price"></strong></div></div>
+        <h2 id="confirmed-title">¡Tu cita quedó reservada!</h2>
+        <p>La cita quedó registrada. Podés verla o cancelarla desde <a href="/mis-citas/">Mis citas</a>.</p>
+        <div class="booking-confirmed-card"><div><strong id="confirmed-service">Microblading</strong><span class="booking-confirmed-badge">Confirmada</span></div><div><span>Fecha</span><strong id="confirmed-date"></strong></div><div><span>Hora</span><strong id="confirmed-time"></strong></div><div><span>Total</span><strong id="confirmed-price"></strong></div></div>
         <a class="booking-primary booking-confirmed-link" href="/servicios/">Ver más servicios</a>
-        <button type="button" class="booking-new" id="booking-restart">Simular otra reserva</button>
+        <button type="button" class="booking-new" id="booking-restart">Reservar otra cita</button>
       </section>
     </div>
   </div>

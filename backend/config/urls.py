@@ -51,4 +51,8 @@ urlpatterns = [
     path("perfil/",TemplateView.as_view(template_name="core/perfil.html"),name="perfil"),
     #direcciones
     path("direcciones/",TemplateView.as_view(template_name="core/direcciones.html"),name="direcciones"),
+    # Carrito, checkout y pago simulado
+    path("carrito/", TemplateView.as_view(template_name="core/carrito.html"), name="carrito"),
+    # Panel del administrador: horario (DSL) e importación CSV (ETL)
+    path("panel/", TemplateView.as_view(template_name="core/panel.html"), name="panel"),
 ]

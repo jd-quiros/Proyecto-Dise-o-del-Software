@@ -23,13 +23,14 @@ source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
 # 3. Variables de entorno
-# Configurar variables POSTGRES_* si se difiere de docker-compose.yml.
+cp .env.example .env
 
 # 4. Tablas y usuario administrador
 python manage.py migrate
-python manage.py createsuperuser
-# Opcional: cargar servicios, productos, agenda, citas y un pedido de demostración.
+# Usuarios demo (clave en SILKROAD_CLAVE_DEMO), horario, citas y un pedido de prueba.
 python manage.py cargar_datos_prueba
+# Servicios y productos que muestran las pantallas.
+python manage.py cargar_catalogo_demo
 
 # 5. Servidor
 python manage.py runserver
@@ -39,6 +40,8 @@ Con el servidor corriendo:
 
 | URL | Qué es |
 |---|---|
+| http://localhost:8000/ | Sitio web (frontend conectado a la API) |
+| http://localhost:8000/panel/ | Panel del administrador: horario con el DSL e importación CSV |
 | http://localhost:8000/api/docs/ | Documentación Swagger (se genera desde el código) |
 | http://localhost:8000/api/schema/ | Esquema OpenAPI en YAML |
 | http://localhost:8000/api/v1/ | Base de la API |
@@ -110,7 +113,7 @@ Para probar el ETL, envíe `docs/importacion-ejemplo.csv` como `archivo` a
 `POST /api/v1/admin/importaciones` usando un token de administrador y confirme el identificador
 devuelto. El archivo contiene dos filas válidas, un SKU repetido y una fila inválida.
 
-## Backend de PARTE DAVID
+## Alcance del backend en esta etapa
 
 Esta copia incluye el catálogo público, el carrito persistente, direcciones, checkout,
 pasarela simulada, consulta de pagos y pedidos, inventario y rutas administrativas.

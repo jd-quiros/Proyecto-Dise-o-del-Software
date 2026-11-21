@@ -1,5 +1,5 @@
 
-/* SILKROAD - TIENDA | Datos y carrito de demostración, sin backend */
+/* SILKROAD - TIENDA | Productos desde la API; el carrito del visitante vive en el navegador */
 (() => {
     'use strict';
     const images = {
@@ -9,16 +9,37 @@
         oil: 'https://images.unsplash.com/photo-1601049541289-9b1b7bbbfe19?auto=format&fit=crop&w=1000&q=85'
     };
 
-    const products = [
-        { id:'serum', name:'Sérum hidratante 30 ml', detailName:'Sérum hidratante con ácido hialurónico', category:'facial', price:18500, stock:3, img:images.serum, description:'Hidrata en profundidad y deja la piel suave. Ideal después de una limpieza facial. Uso diario, mañana y noche. 30 ml.' },
-        { id:'shampoo', name:'Shampoo reparador 300 ml', category:'cabello', price:12900, stock:12, img:images.shampoo, description:'Limpieza suave con ingredientes nutritivos para recuperar el brillo del cabello. 300 ml.' },
-        { id:'crema', name:'Crema nutritiva de noche', category:'facial', price:21000, stock:8, img:images.cream, description:'Tratamiento nocturno que ayuda a mantener la piel nutrida y con sensación de suavidad.' },
-        { id:'aceite-argan', name:'Aceite capilar de argán', category:'cabello', price:15500, stock:0, img:images.oil, description:'Aceite para aportar brillo y suavidad al cabello.' },
-        { id:'manteca', name:'Manteca corporal de karité', category:'corporal', price:14000, stock:7, img:images.cream, description:'Cuidado corporal enriquecido para una piel suave.' },
-        { id:'tonico', name:'Tónico de rosas 120 ml', category:'facial', price:9800, stock:10, img:images.serum, description:'Tónico facial fresco y delicado para completar tu rutina.' },
-        { id:'masaje', name:'Aceite de masaje relajante', category:'corporal', price:11500, stock:6, img:images.oil, description:'Aceite corporal para acompañar momentos de relajación.' },
-        { id:'acondicionador', name:'Acondicionador nutritivo', category:'cabello', price:12900, stock:10, img:images.shampoo, description:'Cuidado capilar para facilitar el desenredado y la suavidad.' }
-    ];
+    /* Los productos vienen de la API (GET /api/v1/productos, RF-03).
+       "stock" es la cantidad disponible informada por inventario. */
+    let products = [];
+
+    const categoryKeys = {
+        'cuidado facial': 'facial',
+        'cabello': 'cabello',
+        'corporal': 'corporal',
+        'maquillaje': 'maquillaje'
+    };
+
+    async function loadProducts() {
+        const api = window.SilkRoadAPI;
+        const result = await api.solicitar('GET', '/productos?page_size=100');
+        const list = [];
+        if (result.ok) {
+            for (const item of result.datos.resultados) {
+                const key = api.clave(item.categoria.nombre);
+                list.push({
+                    id: String(item.id),
+                    name: item.nombre,
+                    category: categoryKeys[key] || 'facial',
+                    price: Number(item.precio),
+                    stock: item.disponible,
+                    img: item.imagen || images.serum,
+                    description: item.descripcion
+                });
+            }
+        }
+        products = list;
+    }
 
     const categories = {
         facial: 'Cuidado facial',
@@ -49,10 +70,10 @@
         '/tienda/producto/?id=' + encodeURIComponent(product.id);
 
     /* ==========================================
-       CARRITO DE DEMOSTRACIÓN
+       CARRITO DEL VISITANTE (localStorage, ver Modelo de datos 4.1)
        ========================================== */
 
-    const cartKey = 'silkroad-demo-cart';
+    const cartKey = 'silkroad-cart';
 
     function readCart() {
         try {
@@ -116,7 +137,7 @@
             msg.textContent =
                 next === current
                     ? `Ya alcanzaste el máximo disponible de ${product.name}.`
-                    : `${product.name} agregado al carrito de demostración.`;
+                    : `${product.name} agregado al carrito.`;
         }
     }
 
@@ -327,7 +348,7 @@
         }
 
         const id =
-            new URLSearchParams(location.search).get('id') || 'serum';
+            new URLSearchParams(location.search).get('id') || '';
 
         const product = products.find(p => p.id === id);
 
@@ -455,8 +476,10 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         syncCart();
-        setupCatalog();
-        setupProduct();
+        loadProducts().then(() => {
+            setupCatalog();
+            setupProduct();
+        });
     });
 
 })();

@@ -1,6 +1,6 @@
 
 /* SILKROAD · Panel de cuenta.
-   Interacciones y datos exclusivamente demostrativos. */
+   Mis citas y Mis pedidos leen datos reales de la API. */
 
 (() => {
   'use strict';
@@ -86,107 +86,49 @@
   // MIS CITAS
   // ===============================
 
+  // Las pantallas de la cuenta necesitan sesión iniciada.
+  const api = window.SilkRoadAPI;
+  if ((page === 'mis-citas' || page === 'mis-pedidos') && !api.haySesion()) {
+    api.pedirSesion();
+    return;
+  }
+
+  const estadoCita = {
+    confirmada: 'Confirmada',
+    cancelada: 'Cancelada',
+    completada: 'Completada'
+  };
+
   if (page === 'mis-citas') {
-    const upcoming = [
-      {
-        date: '2026-12-19',
-        time: '9:00 a. m.',
-        name: 'Limpieza facial profunda',
-        duration: 75,
-        person: 'Andrea M.',
-        status: 'Confirmada',
-        id: 18
-      },
-      {
-        date: '2026-12-22',
-        time: '1:00 p. m.',
-        name: 'Microblading',
-        duration: 120,
-        person: 'Valeria R.',
-        status: 'Confirmada',
-        id: 0
-      },
-      {
-        date: '2027-01-05',
-        time: '3:00 p. m.',
-        name: 'Corte y peinado',
-        duration: 60,
-        person: 'Sofía C.',
-        status: 'Pendiente',
-        id: 6
-      }
-    ];
-
-    const history = [
-      {
-        date: '2026-09-10',
-        time: '10:00 a. m.',
-        name: 'Masaje relajante',
-        duration: 60,
-        person: 'Andrea M.',
-        status: 'Completada',
-        id: 14
-      },
-      {
-        date: '2026-08-18',
-        time: '4:00 p. m.',
-        name: 'Laminado de cejas',
-        duration: 60,
-        person: 'Valeria R.',
-        status: 'Completada',
-        id: 2
-      }
-    ];
-
+    // Datos reales: GET /citas/mias (RF-10).
     function card(x, isHistory) {
-      const d = new Date(x.date + 'T12:00:00');
+      const d = new Date(x.inicio);
 
       const month = new Intl.DateTimeFormat('es-CR', {
-        month: 'short'
+        month: 'short', timeZone: 'America/Costa_Rica'
       }).format(d).replace('.', '').toUpperCase();
 
-      const when = new Intl.DateTimeFormat('es-CR', {
-        weekday: 'short',
-        day: 'numeric',
-        month: 'short',
-        year: 'numeric'
+      const day = new Intl.DateTimeFormat('es-CR', {
+        day: '2-digit', timeZone: 'America/Costa_Rica'
       }).format(d);
 
-      const less24 = !isHistory &&
-        d.getTime() - Date.now() < 24 * 3600000;
+      const when = new Intl.DateTimeFormat('es-CR', {
+        weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+        timeZone: 'America/Costa_Rica'
+      }).format(d);
 
-      const cls = x.status === 'Pendiente'
-        ? 'warn'
-        : x.status === 'Completada'
-          ? 'neutral'
-          : 'ok';
+      const minutes = Math.round((new Date(x.fin) - d) / 60000);
+      const less24 = !isHistory && d.getTime() - Date.now() < 24 * 3600000;
+      const status = estadoCita[x.estado] || x.estado;
+      const cls = x.estado === 'cancelada' ? 'warn' : x.estado === 'completada' ? 'neutral' : 'ok';
 
       const actions = isHistory
-        ? `<a class="portal-outline"
-             href="/reservar/?servicio=${x.id}">
-             Reservar de nuevo
-           </a>`
+        ? `<a class="portal-outline" href="/reservar/?servicio=${x.servicio.id}">Reservar de nuevo</a>`
         : `
-          <button type="button"
-            class="portal-outline"
-            data-demo-action="reprogramar"
-            data-id="${x.id}"
-            ${less24 ? 'disabled' : ''}>
-            Reprogramar
-          </button>
-
-          <button type="button"
-            class="portal-quiet"
-            data-demo-action="cancelar"
-            ${less24 ? 'disabled' : ''}>
-            Cancelar
-          </button>
-
+          <button type="button" class="portal-quiet" data-cancelar="${x.id}"
+            ${less24 ? 'disabled' : ''}>Cancelar</button>
           ${less24
-            ? `<small class="portal-disabled-note">
-                 Faltan menos de 24 h.
-                 Escribinos para cambiarla.
-               </small>`
+            ? `<small class="portal-disabled-note">Faltan menos de 24 h. Escribinos para cambiarla.</small>`
             : ''}
         `;
 
@@ -195,161 +137,148 @@
           <div class="portal-card-main">
             <div class="portal-date">
               <small>${month}</small>
-              <strong>
-                ${String(d.getDate()).padStart(2, '0')}
-              </strong>
+              <strong>${day}</strong>
             </div>
-
             <div class="portal-card-info">
               <div class="portal-card-title">
-                <h2>${escapeHTML(x.name)}</h2>
-                <span class="portal-status ${cls}">
-                  ${escapeHTML(x.status)}
-                </span>
+                <h2>${escapeHTML(x.servicio.nombre)}</h2>
+                <span class="portal-status ${cls}">${escapeHTML(status)}</span>
               </div>
-
               <div class="portal-card-meta">
-                <span>
-                  ◷ ${escapeHTML(when)} ·
-                  ${escapeHTML(x.time)}
-                  (${x.duration} min)
-                </span>
-                <span>♙ ${escapeHTML(x.person)}</span>
+                <span>◷ ${escapeHTML(when)} · ${escapeHTML(api.hora(x.inicio))} (${minutes} min)</span>
+                <span>♙ ${x.especialista ? 'Especialista asignada' : 'Especialista por asignar'}</span>
               </div>
             </div>
           </div>
-
-          <div class="portal-card-actions">
-            ${actions}
-          </div>
+          <div class="portal-card-actions">${actions}</div>
         </article>
       `;
     }
 
-    $('appointment-upcoming').innerHTML =
-      upcoming.map((x) => card(x, false)).join('');
+    async function loadAppointments() {
+      const result = await api.solicitar('GET', '/citas/mias?page_size=100');
+      if (!result.ok) {
+        $('appointment-upcoming').innerHTML = '<p>No se pudieron cargar tus citas.</p>';
+        return;
+      }
+      const upcoming = [];
+      const history = [];
+      for (const cita of result.datos.resultados) {
+        const future = new Date(cita.inicio).getTime() > Date.now();
+        if (cita.estado === 'confirmada' && future) {
+          upcoming.push(cita);
+        } else {
+          history.push(cita);
+        }
+      }
+      upcoming.sort((a, b) => new Date(a.inicio) - new Date(b.inicio));
 
-    $('appointment-history').innerHTML =
-      history.map((x) => card(x, true)).join('');
+      let upcomingHtml = '';
+      for (const cita of upcoming) upcomingHtml += card(cita, false);
+      let historyHtml = '';
+      for (const cita of history) historyHtml += card(cita, true);
 
-    document.querySelectorAll('[data-demo-action]')
-      .forEach((btn) => {
-        btn.addEventListener('click', () => {
-          if (btn.dataset.demoAction === 'reprogramar') {
-            const confirmed = window.confirm(
-              'Esta es una demostración: abrir Reservas ' +
-              'permitirá elegir otra fecha, pero NO modificará ' +
-              'la cita actual. ¿Continuar?'
-            );
+      $('appointment-upcoming').innerHTML = upcomingHtml || '<p>No tenés citas próximas.</p>';
+      $('appointment-history').innerHTML = historyHtml || '<p>Todavía no hay historial.</p>';
 
-            if (confirmed) {
-              location.href =
-                '/reservar/?servicio=' +
-                encodeURIComponent(btn.dataset.id);
-            }
-          } else {
-            alert(
-              'La cancelación real estará disponible al ' +
-              'conectar el módulo con Django. ' +
-              'No se modificó ninguna cita.'
-            );
+      document.querySelectorAll('[data-cancelar]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          if (!window.confirm('¿Cancelar esta cita? El horario quedará libre para otras personas.')) return;
+          const r = await api.solicitar('POST', '/citas/' + btn.dataset.cancelar + '/cancelar');
+          if (!r.ok) {
+            alert(api.mensajeError(r, 'No se pudo cancelar la cita.'));
           }
+          loadAppointments();
         });
       });
+    }
+
+    loadAppointments();
   }
 
   // ===============================
   // MIS PEDIDOS
   // ===============================
 
-  if (page === 'mis-pedidos') {
-    const orders = [
-      {
-        id: 'SR-2026-0142',
-        date: '18 nov 2026',
-        items: 'Sérum hidratante 30 ml · Shampoo reparador 300 ml',
-        total: 31400,
-        status: 'En preparación',
-        type: 'current'
-      },
-      {
-        id: 'SR-2026-0136',
-        date: '10 nov 2026',
-        items: 'Crema nutritiva de noche',
-        total: 21000,
-        status: 'En camino',
-        type: 'current'
-      },
-      {
-        id: 'SR-2026-0098',
-        date: '22 set 2026',
-        items: 'Sérum hidratante 30 ml',
-        total: 18500,
-        status: 'Entregado',
-        type: 'history'
-      }
-    ];
+  const estadoPedido = {
+    pendiente_pago: 'Pendiente de pago',
+    pagado: 'Pagado',
+    en_preparacion: 'En preparación',
+    enviado: 'En camino',
+    entregado: 'Entregado',
+    cancelado: 'Cancelado'
+  };
 
+  if (page === 'mis-pedidos') {
+    // Datos reales: GET /pedidos y GET /pedidos/{id} (RF-17).
     function card(x) {
+      const finished = x.estado === 'entregado' || x.estado === 'cancelado';
+      const names = [];
+      for (const linea of x.lineas) {
+        names.push(linea.cantidad + ' × ' + linea.nombre);
+      }
       return `
         <article class="portal-card">
           <div class="portal-card-info">
             <div class="portal-card-title">
-              <h2>Pedido ${escapeHTML(x.id)}</h2>
-              <span class="portal-status ${
-                x.type === 'history' ? 'ok' : 'warn'
-              }">
-                ${escapeHTML(x.status)}
+              <h2>Pedido #${x.id}</h2>
+              <span class="portal-status ${finished ? 'ok' : 'warn'}">
+                ${escapeHTML(estadoPedido[x.estado] || x.estado)}
               </span>
             </div>
-
             <div class="portal-order-meta">
-              Realizado el ${escapeHTML(x.date)} ·
-              Total: <strong>${money(x.total)}</strong>
+              Total: <strong>${api.colones(x.total)}</strong>
+              (envío ${api.colones(x.envio)})
             </div>
-
-            <p class="portal-order-products">
-              ${escapeHTML(x.items)}
-            </p>
+            <p class="portal-order-products">${escapeHTML(names.join(' · ') || 'Sin líneas')}</p>
           </div>
-
           <div class="portal-card-actions">
-            <button type="button"
-              class="portal-outline"
-              data-order="${escapeHTML(x.id)}">
-              Ver detalle
-            </button>
+            <button type="button" class="portal-outline" data-order="${x.id}">Ver detalle</button>
           </div>
         </article>
       `;
     }
 
-    $('orders-current').innerHTML =
-      orders.filter((x) => x.type === 'current')
-        .map(card).join('');
+    async function loadOrders() {
+      const result = await api.solicitar('GET', '/pedidos?page_size=100');
+      if (!result.ok) {
+        $('orders-current').innerHTML = '<p>No se pudieron cargar tus pedidos.</p>';
+        return;
+      }
+      let current = '';
+      let history = '';
+      for (const pedido of result.datos.resultados) {
+        if (pedido.estado === 'entregado' || pedido.estado === 'cancelado') {
+          history += card(pedido);
+        } else {
+          current += card(pedido);
+        }
+      }
+      $('orders-current').innerHTML = current || '<p>No tenés pedidos en curso.</p>';
+      $('orders-history').innerHTML = history || '<p>Todavía no hay historial.</p>';
 
-    $('orders-history').innerHTML =
-      orders.filter((x) => x.type === 'history')
-        .map(card).join('');
-
-    document.querySelectorAll('[data-order]')
-      .forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const order = orders.find(
-            (x) => x.id === btn.dataset.order
-          );
-
-          if (!order) return;
-
+      document.querySelectorAll('[data-order]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const r = await api.solicitar('GET', '/pedidos/' + btn.dataset.order);
+          if (!r.ok) {
+            alert(api.mensajeError(r, 'No se pudo cargar el pedido.'));
+            return;
+          }
+          const lines = [];
+          for (const h of r.datos.historial || []) {
+            lines.push('· ' + (estadoPedido[h.estado_nuevo] || h.estado_nuevo || '') + (h.fecha ? ' (' + new Date(h.fecha).toLocaleString('es-CR') + ')' : ''));
+          }
           alert(
-            `Pedido de demostración ${order.id}\n` +
-            `Productos: ${order.items}\n` +
-            `Total: ${money(order.total)}\n` +
-            `Estado: ${order.status}\n\n` +
-            'No hay seguimiento real ni conexión con el backend.'
+            'Pedido #' + r.datos.id + '\n' +
+            'Estado: ' + (estadoPedido[r.datos.estado] || r.datos.estado) + '\n' +
+            'Total: ' + api.colones(r.datos.total) +
+            (lines.length ? '\n\nHistorial:\n' + lines.join('\n') : '')
           );
         });
       });
+    }
+
+    loadOrders();
   }
 
   // ===============================

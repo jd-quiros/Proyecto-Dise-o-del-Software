@@ -8,6 +8,7 @@ Nota: los nombres en mayúscula de este archivo los exige Django; no son constan
 """
 
 import os
+from secrets import token_urlsafe
 from datetime import timedelta
 from pathlib import Path
 
@@ -37,6 +38,7 @@ def leer_lista(nombre, por_defecto):
 
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "solo-para-desarrollo-cambiar")
+PAGO_SIMULADO_SECRETO = os.environ.get("PAGO_SIMULADO_SECRETO") or token_urlsafe(48)
 DEBUG = leer_booleano("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = leer_lista("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 

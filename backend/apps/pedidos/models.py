@@ -35,6 +35,7 @@ class Direccion(models.Model):
     distrito = models.CharField(max_length=255)
     detalle = models.TextField()
     es_principal = models.BooleanField()
+    telefono = models.CharField(max_length=20, blank=True, default="")
     estado = models.CharField(max_length=255)
 
     class Meta:

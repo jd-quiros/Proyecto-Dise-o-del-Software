@@ -1,6 +1,7 @@
 import logging
 
 from django.shortcuts import get_object_or_404
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -19,6 +20,7 @@ class ConsultaSugerencias(serializers.Serializer):
     inicio = serializers.DateTimeField(default_timezone=ZONA)
 
 
+@extend_schema(parameters=[ConsultaSugerencias], responses={200: OpenApiTypes.OBJECT})
 @api_view(["GET"])
 @permission_classes([AllowAny])
 def sugerencias(request, servicio_id):

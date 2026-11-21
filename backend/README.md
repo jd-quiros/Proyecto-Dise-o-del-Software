@@ -109,3 +109,33 @@ vez. El administrador se puede crear de forma interactiva con `createsuperuser`.
 Para probar el ETL, envíe `docs/importacion-ejemplo.csv` como `archivo` a
 `POST /api/v1/admin/importaciones` usando un token de administrador y confirme el identificador
 devuelto. El archivo contiene dos filas válidas, un SKU repetido y una fila inválida.
+
+## Backend de PARTE DAVID
+
+Esta copia incluye el catálogo público, el carrito persistente, direcciones, checkout,
+pasarela simulada, consulta de pagos y pedidos, inventario y rutas administrativas.
+También incluye recuperación de contraseña y reprogramación de citas.
+
+Para iniciar una copia de desarrollo, configure PostgreSQL con las variables
+`POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER` y `POSTGRES_PASSWORD`
+cuando el servidor difiera de los valores de Docker Compose. Cree el entorno virtual e
+instale `requirements.txt`, ejecute `python manage.py migrate`, cargue datos con
+`python manage.py cargar_datos_prueba` y arranque con `python manage.py runserver`.
+Use una base nueva si desea tener datos de demostración independientes.
+
+- Abra `/api/docs/` para probar las rutas. Cree una cuenta cliente con `/api/v1/auth/registro`
+  y obtenga el token mediante `/api/v1/auth/login`.
+- Agregue un producto al carrito, cree una dirección y envíe `POST /api/v1/checkout`
+  con una clave `Idempotency-Key` nueva. Simule el pago con
+  `POST /api/v1/pasarela-simulada/pagos/{id}`. Las tarjetas de demostración figuran
+  en el contrato.
+- Configure `PAGO_SIMULADO_SECRETO` si se debe compartir la clave de firma entre
+  procesos. En local se genera una distinta por proceso si la variable está ausente.
+- Para expirar reservas, ejecute `python manage.py liberar_reservas_vencidas`.
+  Para automatizarlo cada minuto con cron, use rutas absolutas al Python del entorno
+  virtual y a `manage.py`, entre comillas si la carpeta contiene espacios.
+  El proceso debe usar las mismas variables PostgreSQL que el servidor.
+- Compruebe el backend con `python manage.py test` sobre PostgreSQL.
+
+El prototipo limita la compra a 10 unidades por producto. El envío cuesta ₡2 500 y el
+retiro es gratuito. El pago se simula íntegramente dentro del backend y no realiza cobros.

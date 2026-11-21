@@ -2,6 +2,7 @@ from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
+from drf_spectacular.utils import OpenApiTypes, extend_schema
 from rest_framework import serializers
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import AllowAny
@@ -46,6 +47,7 @@ def datos_usuario(usuario):
     }
 
 
+@extend_schema(request=Registro, responses={201: OpenApiTypes.OBJECT})
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def registrar(request):
@@ -65,6 +67,7 @@ def registrar(request):
     return Response(datos_usuario(usuario), status=201)
 
 
+@extend_schema(request=Credenciales, responses={200: OpenApiTypes.OBJECT})
 @api_view(["POST"])
 @permission_classes([AllowAny])
 def iniciar_sesion(request):
@@ -78,6 +81,7 @@ def iniciar_sesion(request):
     return Response({"access": str(token.access_token), "refresh": str(token), "usuario": datos_usuario(usuario)})
 
 
+@extend_schema(request=TokenSolicitud, responses={204: None})
 @api_view(["POST"])
 def cerrar_sesion(request):
     solicitud = TokenSolicitud(data=request.data)
@@ -92,6 +96,82 @@ def cerrar_sesion(request):
     return Response(status=204)
 
 
+@extend_schema(responses={200: OpenApiTypes.OBJECT})
 @api_view(["GET"])
 def perfil(request):
     return Response({**datos_usuario(request.user), "telefono": request.user.telefono})
+
+
+class CorreoRecuperacion(serializers.Serializer):
+    correo = serializers.EmailField(max_length=255)
+
+
+class ConfirmacionRecuperacion(serializers.Serializer):
+    token = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
+    contrasena_nueva = serializers.CharField(max_length=128, trim_whitespace=False, write_only=True)
+
+
+@extend_schema(request=CorreoRecuperacion, responses={202: None})
+@api_view(["POST"])
+@permission_classes([AllowAny])
+def recuperar(request):
+    from datetime import timedelta
+    from hashlib import sha256
+    from secrets import token_urlsafe
+
+    from django.core.mail import send_mail
+    from django.utils import timezone
+
+    from .models import TokenRecuperacion
+
+    solicitud = CorreoRecuperacion(data=request.data)
+    solicitud.is_valid(raise_exception=True)
+    correo = solicitud.validated_data["correo"].lower()
+    usuario = Usuario.objects.filter(correo=correo, activo=True).first()
+    if usuario:
+        ahora = timezone.now()
+        token = token_urlsafe(32)
+        TokenRecuperacion.objects.create(
+            usuario=usuario, hash_token=sha256(token.encode()).hexdigest(), creado_en=ahora,
+            vence_en=ahora + timedelta(minutes=30),
+        )
+        send_mail(
+            "Recuperación de cuenta de SilkRoad",
+            f"Tu código para restablecer la contraseña es {token}. Vence en 30 minutos.",
+            None, [usuario.correo], fail_silently=True,
+        )
+    return Response(status=202)
+
+
+@extend_schema(request=ConfirmacionRecuperacion, responses={204: None})
+@api_view(["POST"])
+@permission_classes([AllowAny])
+@transaction.atomic
+def confirmar_recuperacion(request):
+    from hashlib import sha256
+
+    from django.utils import timezone
+    from rest_framework_simplejwt.token_blacklist.models import BlacklistedToken, OutstandingToken
+
+    from .models import TokenRecuperacion
+
+    solicitud = ConfirmacionRecuperacion(data=request.data)
+    solicitud.is_valid(raise_exception=True)
+    datos = solicitud.validated_data
+    huella = sha256(datos["token"].encode()).hexdigest()
+    usuario_id = TokenRecuperacion.objects.filter(hash_token=huella).values_list("usuario_id", flat=True).first()
+    usuario = Usuario.objects.select_for_update().filter(pk=usuario_id, activo=True).first()
+    ahora = timezone.now()
+    token = TokenRecuperacion.objects.filter(hash_token=huella, usado_en__isnull=True, vence_en__gt=ahora).first()
+    if usuario is None or token is None:
+        raise ErrorAPI(400, "validacion", "El token de recuperación es inválido o venció.")
+    try:
+        validate_password(datos["contrasena_nueva"], usuario)
+    except ValidationError as error:
+        raise serializers.ValidationError({"contrasena_nueva": error.messages}) from error
+    usuario.set_password(datos["contrasena_nueva"])
+    usuario.save(update_fields=["password"])
+    TokenRecuperacion.objects.filter(usuario=usuario, usado_en__isnull=True).update(usado_en=ahora)
+    for pendiente in OutstandingToken.objects.filter(user=usuario, expires_at__gt=ahora):
+        BlacklistedToken.objects.get_or_create(token=pendiente)
+    return Response(status=204)

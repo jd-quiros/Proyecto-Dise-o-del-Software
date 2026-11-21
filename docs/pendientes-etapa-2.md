@@ -100,21 +100,21 @@ simulados por la API real.
 ### 4.1 Base común - app `comun`
 - [x] Manejador de excepciones de DRF que devuelva siempre el formato de error del contrato
       (sección 1.6) y configurarlo en `REST_FRAMEWORK["EXCEPTION_HANDLER"]`.
-- [ ] Paginación propia con la forma `{total, pagina, paginas, resultados}`, tamaño 20,
+- [x] Paginación propia con la forma `{total, pagina, paginas, resultados}`, tamaño 20,
       máximo 100.
-- [ ] Permisos por rol: `EsCliente`, `EsAdministrador`, `EsEspecialista`.
+- [x] Permisos por rol: `EsCliente`, `EsAdministrador`, `EsEspecialista`.
 - [x] Middleware que agregue `X-Correlation-Id` a cada respuesta (RNF-22).
 
 ### 4.2 Identidad (RF-05, RF-06)
 - [x] `/auth/registro`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/yo`.
 - [x] El login responde con mensaje genérico ante credenciales inválidas.
-- [ ] [P2] Recuperar contraseña con token de un solo uso (RF-07).
+- [x] [P2] Recuperar contraseña con token de un solo uso (RF-07).
 
 ### 4.3 Catálogo (RF-01 a RF-04)
-- [ ] Listados y detalle públicos de servicios, productos y categorías, con filtros
+- [x] Listados y detalle públicos de servicios, productos y categorías, con filtros
       (`q`, `categoria`, `precio_min`, `precio_max`, `orden`).
-- [ ] No mostrar inactivos al público.
-- [ ] [P2] Escritura para administrador (RF-19).
+- [x] No mostrar inactivos al público.
+- [x] [P2] Escritura para administrador (RF-19).
 
 ### 4.4 DSL de horarios (RF-22) - `administracion/horario_dsl/`
 Especificación completa en `docs/dsl.md` (gramática, reglas S1 a S7, casos de prueba).
@@ -137,33 +137,33 @@ Especificación completa en `docs/dsl.md` (gramática, reglas S1 a S7, casos de 
 - [x] `GET /citas/mias`, `POST /citas/{id}/cancelar` (regla de 24 horas, solo citas propias).
 - [x] Prueba de concurrencia (RF-09, RNF-06): 100 solicitudes simultáneas al mismo
       bloque producen una sola cita confirmada.
-- [ ] [P2] Reprogramar, administración de citas, agenda del especialista (RF-11, RF-12).
+- [x] [P2] Reprogramar, administración de citas, agenda del especialista (RF-11, RF-12).
 
 ### 4.6 Carrito, checkout, pagos y pedidos (RF-13 a RF-17) - apps `pedidos`, `inventario`, `pagos`
-- [ ] Carrito: `validar`, `GET`, agregar, cambiar cantidad, quitar, `fusionar`.
-- [ ] Direcciones: listar y crear.
-- [ ] `POST /checkout` con `Idempotency-Key` (único en base): crea pedido
+- [x] Carrito: `validar`, `GET`, agregar, cambiar cantidad, quitar, `fusionar`.
+- [x] Direcciones: listar y crear.
+- [x] `POST /checkout` con `Idempotency-Key` (único en base): crea pedido
       `pendiente_pago`, reserva stock 15 minutos y crea el pago `pendiente`.
-- [ ] Adaptador de pasarela simulada en `pagos/adaptadores/` con las tarjetas de prueba del
+- [x] Adaptador de pasarela simulada en `pagos/adaptadores/` con las tarjetas de prueba del
       contrato; nunca guardar el número completo, solo los últimos 4 dígitos.
-- [ ] `POST /webhooks/pagos/simulada`: verificar firma HMAC-SHA256
+- [x] `POST /webhooks/pagos/simulada`: verificar firma HMAC-SHA256
       (`hmac.compare_digest`), deduplicar por `id_evento`, confirmar pedido y descontar
       stock una sola vez.
-- [ ] `GET /pagos/{id}`, `GET /pedidos`, `GET /pedidos/{id}` (solo propios, 403 si es ajeno).
-- [ ] **Cron job**: comando `python manage.py liberar_reservas_vencidas` que expira pagos
+- [x] `GET /pagos/{id}`, `GET /pedidos`, `GET /pedidos/{id}` (solo propios, 403 si es ajeno).
+- [x] **Cron job**: comando `python manage.py liberar_reservas_vencidas` que expira pagos
       pendientes con más de 15 minutos y libera su stock (RCA-07). Documentar cómo se
       programa con cron.
-- [ ] Pruebas obligatorias: últimas unidades con compras concurrentes, pago rechazado,
+- [x] Pruebas obligatorias: últimas unidades con compras concurrentes, pago rechazado,
       reserva vencida, webhook duplicado, webhook con firma inválida.
 
 ### 4.7 Inventario y panel (RF-16, RF-20, RF-23)
-- [ ] `GET /admin/inventario?stock_bajo=true`.
-- [ ] [P2] Ajustes manuales con control de `version`, dashboard, auditoría consultable.
+- [x] `GET /admin/inventario?stock_bajo=true`.
+- [x] [P2] Ajustes manuales con control de `version`, dashboard, auditoría consultable.
 
 ### 4.8 Documentación del backend
-- [ ] Revisar que Swagger (`/api/docs/`) muestre todos los endpoints con ejemplos; usar
+- [x] Revisar que Swagger (`/api/docs/`) muestre todos los endpoints con ejemplos; usar
       `@extend_schema` donde haga falta.
-- [ ] Si algún endpoint se implementa distinto al contrato: **cambiar primero
+- [x] Si algún endpoint se implementa distinto al contrato: **cambiar primero
       `docs/api-contract.md`** y anotarlo en el registro de cambios.
 
 ---

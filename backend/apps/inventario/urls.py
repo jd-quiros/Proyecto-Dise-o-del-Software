@@ -1,5 +1,4 @@
-"""Rutas del módulo. Se montan bajo /api/v1/ (ver docs/api-contract.md)."""
-
 from django.urls import path
+from .views import ajustar, consultar
 
-urlpatterns = []
+urlpatterns = [path("admin/inventario", consultar), path("admin/inventario/<int:producto_id>/ajustes", ajustar)]

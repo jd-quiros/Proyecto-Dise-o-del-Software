@@ -54,3 +54,28 @@ class AgendaTests(TestCase):
         self.assertEqual(respuesta.data["motivo"], "feriado")
         respuesta = self.api.get(f"{self.ruta}/sugerencias", {"inicio": self.inicio.isoformat()})
         self.assertEqual(respuesta.data["alternativas"], [])
+
+    def test_cliente_reprograma_y_especialista_atiende(self):
+        from apps.catalogo.models import EspecialistaServicio
+        from apps.identidad.models import Rol
+
+        rol, _ = Rol.objects.get_or_create(nombre="especialista")
+        especialista = Usuario.objects.create_user("especialista@example.org", rol=rol)
+        EspecialistaServicio.objects.create(especialista=especialista, servicio=self.servicio)
+        self.api.force_authenticate(self.cliente)
+        reserva = self.api.post("/api/v1/citas", {
+            "servicio_id": self.servicio.pk, "inicio": self.inicio.isoformat(),
+        })
+        cita_id = reserva.data["id"]
+        nuevo = self.inicio + timedelta(minutes=15)
+        respuesta = self.api.post(f"/api/v1/citas/{cita_id}/reprogramar", {"inicio": nuevo.isoformat()})
+        self.assertEqual(respuesta.status_code, 200, respuesta.data)
+        self.assertEqual(respuesta.data["inicio"], nuevo)
+        self.api.force_authenticate(self.admin)
+        asignada = self.api.patch(f"/api/v1/admin/citas/{cita_id}", {"especialista_id": especialista.pk})
+        self.assertEqual(asignada.status_code, 200, asignada.data)
+        self.api.force_authenticate(especialista)
+        agenda = self.api.get("/api/v1/especialista/citas", {"fecha": self.fecha.isoformat()})
+        self.assertEqual(agenda.data["total"], 1)
+        atendida = self.api.post(f"/api/v1/especialista/citas/{cita_id}/atender")
+        self.assertEqual(atendida.data["estado"], "completada")

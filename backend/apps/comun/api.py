@@ -36,3 +36,24 @@ def manejar_excepcion(exc, context):
         }.get(respuesta.status_code, ("solicitud_invalida", "No se pudo procesar la solicitud."))
         respuesta.data = {"error": {"codigo": codigo, "mensaje": mensaje, "detalles": respuesta.data}}
     return respuesta
+
+
+class EsEspecialista(BasePermission):
+    def has_permission(self, request, view):
+        usuario = request.user
+        return usuario.is_authenticated and usuario.is_active and usuario.rol.nombre == "especialista"
+
+
+def paginar(request, consulta, representar):
+    from rest_framework import serializers
+    pagina = serializers.IntegerField(min_value=1).run_validation(request.query_params.get("page", request.query_params.get("pagina", 1)))
+    tamano = serializers.IntegerField(min_value=1, max_value=100).run_validation(
+        request.query_params.get("page_size", 20)
+    )
+    total = consulta.count()
+    inicio = (pagina - 1) * tamano
+    resultados = []
+    for objeto in consulta[inicio:inicio + tamano]:
+        resultados.append(representar(objeto))
+    return Response({"total": total, "pagina": pagina, "paginas": (total + tamano - 1) // tamano,
+                     "resultados": resultados})

@@ -6,6 +6,7 @@ La documentación OpenAPI se genera en /api/schema/ y se navega en /api/docs/.
 from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
+from django.views.generic import TemplateView
 
 api_v1 = [
     path("", include("apps.identidad.urls")),
@@ -26,4 +27,12 @@ urlpatterns = [
     path("api/v1/", include(api_v1)),
     path("api/schema/", SpectacularAPIView.as_view(), name="schema"),
     path("api/docs/", SpectacularSwaggerView.as_view(url_name="schema"), name="docs"),
+    
+    #Servicios
+    path("servicios/",TemplateView.as_view(template_name="core/servicios.html"),name="servicios",),
+    # Página principal de Tienda
+    path("tienda/",TemplateView.as_view(template_name="core/tienda.html"),name="tienda",),
+    # Detalle de un producto
+    path("tienda/producto/",TemplateView.as_view(template_name="core/producto.html"),name="producto",),
+
 ]

@@ -1,61 +1,4 @@
 
-document.addEventListener("DOMContentLoaded", () => {
-    const menuToggle = document.getElementById("menu-toggle");
-    const mainNav = document.getElementById("main-nav");
-
-    if (!menuToggle || !mainNav) {
-        return;
-    }
-
-    function closeMenu() {
-        mainNav.classList.remove("is-open");
-        menuToggle.setAttribute("aria-expanded", "false");
-        menuToggle.setAttribute("aria-label", "Abrir menú");
-    }
-
-    function openMenu() {
-        mainNav.classList.add("is-open");
-        menuToggle.setAttribute("aria-expanded", "true");
-        menuToggle.setAttribute("aria-label", "Cerrar menú");
-    }
-
-    menuToggle.addEventListener("click", () => {
-        const isOpen = mainNav.classList.contains("is-open");
-
-        if (isOpen) {
-            closeMenu();
-        } else {
-            openMenu();
-        }
-    });
-
-    mainNav.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", closeMenu);
-    });
-
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") {
-            closeMenu();
-        }
-    });
-
-    document.addEventListener("click", (event) => {
-        if (
-            !mainNav.contains(event.target) &&
-            !menuToggle.contains(event.target)
-        ) {
-            closeMenu();
-        }
-    });
-
-    window.addEventListener("resize", () => {
-        if (window.innerWidth > 950) {
-            closeMenu();
-        }
-    });
-});
-
-
 /* ==========================================
    BUSCADOR DE SERVICIOS
    ========================================== */
@@ -71,7 +14,6 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
     }
 
-    // Actualizar el filtro activo
     function setActiveCategory(category) {
         categorySelect.value = category;
 
@@ -81,15 +23,14 @@ document.addEventListener("DOMContentLoaded", () => {
             chip.classList.toggle("active", isActive);
             chip.setAttribute("aria-pressed", String(isActive));
 
-            // Mostrar el check solamente en "Todos" cuando esté activo
             const check = chip.querySelector(".filter-check");
+
             if (check) {
                 check.hidden = !isActive;
             }
         });
     }
 
-    // Seleccionar categoría desde los filtros rápidos
     filterChips.forEach((chip) => {
         chip.addEventListener("click", () => {
             setActiveCategory(chip.dataset.category);
@@ -100,7 +41,6 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Sincronizar cuando cambia el selector
     categorySelect.addEventListener("change", () => {
         setActiveCategory(categorySelect.value);
 
@@ -109,7 +49,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    // Buscar (comportamiento temporal de frontend)
     searchForm.addEventListener("submit", (event) => {
         event.preventDefault();
 
@@ -135,19 +74,14 @@ document.addEventListener("DOMContentLoaded", () => {
             searchFeedback.textContent = message;
             searchFeedback.hidden = false;
         }
-
-        // Cuando conectemos el catálogo de Django,
-        // aquí podremos mostrar los resultados reales.
     });
 
-    // Estado inicial
     setActiveCategory(categorySelect.value);
 });
 
 
 /* ==========================================
    DETALLES DE TRATAMIENTOS
-   Comportamiento temporal de frontend
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -175,3 +109,234 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 });
+
+
+/* ==========================================
+   CARRITO DE DEMOSTRACIÓN
+   ========================================== */
+
+document.addEventListener("DOMContentLoaded", () => {
+    const addButtons = document.querySelectorAll(
+        ".home-care-add-button:not(:disabled)"
+    );
+
+    const cartCount = document.querySelector(".cart-count");
+    const feedback = document.getElementById("home-care-feedback");
+
+    let demoCartCount = 0;
+
+    if (cartCount) {
+        cartCount.textContent = String(demoCartCount);
+    }
+
+    addButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            const productName = button.dataset.product;
+
+            demoCartCount += 1;
+
+            if (cartCount) {
+                cartCount.textContent = String(demoCartCount);
+            }
+
+            if (feedback) {
+                feedback.textContent =
+                    `${productName} agregado al carrito de demostración.`;
+            }
+        });
+    });
+});
+
+
+/* ==========================================
+   MENÚ LATERAL SILKROAD
+   ========================================== */
+
+function inicializarMenuLateral() {
+    const boton = document.getElementById("mobile-menu-toggle");
+    const menu = document.getElementById("mobile-side-menu");
+    const fondo = document.getElementById("mobile-menu-overlay");
+    const cerrar = document.getElementById("mobile-menu-close");
+
+    if (!boton || !menu || !fondo || !cerrar) {
+        console.warn("SilkRoad: faltan elementos del menú lateral.");
+        return;
+    }
+
+    // Evitar registrar eventos duplicados.
+    if (menu.dataset.inicializado === "true") {
+        return;
+    }
+
+    menu.dataset.inicializado = "true";
+
+    let focoAnterior = null;
+
+    const inicialmenteAbierto = menu.classList.contains("is-open");
+
+    menu.inert = !inicialmenteAbierto;
+    menu.setAttribute("aria-hidden", String(!inicialmenteAbierto));
+    boton.setAttribute("aria-expanded", String(inicialmenteAbierto));
+
+    function abrirMenu() {
+        if (menu.classList.contains("is-open")) {
+            return;
+        }
+
+        focoAnterior = document.activeElement;
+
+        // Habilitar el menú antes de mover el foco.
+        menu.inert = false;
+        menu.setAttribute("aria-hidden", "false");
+
+        menu.classList.add("is-open");
+        fondo.classList.add("is-open");
+
+        document.body.classList.add("mobile-menu-open");
+        boton.setAttribute("aria-expanded", "true");
+
+        cerrar.focus();
+    }
+
+    function cerrarMenu() {
+        if (!menu.classList.contains("is-open")) {
+            return;
+        }
+
+        // Devolver el foco antes de ocultar el menú.
+        const destinoFoco =
+            focoAnterior && focoAnterior.isConnected
+                ? focoAnterior
+                : boton;
+
+        if (menu.contains(document.activeElement)) {
+            if (menu.contains(destinoFoco)) {
+                boton.focus();
+            } else {
+                destinoFoco.focus();
+            }
+        }
+
+        menu.classList.remove("is-open");
+        fondo.classList.remove("is-open");
+
+        document.body.classList.remove("mobile-menu-open");
+        boton.setAttribute("aria-expanded", "false");
+
+        menu.setAttribute("aria-hidden", "true");
+        menu.inert = true;
+
+        focoAnterior = null;
+    }
+
+    boton.addEventListener("click", () => {
+        if (menu.classList.contains("is-open")) {
+            cerrarMenu();
+        } else {
+            abrirMenu();
+        }
+    });
+
+    cerrar.addEventListener("click", cerrarMenu);
+    fondo.addEventListener("click", cerrarMenu);
+
+    document.addEventListener("keydown", (evento) => {
+        if (
+            evento.key === "Escape" &&
+            menu.classList.contains("is-open")
+        ) {
+            cerrarMenu();
+        }
+    });
+
+    menu.querySelectorAll(".mobile-menu-link").forEach((enlace) => {
+        enlace.addEventListener("click", cerrarMenu);
+    });
+
+    console.log("SilkRoad: menú lateral inicializado correctamente.");
+}
+
+
+/* ==========================================
+   MODO OSCURO SILKROAD
+   Una misma preferencia para escritorio y móvil
+   ========================================== */
+
+function inicializarModoOscuro() {
+    const interruptorMovil = document.getElementById("mobile-dark-mode");
+    const botonEscritorio = document.getElementById("desktop-dark-mode");
+
+    function aplicarModoOscuro(activar) {
+        document.documentElement.classList.toggle("dark-mode", activar);
+
+        localStorage.setItem(
+            "silkroad-theme",
+            activar ? "dark" : "light"
+        );
+
+        // Sincronizar interruptor móvil.
+        if (interruptorMovil) {
+            interruptorMovil.checked = activar;
+        }
+
+        // Sincronizar botón de escritorio.
+        if (botonEscritorio) {
+            botonEscritorio.setAttribute(
+                "aria-pressed",
+                String(activar)
+            );
+
+            botonEscritorio.setAttribute(
+                "aria-label",
+                activar ? "Activar modo claro" : "Activar modo oscuro"
+            );
+
+            botonEscritorio.title = activar
+                ? "Activar modo claro"
+                : "Activar modo oscuro";
+        }
+    }
+
+    // Recuperar preferencia guardada.
+    const modoOscuroActivo =
+        localStorage.getItem("silkroad-theme") === "dark";
+
+    aplicarModoOscuro(modoOscuroActivo);
+
+    // Cambio desde el menú móvil.
+    if (interruptorMovil) {
+        interruptorMovil.addEventListener("change", () => {
+            aplicarModoOscuro(interruptorMovil.checked);
+        });
+    }
+
+    // Cambio desde el botón desktop.
+    if (botonEscritorio) {
+        botonEscritorio.addEventListener("click", () => {
+            const activar =
+                !document.documentElement.classList.contains("dark-mode");
+
+            aplicarModoOscuro(activar);
+        });
+    }
+}
+
+
+/* ==========================================
+   INICIALIZACIÓN GENERAL
+   ========================================== */
+
+function inicializarSilkRoad() {
+    inicializarMenuLateral();
+    inicializarModoOscuro();
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        inicializarSilkRoad,
+        { once: true }
+    );
+} else {
+    inicializarSilkRoad();
+}

@@ -1,909 +1,669 @@
-
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <meta name="description"
-          content="SilkRoad Estética en Alajuela. Conocé nuestros servicios de belleza, tratamientos faciales, corporales y reservas.">
-
-    <title>SilkRoad Estética | Inicio</title>
-
-    <!-- Fuentes -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-
-    <link
-        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
-        rel="stylesheet"
-    >
-
-    <!-- CSS -->
-    <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}">
-
-    <!-- JavaScript -->
-    <script src="{% static 'core/js/inicio.js' %}" defer></script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Servicios de estética, reservas y productos SilkRoad en Alajuela.">
+  <title>SilkRoad Estética | Inicio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    if (localStorage.getItem("silkroad-theme") === "dark") {
+        document.documentElement.classList.add("dark-mode");
+    }
+  </script>
+  <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=9">
+  <script src="{% static 'core/js/inicio.js' %}?v=9" defer></script>
 </head>
-
 <body>
+  <!-- 1. NAVEGACIÓN -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/" aria-label="SilkRoad Estética, inicio">
+        <span class="brand-name">SilkRoad</span><span class="brand-subtitle">ESTÉTICA</span>
+      </a>
+      <nav class="main-nav" id="main-nav" aria-label="Navegación principal">
+        <a class="nav-link active" href="/" aria-current="page">Inicio</a>
+        <a class="nav-link" href="/servicios/">Servicios</a> 
+        <a class="nav-link" href="/tienda/">Tienda</a>
+        <a class="nav-link" href="#como-reservar">Reservar cita</a>
+        <a class="nav-link" href="#mis-citas">Mis citas</a>
+        <a class="nav-link" href="#contacto">Contacto</a>
+      </nav>
+      <div class="header-actions">
+        <a class="login-link" href="#iniciar-sesion"><span aria-hidden="true">
 
-    <!-- ==========================================
-         1. HEADER / NAVBAR
-         ========================================== -->
+<svg width="20" height="20" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+    <circle cx="12" cy="8" r="3.5"/>
+    <path d="M5.5 20v-2a6.5 6.5 0 0 1 13 0v2"/>
+</svg>
 
-    <header class="site-header">
-        <div class="header-inner">
+        </span> Iniciar sesión</a>
+        <a class="cart-link" href="#tienda" aria-label="Ir a tienda"><span aria-hidden="true">
 
-            <!-- Logo -->
-            <a href="/" class="brand"
-               aria-label="SilkRoad Estética, ir al inicio">
+<svg width="21" height="21" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+    <circle cx="9" cy="20" r="1"/>
+    <circle cx="18" cy="20" r="1"/>
+    <path d="M3 4h2l2.3 11h10.9l2-8H6"/>
+</svg>
 
-                <span class="brand-name">SilkRoad</span>
-                <span class="brand-subtitle">ESTÉTICA</span>
+        </span><span class="cart-count">0</span></a>
+        <!-- Control de modo oscuro exclusivo de escritorio -->
+        <button
+          type="button"
+          class="desktop-theme-toggle"
+          id="desktop-dark-mode"
+          aria-label="Activar modo oscuro"
+          aria-pressed="false"
+          title="Cambiar modo de color"
+        >
+          <svg class="theme-icon-moon" width="22" height="22" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+          </svg>
+          <svg class="theme-icon-sun" width="22" height="22" viewBox="0 0 24 24"
+               fill="none" stroke="currentColor" stroke-width="1.8"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>
+          </svg>
+        </button>
+        <button
+    type="button"
+    class="menu-toggle"
+    id="mobile-menu-toggle"
+    aria-label="Abrir menú"
+    aria-controls="mobile-side-menu"
+    aria-expanded="false"
+>
+    <svg width="22" height="22" viewBox="0 0 24 24"
+         fill="currentColor" aria-hidden="true">
+        <circle cx="5" cy="12" r="1.8"/>
+        <circle cx="12" cy="12" r="1.8"/>
+        <circle cx="19" cy="12" r="1.8"/>
+    </svg>
+</button>
+      </div>
+    </div>
+  </header>
+
+
+<!-- ==========================================
+     MENÚ LATERAL MÓVIL
+     ========================================== -->
+
+<!-- Fondo oscuro -->
+<div
+    class="mobile-menu-overlay"
+    id="mobile-menu-overlay"
+></div>
+
+<!-- Panel lateral -->
+<aside
+    class="mobile-side-menu"
+    id="mobile-side-menu"
+    aria-label="Menú de navegación móvil"
+    aria-hidden="true"
+    inert
+>
+    <!-- ENCABEZADO -->
+    <div class="mobile-menu-header">
+        <h2>Menú</h2>
+
+        <button
+            type="button"
+            class="mobile-menu-close"
+            id="mobile-menu-close"
+            aria-label="Cerrar menú"
+        >
+            <svg width="18" height="18" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 aria-hidden="true">
+                <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- BUSCADOR -->
+    <form class="mobile-menu-search" action="/" method="get" role="search">
+        <svg width="16" height="16" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             aria-hidden="true">
+            <circle cx="11" cy="11" r="7"/>
+            <path d="m16 16 4 4"/>
+        </svg>
+
+        <input
+            type="search"
+            name="q"
+            placeholder="Buscar servicios o productos"
+            aria-label="Buscar servicios o productos"
+        >
+    </form>
+
+    <!-- NAVEGACIÓN -->
+    <nav class="mobile-menu-links" aria-label="Navegación móvil">
+
+        <!-- INICIO -->
+        <a href="/" class="mobile-menu-link is-current" aria-current="page">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m3 10 9-7 9 7"/>
+                    <path d="M5 9v11h14V9"/>
+                    <path d="M9 20v-7h6v7"/>
+                </svg>
+                Inicio
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- SERVICIOS -->
+        <a href="/servicios/" class="mobile-menu-link">
+                <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="6" cy="6" r="3"/>
+                    <circle cx="6" cy="18" r="3"/>
+                    <path d="M8.1 8.1 20 20M14 10l6-6M8.1 15.9 11 13"/>
+                </svg>
+                Servicios
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- TIENDA -->
+        <a href="/tienda/" class="mobile-menu-link">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="M5 8h14l1 12H4L5 8Z"/>
+                    <path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+                </svg>
+                Tienda
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- RESERVAR CITA -->
+        <a href="#como-reservar" class="mobile-menu-link">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <rect x="3" y="5" width="18" height="16" rx="2"/>
+                    <path d="M7 3v4M17 3v4M3 10h18"/>
+                </svg>
+                Reservar cita
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- MIS CITAS -->
+        <a href="#mis-citas" class="mobile-menu-link">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path d="M12 7v5l3 2"/>
+                </svg>
+                Mis citas
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- MIS PEDIDOS -->
+        <a href="#mis-pedidos" class="mobile-menu-link">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <path d="m3 7 9-4 9 4v10l-9 4-9-4V7Z"/>
+                    <path d="m3 7 9 4 9-4M12 11v10"/>
+                </svg>
+                Mis pedidos
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+
+        <!-- MI PERFIL -->
+        <a href="#mi-perfil" class="mobile-menu-link">
+            <span class="mobile-menu-link-label">
+                <svg width="18" height="18" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+                    <circle cx="12" cy="8" r="4"/>
+                    <path d="M4 21v-2a8 8 0 0 1 16 0v2"/>
+                </svg>
+                Mi perfil
+            </span>
+            <span aria-hidden="true">›</span>
+        </a>
+    </nav>
+
+    <!-- PARTE INFERIOR -->
+    <div class="mobile-menu-bottom">
+
+        <!-- MODO OSCURO -->
+        <label class="mobile-theme-control">
+            <span>
+                <strong>
+                    <svg width="16" height="16" viewBox="0 0 24 24"
+                         fill="none" stroke="currentColor"
+                         stroke-width="1.7"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+                        <path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/>
+                    </svg>
+                    Modo oscuro
+                </strong>
+                <small>Se recuerda en este dispositivo</small>
+            </span>
+
+            <input type="checkbox" id="mobile-dark-mode">
+            <span class="mobile-theme-switch" aria-hidden="true"></span>
+        </label>
+
+        <!-- WHATSAPP -->
+        <a href="https://wa.me/50688880000"
+           target="_blank"
+           rel="noopener noreferrer">
+            <svg width="17" height="17" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l2-5.5A8.5 8.5 0 1 1 21 11.5Z"/>
+                <path d="M9 9c1 3 3 5 6 6l2-2"/>
+            </svg>
+            Escribinos por WhatsApp
+        </a>
+
+        <!-- UBICACIÓN -->
+        <a href="#contacto">
+            <svg width="17" height="17" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                <circle cx="12" cy="10" r="2.5"/>
+            </svg>
+            Ubicación y horario
+        </a>
+
+        <!-- CERRAR SESIÓN -->
+        <a href="#cerrar-sesion">
+            <svg width="17" height="17" viewBox="0 0 24 24"
+                 fill="none" stroke="currentColor"
+                 stroke-width="1.7"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <path d="M10 17l5-5-5-5"/>
+                <path d="M15 12H3"/>
+                <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+            </svg>
+            Cerrar sesión
+        </a>
+    </div>
+</aside>
+
+
+  <main>
+    <!-- 2. HERO -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-inner"><div class="hero-content">
+        <p class="hero-eyebrow">ESTÉTICA EN ALAJUELA · RESERVAS 24/7</p>
+        <h1 id="hero-title">SilkRoad<br>Estética</h1>
+        <p class="hero-description">Cejas, cabello, depilación, masajes y tratamientos faciales y corporales. Elegí tu servicio, escogé tu hora y recibí la confirmación al instante.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#como-reservar">
+             
+        <svg width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+            <rect x="3" y="5" width="18" height="16" rx="2"/>
+            <path d="M7 3v4M17 3v4M3 10h18"/>
+        </svg>
+
+            Reservar cita</a><a class="btn btn-outline" href="#servicios">Ver servicios →</a></div>
+      </div></div>
+      <div class="hero-decoration" aria-hidden="true"></div>
+    </section>
+
+    <!-- 3. BUSCADOR -->
+    <section class="search-section" id="servicios" aria-label="Buscar servicios">
+      <div class="search-container">
+        <form class="service-search" id="service-search-form" role="search">
+          <div class="search-fields">
+            <div class="search-field search-keyword"><label for="service-query">¿Qué buscás?</label><div class="search-input-wrapper"><span aria-hidden="true">
+
+        <svg width="20" height="20" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round"
+            aria-hidden="true">
+            <circle cx="10.8" cy="10.8" r="6.5"/>
+            <path d="m16 16 4.5 4.5"/>
+        </svg>
+
+            </span><input id="service-query" name="q" type="search" placeholder="Ej. microblading, alisado, masaje relajante"></div></div>
+            <div class="search-field search-category"><label for="service-category">Categoría</label><div class="search-select-wrapper"><span aria-hidden="true">
+
+            <svg width="20" height="20" viewBox="0 0 24 24"
+                fill="none" stroke="currentColor" stroke-width="1.8"
+                stroke-linecap="round" stroke-linejoin="round"
+                aria-hidden="true">
+                <path d="M4 7h16M4 12h16M4 17h16"/>
+                <path d="M9 5v4M15 10v4M9 15v4"/>
+            </svg>
+
+            </span><select id="service-category" name="categoria"><option value="todos">Mostrar todas</option><option value="cejas">Cejas</option><option value="cabello">Cabello</option><option value="depilacion">Depilación</option><option value="masajes">Masajes</option><option value="facial">Facial</option><option value="corporal">Corporal</option></select></div></div>
+            <button class="search-submit" type="submit">⌕ Buscar</button>
+          </div>
+          <div class="quick-filters"><span class="quick-filters-label">Filtros rápidos:</span><div class="filter-buttons" role="group" aria-label="Categorías">
+            <button class="filter-chip active" type="button" data-category="todos" aria-pressed="true">✓ Todos</button><button class="filter-chip" type="button" data-category="cejas" aria-pressed="false">Cejas</button><button class="filter-chip" type="button" data-category="cabello" aria-pressed="false">Cabello</button><button class="filter-chip" type="button" data-category="depilacion" aria-pressed="false">Depilación</button><button class="filter-chip" type="button" data-category="masajes" aria-pressed="false">Masajes</button><button class="filter-chip" type="button" data-category="facial" aria-pressed="false">Facial</button><button class="filter-chip" type="button" data-category="corporal" aria-pressed="false">Corporal</button>
+          </div></div>
+        </form>
+        <p id="search-feedback" class="search-feedback" role="status" aria-live="polite" hidden></p>
+      </div>
+    </section>
+
+    <!-- 4. TRATAMIENTOS -->
+    <section class="treatments-section" id="tratamientos"><div class="treatments-container">
+      <div class="treatments-heading"><h2>Cada tratamiento, paso a paso</h2><p>Conocé cómo es el proceso antes de reservar: duración, cuidados y precio desde el primer vistazo.</p></div>
+      <article class="treatment-row" data-category="cejas" data-name="microblading diseño cejas">
+        <div class="treatment-image treatment-placeholder-brows" role="img" aria-label="Imagen pendiente de tratamiento de cejas"></div>
+        <div class="treatment-content"><span class="treatment-category">CEJAS</span><h3>Microblading y diseño de cejas</h3>
+          <ol class="treatment-steps"><li><span class="step-number">1</span><span>Diagnóstico de forma y color según tu rostro</span></li><li><span class="step-number">2</span><span>Diseño previo con lápiz para que apruebes el resultado</span></li><li><span class="step-number">3</span><span>Pigmentación pelo a pelo y retoque a los 30 días</span></li></ol>
+          <div class="treatment-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 120 min</span><strong>desde ₡85 000</strong></div><div class="treatment-actions"><a class="treatment-book-btn" href="#como-reservar">▣ Reservar cejas</a><button class="treatment-detail-btn" type="button" data-treatment="cejas">Ver detalle</button></div>
+        </div>
+      </article>
+      <article class="treatment-row treatment-row-reverse" data-category="cabello" data-name="corte color peinado cabello">
+        <div class="treatment-image treatment-placeholder-hair" role="img" aria-label="Imagen pendiente de servicio de cabello"></div>
+        <div class="treatment-content"><span class="treatment-category">CABELLO</span><h3>Corte, color y peinado</h3>
+          <ol class="treatment-steps"><li><span class="step-number">1</span><span>Asesoría de estilo y estado del cabello</span></li><li><span class="step-number">2</span><span>Lavado con tratamiento según tu tipo de cabello</span></li><li><span class="step-number">3</span><span>Corte o color, secado y recomendaciones de cuidado</span></li></ol>
+          <div class="treatment-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 60 a 180 min</span><strong>desde ₡18 000</strong></div><div class="treatment-actions"><a class="treatment-book-btn" href="#como-reservar">▣ Reservar cabello</a><button class="treatment-detail-btn" type="button" data-treatment="cabello">Ver detalle</button></div>
+        </div>
+      </article>
+      <article class="treatment-row" data-category="depilacion" data-name="depilación láser">
+        <div class="treatment-image treatment-placeholder-laser" role="img" aria-label="Imagen pendiente de depilación láser"></div>
+        <div class="treatment-content"><span class="treatment-category">DEPILACIÓN</span><h3>Depilación láser</h3>
+          <ol class="treatment-steps"><li><span class="step-number">1</span><span>Valoración de piel y prueba de sensibilidad</span></li><li><span class="step-number">2</span><span>Sesión con enfriamiento para mayor comodidad</span></li><li><span class="step-number">3</span><span>Plan de sesiones e indicaciones posteriores</span></li></ol>
+          <div class="treatment-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 30 a 90 min</span><strong>desde ₡25 000</strong></div><div class="treatment-actions"><a class="treatment-book-btn" href="#como-reservar">▣ Reservar depilación</a><button class="treatment-detail-btn" type="button" data-treatment="depilacion">Ver detalle</button></div>
+        </div>
+      </article>
+
+      <!-- 5. SERVICIOS RECOMENDADOS -->
+      <div class="related-services" id="recomendados"><div class="related-services-header"><h2>También te puede interesar</h2><a class="related-view-all" href="#servicios">Ver los 24 servicios</a></div>
+        <div class="related-services-grid">
+          <article class="related-card" data-category="masajes" data-name="masaje relajante"><div class="related-card-image related-image-massage" role="img" aria-label="Imagen pendiente de masaje"></div><div class="related-card-content"><span class="related-card-category">MASAJES</span><h3>Masaje relajante</h3><p class="related-card-description">Presión media con aceites tibios para liberar tensión.</p><div class="related-card-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 60 min</span><strong>₡28 000</strong></div><a class="related-card-button" href="#como-reservar">Ver y reservar</a></div></article>
+          <article class="related-card" data-category="facial" data-name="limpieza facial profunda"><div class="related-card-image related-image-facial" role="img" aria-label="Imagen pendiente de limpieza facial"></div><div class="related-card-content"><span class="related-card-category">FACIAL</span><h3>Limpieza facial profunda</h3><p class="related-card-description">Extracción, exfoliación y mascarilla según tu tipo de piel.</p><div class="related-card-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 75 min</span><strong>₡32 000</strong></div><a class="related-card-button" href="#como-reservar">Ver y reservar</a></div></article>
+          <article class="related-card" data-category="corporal" data-name="envoltura de arcilla"><div class="related-card-image related-image-body" role="img" aria-label="Imagen pendiente de tratamiento corporal"></div><div class="related-card-content"><span class="related-card-category">CORPORAL</span><h3>Envoltura de arcilla</h3><p class="related-card-description">Tratamiento reafirmante y desintoxicante para la piel.</p><div class="related-card-meta"><span>
+<svg
+    width="17"
+    height="17"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+>
+    <circle cx="12" cy="12" r="9"/>
+    <path d="M12 7v5l3 2"/>
+</svg>
+ 90 min</span><strong>₡38 000</strong></div><a class="related-card-button" href="#como-reservar">Ver y reservar</a></div></article>
+        </div>
+      </div>
+    </div></section>
+
+    <!-- 6. RESERVÁ EN TRES PASOS -->
+    <section class="booking-steps-section" id="como-reservar" aria-labelledby="booking-steps-title"><div class="booking-steps-container">
+      <h2 class="booking-steps-title" id="booking-steps-title">Reservá en tres pasos</h2>
+      <div class="booking-steps-grid">
+        <article class="booking-step-card"><div class="booking-step-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="2"/><circle cx="6" cy="18" r="2"/><path d="M8 8l10 10M8 16L18 6"/></svg></div><h3>1. Elegí el servicio</h3><p>Filtrá por categoría y revisá duración y precio.</p></article>
+        <article class="booking-step-card"><div class="booking-step-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18"/></svg></div><h3>2. Escogé fecha y hora</h3><p>Solo ves horas realmente disponibles. Si la tuya está ocupada, te sugerimos hasta tres alternativas.</p></article>
+        <article class="booking-step-card"><div class="booking-step-icon" aria-hidden="true"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg></div><h3>3. Recibí la confirmación</h3><p>Te llega por correo y WhatsApp, con recordatorio el día anterior.</p></article>
+      </div>
+    </div></section>
+
+    <!-- 7. TIENDA -->
+    <section class="home-care-section" id="tienda" aria-labelledby="home-care-title"><div class="home-care-container">
+      <div class="home-care-header"><div class="home-care-heading"><span class="home-care-eyebrow">TIENDA</span><h2 id="home-care-title">Seguí el cuidado en casa</h2><p>Los mismos productos que usamos en cabina, con envío a todo el país.</p></div><a class="home-care-view-all" href="#tienda">Ver toda la tienda</a></div>
+      <div class="home-care-grid">
+        <article class="home-care-product"><div class="home-care-image home-care-image-serum" role="img" aria-label="Imagen pendiente del sérum"></div><div class="home-care-product-info"><span class="home-care-category">Cuidado facial</span><h3>Sérum hidratante 30 ml</h3><p class="home-care-price">₡18 500</p><button class="home-care-add-button" type="button" data-product="Sérum hidratante 30 ml"><span aria-hidden="true">
+<svg width="21" height="21" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+    <circle cx="9" cy="20" r="1"/>
+    <circle cx="18" cy="20" r="1"/>
+    <path d="M3 4h2l2.3 11h10.9l2-8H6"/>
+</svg>
+</span> Agregar al carrito</button></div></article>
+        <article class="home-care-product"><div class="home-care-image home-care-image-shampoo" role="img" aria-label="Imagen pendiente del shampoo"></div><div class="home-care-product-info"><span class="home-care-category">Cabello</span><h3>Shampoo reparador 300 ml</h3><p class="home-care-price">₡12 900</p><button class="home-care-add-button" type="button" data-product="Shampoo reparador 300 ml"><span aria-hidden="true">
+<svg width="21" height="21" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+    <circle cx="9" cy="20" r="1"/>
+    <circle cx="18" cy="20" r="1"/>
+    <path d="M3 4h2l2.3 11h10.9l2-8H6"/>
+</svg>
+</span> Agregar al carrito</button></div></article>
+        <article class="home-care-product"><div class="home-care-image home-care-image-cream" role="img" aria-label="Imagen pendiente de crema nutritiva"></div><div class="home-care-product-info"><span class="home-care-category">Cuidado facial</span><h3>Crema nutritiva de noche</h3><p class="home-care-price">₡21 000</p><button class="home-care-add-button" type="button" data-product="Crema nutritiva de noche"><span aria-hidden="true">
+<svg width="21" height="21" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="1.8"
+     stroke-linecap="round" stroke-linejoin="round"
+     aria-hidden="true">
+    <circle cx="9" cy="20" r="1"/>
+    <circle cx="18" cy="20" r="1"/>
+    <path d="M3 4h2l2.3 11h10.9l2-8H6"/>
+</svg>
+</span> Agregar al carrito</button></div></article>
+        <article class="home-care-product"><div class="home-care-image home-care-image-oil" role="img" aria-label="Imagen pendiente de aceite capilar"><span class="home-care-sold-out-badge">Agotado</span></div><div class="home-care-product-info"><span class="home-care-category">Cabello</span><h3>Aceite capilar de argán</h3><p class="home-care-price">₡15 500</p><button class="home-care-add-button" type="button" disabled>Sin existencias</button></div></article>
+      </div>
+      <p class="home-care-feedback" id="home-care-feedback" role="status" aria-live="polite"></p>
+    </div></section>
+  </main>
+
+<!-- ==========================================
+     8. FOOTER
+     ========================================== -->
+
+<footer class="site-footer" id="contacto">
+    <div class="footer-container">
+
+        <!-- Columna 1: Marca -->
+        <div class="footer-column footer-brand">
+
+            <a href="/" class="footer-logo"
+               aria-label="SilkRoad Estética - Inicio">
+                <span class="footer-logo-name">SilkRoad</span>
+                <span class="footer-logo-subtitle">ESTÉTICA</span>
             </a>
 
-            <!-- Navegación principal -->
-            <nav class="main-nav"
-                 id="main-nav"
-                 aria-label="Navegación principal">
+            <p class="footer-description">
+                Estética en Alajuela. Cejas, cabello,
+                depilación, masajes, faciales y
+                tratamientos corporales.
+            </p>
 
-                <a href="/" class="nav-link active" aria-current="page">
-                    Inicio
+        </div>
+
+        <!-- Columna 2: Información -->
+        <div class="footer-column">
+
+            <h3 class="footer-heading">VISITANOS</h3>
+
+            <address class="footer-contact">
+                <p>Lun a sáb, 8:00 a.m. a 7:00 p.m.</p>
+
+                <p>
+                    Alajuela centro, 200 m norte del parque
+                </p>
+
+                <a href="tel:+50688880000">
+                    +506 8888 0000
+                </a>
+            </address>
+
+        </div>
+
+        <!-- Columna 3: Navegación -->
+        <div class="footer-column">
+
+            <h3 class="footer-heading">EXPLORAR</h3>
+
+            <nav class="footer-links" aria-label="Navegación del pie de página">
+                <a href="/servicios/" class="mobile-menu-link">Servicios</a>
+                <a href="/tienda/" class="mobile-menu-link">Tienda</a>
+                <a href="#como-reservar">Reservar cita</a>
+                <a href="#mis-citas">Mis citas</a>
+            </nav>
+
+        </div>
+
+        <!-- Columna 4: Legal -->
+        <div class="footer-column">
+
+            <h3 class="footer-heading">LEGAL</h3>
+
+            <nav class="footer-links" aria-label="Información legal">
+                <a href="#privacidad">
+                    Política de privacidad (Ley 8968)
                 </a>
 
-                <a href="#servicios" class="nav-link">
-                    Servicios
+                <a href="#terminos">
+                    Términos y condiciones
                 </a>
 
-                <a href="#tienda" class="nav-link">
-                    Tienda
-                </a>
-
-                <a href="#reservar" class="nav-link">
-                    Reservar cita
-                </a>
-
-                <a href="#mis-citas" class="nav-link">
-                    Mis citas
-                </a>
-
-                <a href="#contacto" class="nav-link">
-                    Contacto
+                <a href="#cancelacion">
+                    Política de cancelación
                 </a>
             </nav>
 
-            <!-- Acciones -->
-            <div class="header-actions">
-
-                <!-- Iniciar sesión -->
-                <a href="#iniciar-sesion" class="login-link">
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-
-                        <circle cx="12" cy="8" r="3.5"/>
-                        <path d="M5.5 20v-2a6.5 6.5 0 0 1 13 0v2"/>
-                    </svg>
-
-                    <span>Iniciar sesión</span>
-                </a>
-
-                <!-- Carrito -->
-                <a href="#carrito"
-                   class="cart-link"
-                   aria-label="Ver carrito">
-
-                    <svg viewBox="0 0 24 24"
-                         fill="none"
-                         stroke="currentColor"
-                         stroke-width="1.8"
-                         stroke-linecap="round"
-                         stroke-linejoin="round"
-                         aria-hidden="true">
-
-                        <path d="M3 4h2l2.3 11h10.9l2-8H6"/>
-                        <circle cx="9" cy="20" r="1"/>
-                        <circle cx="18" cy="20" r="1"/>
-                    </svg>
-
-                    <!-- Cantidad provisional -->
-                    <span class="cart-count">2</span>
-                </a>
-
-                <!-- Menú responsive -->
-                <button
-                    type="button"
-                    class="menu-toggle"
-                    id="menu-toggle"
-                    aria-label="Abrir menú"
-                    aria-controls="main-nav"
-                    aria-expanded="false"
-                >
-                    <svg viewBox="0 0 24 24"
-                         fill="currentColor"
-                         aria-hidden="true">
-                        <circle cx="5" cy="12" r="1.8"/>
-                        <circle cx="12" cy="12" r="1.8"/>
-                        <circle cx="19" cy="12" r="1.8"/>
-                    </svg>
-                </button>
-
-            </div>
         </div>
-    </header>
 
-
-    <main>
-
-        <!-- ==========================================
-             2. HERO PRINCIPAL
-             ========================================== -->
-
-        <section class="hero" aria-labelledby="hero-title">
-
-            <div class="hero-inner">
-                <div class="hero-content">
-
-                    <p class="hero-eyebrow">
-                        ESTÉTICA EN ALAJUELA · RESERVAS 24/7
-                    </p>
-
-                    <h1 id="hero-title">
-                        SilkRoad<br>
-                        Estética
-                    </h1>
-
-                    <p class="hero-description">
-                        Cejas, cabello, depilación, masajes y tratamientos
-                        faciales y corporales. Elegí tu servicio, escogé
-                        tu hora y recibí la confirmación al instante.
-                    </p>
-
-                    <div class="hero-actions">
-
-                        <a href="#reservar" class="btn btn-primary">
-
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round"
-                                 aria-hidden="true">
-
-                                <rect x="3" y="5"
-                                      width="18" height="16" rx="2"/>
-                                <path d="M7 3v4M17 3v4M3 10h18"/>
-                            </svg>
-
-                            Reservar cita
-                        </a>
-
-                        <a href="#servicios" class="btn btn-outline">
-                            Ver servicios
-                            <span aria-hidden="true">→</span>
-                        </a>
-
-                    </div>
-
-                </div>
-            </div>
-
-            <div class="hero-decoration" aria-hidden="true"></div>
-
-        </section>
-
-
-        <!-- ==========================================
-             3. BUSCADOR DE SERVICIOS
-             ========================================== -->
-
-        <section class="search-section"
-                 id="servicios"
-                 aria-label="Buscar servicios">
-
-            <div class="search-container">
-
-                <form class="service-search"
-                      id="service-search-form"
-                      role="search">
-
-                    <div class="search-fields">
-
-                        <!-- Buscar por nombre -->
-                        <div class="search-field search-keyword">
-
-                            <label for="service-query">
-                                ¿Qué buscás?
-                            </label>
-
-                            <div class="search-input-wrapper">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <circle cx="10.8" cy="10.8" r="6.5"/>
-                                    <path d="m16 16 4.5 4.5"/>
-                                </svg>
-
-                                <input
-                                    type="search"
-                                    id="service-query"
-                                    name="q"
-                                    placeholder="Ej. microblading, alisado, masaje relajante"
-                                    autocomplete="off"
-                                >
-
-                            </div>
-                        </div>
-
-                        <!-- Seleccionar categoría -->
-                        <div class="search-field search-category">
-
-                            <label for="service-category">
-                                Categoría
-                            </label>
-
-                            <div class="search-select-wrapper">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <path d="M4 7h16M4 12h16M4 17h16"/>
-                                    <circle cx="9" cy="7" r="2" fill="#fff"/>
-                                    <circle cx="15" cy="12" r="2" fill="#fff"/>
-                                    <circle cx="9" cy="17" r="2" fill="#fff"/>
-                                </svg>
-
-                                <select id="service-category" name="categoria">
-                                    <option value="todos">
-                                        Todas las categorías
-                                    </option>
-                                    <option value="cejas">Cejas</option>
-                                    <option value="cabello">Cabello</option>
-                                    <option value="depilacion">Depilación</option>
-                                    <option value="masajes">Masajes</option>
-                                    <option value="facial">Facial</option>
-                                    <option value="corporal">Corporal</option>
-                                </select>
-
-                            </div>
-                        </div>
-
-                        <!-- Botón buscar -->
-                        <button type="submit" class="search-submit">
-
-                            <svg viewBox="0 0 24 24"
-                                 fill="none"
-                                 stroke="currentColor"
-                                 stroke-width="2"
-                                 stroke-linecap="round"
-                                 stroke-linejoin="round"
-                                 aria-hidden="true">
-
-                                <circle cx="10.8" cy="10.8" r="6.5"/>
-                                <path d="m16 16 4.5 4.5"/>
-                            </svg>
-
-                            Buscar
-                        </button>
-
-                    </div>
-
-                    <!-- Filtros rápidos -->
-                    <div class="quick-filters">
-
-                        <span class="quick-filters-label">
-                            Filtros rápidos:
-                        </span>
-
-                        <div class="filter-buttons"
-                             role="group"
-                             aria-label="Filtrar por categoría">
-
-                            <button
-                                type="button"
-                                class="filter-chip active"
-                                data-category="todos"
-                                aria-pressed="true"
-                            >
-                                <span class="filter-check"
-                                      aria-hidden="true">✓</span>
-                                Todos
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="cejas"
-                                    aria-pressed="false">
-                                Cejas
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="cabello"
-                                    aria-pressed="false">
-                                Cabello
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="depilacion"
-                                    aria-pressed="false">
-                                Depilación
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="masajes"
-                                    aria-pressed="false">
-                                Masajes
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="facial"
-                                    aria-pressed="false">
-                                Facial
-                            </button>
-
-                            <button type="button"
-                                    class="filter-chip"
-                                    data-category="corporal"
-                                    aria-pressed="false">
-                                Corporal
-                            </button>
-
-                        </div>
-                    </div>
-
-                </form>
-
-                <p id="search-feedback"
-                   class="search-feedback"
-                   role="status"
-                   aria-live="polite"
-                   hidden></p>
-
-            </div>
-        </section>
-
-
-        <!-- ==========================================
-             4. TRATAMIENTOS PASO A PASO
-             ========================================== -->
-
-        <section class="treatments-section" id="tratamientos">
-
-            <div class="treatments-container">
-
-                <!-- Encabezado -->
-                <div class="treatments-heading">
-
-                    <h2>Cada tratamiento, paso a paso</h2>
-
-                    <p>
-                        Conocé cómo es el proceso antes de reservar:
-                        duración, cuidados y precio desde el primer vistazo.
-                    </p>
-
-                </div>
-
-
-                <!-- ==================================
-                     TRATAMIENTO 1: CEJAS
-                     ================================== -->
-
-                <article class="treatment-row">
-
-                    <div class="treatment-image">
-                        <div class="treatment-image-placeholder">
-                            <span>Microblading y diseño de cejas</span>
-                        </div>
-                    </div>
-
-                    <div class="treatment-content">
-
-                        <span class="treatment-category">
-                            CEJAS
-                        </span>
-
-                        <h3>Microblading y diseño de cejas</h3>
-
-                        <ol class="treatment-steps">
-
-                            <li>
-                                <span class="step-number">1</span>
-                                <span>
-                                    Diagnóstico de forma y color según tu rostro
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">2</span>
-                                <span>
-                                    Diseño previo con lápiz para que
-                                    apruebes el resultado
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">3</span>
-                                <span>
-                                    Pigmentación pelo a pelo y
-                                    retoque a los 30 días
-                                </span>
-                            </li>
-
-                        </ol>
-
-                        <div class="treatment-meta">
-
-                            <span class="treatment-duration">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="M12 7v5l3 2"/>
-                                </svg>
-
-                                120 min
-                            </span>
-
-                            <span class="treatment-price">
-                                desde ₡85 000
-                            </span>
-
-                        </div>
-
-                        <div class="treatment-actions">
-
-                            <a href="#reservar" class="treatment-book-btn">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <rect x="3" y="5"
-                                          width="18" height="16" rx="2"/>
-                                    <path d="M7 3v4M17 3v4M3 10h18"/>
-                                </svg>
-
-                                Reservar cejas
-                            </a>
-
-                            <button type="button"
-                                    class="treatment-detail-btn"
-                                    data-treatment="cejas">
-                                Ver detalle
-                            </button>
-
-                        </div>
-                    </div>
-                </article>
-
-
-                <!-- ==================================
-                     TRATAMIENTO 2: CABELLO
-                     ================================== -->
-
-                <article class="treatment-row treatment-row-reverse">
-
-                    <div class="treatment-image">
-                        <div class="treatment-image-placeholder treatment-placeholder-hair">
-                            <span>Corte, color y peinado</span>
-                        </div>
-                    </div>
-
-                    <div class="treatment-content">
-
-                        <span class="treatment-category">
-                            CABELLO
-                        </span>
-
-                        <h3>Corte, color y peinado</h3>
-
-                        <ol class="treatment-steps">
-
-                            <li>
-                                <span class="step-number">1</span>
-                                <span>
-                                    Asesoría de estilo y estado del cabello
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">2</span>
-                                <span>
-                                    Lavado con tratamiento según tu tipo de cabello
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">3</span>
-                                <span>
-                                    Corte o color, secado y
-                                    recomendaciones de cuidado
-                                </span>
-                            </li>
-
-                        </ol>
-
-                        <div class="treatment-meta">
-
-                            <span class="treatment-duration">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="M12 7v5l3 2"/>
-                                </svg>
-
-                                60 a 180 min
-                            </span>
-
-                            <span class="treatment-price">
-                                desde ₡18 000
-                            </span>
-
-                        </div>
-
-                        <div class="treatment-actions">
-
-                            <a href="#reservar" class="treatment-book-btn">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <rect x="3" y="5"
-                                          width="18" height="16" rx="2"/>
-                                    <path d="M7 3v4M17 3v4M3 10h18"/>
-                                </svg>
-
-                                Reservar cabello
-                            </a>
-
-                            <button type="button"
-                                    class="treatment-detail-btn"
-                                    data-treatment="cabello">
-                                Ver detalle
-                            </button>
-
-                        </div>
-                    </div>
-                </article>
-
-
-                <!-- ==================================
-                     TRATAMIENTO 3: DEPILACIÓN
-                     ================================== -->
-
-                <article class="treatment-row">
-
-                    <div class="treatment-image">
-                        <div class="treatment-image-placeholder treatment-placeholder-laser">
-                            <span>Depilación láser</span>
-                        </div>
-                    </div>
-
-                    <div class="treatment-content">
-
-                        <span class="treatment-category">
-                            DEPILACIÓN
-                        </span>
-
-                        <h3>Depilación láser</h3>
-
-                        <ol class="treatment-steps">
-
-                            <li>
-                                <span class="step-number">1</span>
-                                <span>
-                                    Valoración de piel y prueba de sensibilidad
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">2</span>
-                                <span>
-                                    Sesión con enfriamiento para mayor comodidad
-                                </span>
-                            </li>
-
-                            <li>
-                                <span class="step-number">3</span>
-                                <span>
-                                    Plan de sesiones e indicaciones posteriores
-                                </span>
-                            </li>
-
-                        </ol>
-
-                        <div class="treatment-meta">
-
-                            <span class="treatment-duration">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <circle cx="12" cy="12" r="9"/>
-                                    <path d="M12 7v5l3 2"/>
-                                </svg>
-
-                                30 a 90 min
-                            </span>
-
-                            <span class="treatment-price">
-                                desde ₡25 000
-                            </span>
-
-                        </div>
-
-                        <div class="treatment-actions">
-
-                            <a href="#reservar" class="treatment-book-btn">
-
-                                <svg viewBox="0 0 24 24"
-                                     fill="none"
-                                     stroke="currentColor"
-                                     stroke-width="1.8"
-                                     stroke-linecap="round"
-                                     stroke-linejoin="round"
-                                     aria-hidden="true">
-
-                                    <rect x="3" y="5"
-                                          width="18" height="16" rx="2"/>
-                                    <path d="M7 3v4M17 3v4M3 10h18"/>
-                                </svg>
-
-                                Reservar depilación
-                            </a>
-
-                            <button type="button"
-                                    class="treatment-detail-btn"
-                                    data-treatment="depilacion">
-                                Ver detalle
-                            </button>
-
-                        </div>
-                    </div>
-                </article>
-
-
-                <!-- ==========================================
-                     5. TAMBIÉN TE PUEDE INTERESAR
-                     ========================================== -->
-
-                <div class="related-services" id="recomendados">
-
-                    <div class="related-services-header">
-
-                        <h2>También te puede interesar</h2>
-
-                        <a href="#servicios" class="related-view-all">
-                            Ver los 24 servicios
-                        </a>
-
-                    </div>
-
-                    <div class="related-services-grid">
-
-                        <!-- ==============================
-                             TARJETA 1: MASAJES
-                             ============================== -->
-
-                        <article class="related-card">
-
-                            <div class="related-card-image related-image-massage">
-                                <!-- Imagen pendiente -->
-                            </div>
-
-                            <div class="related-card-content">
-
-                                <span class="related-card-category">
-                                    MASAJES
-                                </span>
-
-                                <h3>Masaje relajante</h3>
-
-                                <p class="related-card-description">
-                                    Presión media con aceites tibios
-                                    para liberar tensión.
-                                </p>
-
-                                <div class="related-card-meta">
-
-                                    <span class="related-card-duration">
-
-                                        <svg viewBox="0 0 24 24"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="1.8"
-                                             stroke-linecap="round"
-                                             stroke-linejoin="round"
-                                             aria-hidden="true">
-
-                                            <circle cx="12" cy="12" r="9"/>
-                                            <path d="M12 7v5l3 2"/>
-                                        </svg>
-
-                                        60 min
-                                    </span>
-
-                                    <span class="related-card-price">
-                                        ₡28 000
-                                    </span>
-
-                                </div>
-
-                                <a href="#reservar" class="related-card-button">
-                                    Ver y reservar
-                                </a>
-
-                            </div>
-                        </article>
-
-
-                        <!-- ==============================
-                             TARJETA 2: FACIAL
-                             ============================== -->
-
-                        <article class="related-card">
-
-                            <div class="related-card-image related-image-facial">
-                                <!-- Imagen pendiente -->
-                            </div>
-
-                            <div class="related-card-content">
-
-                                <span class="related-card-category">
-                                    FACIAL
-                                </span>
-
-                                <h3>Limpieza facial profunda</h3>
-
-                                <p class="related-card-description">
-                                    Extracción, exfoliación y mascarilla
-                                    según tu tipo de piel.
-                                </p>
-
-                                <div class="related-card-meta">
-
-                                    <span class="related-card-duration">
-
-                                        <svg viewBox="0 0 24 24"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="1.8"
-                                             stroke-linecap="round"
-                                             stroke-linejoin="round"
-                                             aria-hidden="true">
-
-                                            <circle cx="12" cy="12" r="9"/>
-                                            <path d="M12 7v5l3 2"/>
-                                        </svg>
-
-                                        75 min
-                                    </span>
-
-                                    <span class="related-card-price">
-                                        ₡32 000
-                                    </span>
-
-                                </div>
-
-                                <a href="#reservar" class="related-card-button">
-                                    Ver y reservar
-                                </a>
-
-                            </div>
-                        </article>
-
-
-                        <!-- ==============================
-                             TARJETA 3: CORPORAL
-                             ============================== -->
-
-                        <article class="related-card">
-
-                            <div class="related-card-image related-image-body">
-                                <!-- Imagen pendiente -->
-                            </div>
-
-                            <div class="related-card-content">
-
-                                <span class="related-card-category">
-                                    CORPORAL
-                                </span>
-
-                                <h3>Envoltura de arcilla</h3>
-
-                                <p class="related-card-description">
-                                    Tratamiento reafirmante y
-                                    desintoxicante para la piel.
-                                </p>
-
-                                <div class="related-card-meta">
-
-                                    <span class="related-card-duration">
-
-                                        <svg viewBox="0 0 24 24"
-                                             fill="none"
-                                             stroke="currentColor"
-                                             stroke-width="1.8"
-                                             stroke-linecap="round"
-                                             stroke-linejoin="round"
-                                             aria-hidden="true">
-
-                                            <circle cx="12" cy="12" r="9"/>
-                                            <path d="M12 7v5l3 2"/>
-                                        </svg>
-
-                                        90 min
-                                    </span>
-
-                                    <span class="related-card-price">
-                                        ₡38 000
-                                    </span>
-
-                                </div>
-
-                                <a href="#reservar" class="related-card-button">
-                                    Ver y reservar
-                                </a>
-
-                            </div>
-                        </article>
-
-                    </div>
-                </div>
-
-            </div>
-        </section>
-
-    </main>
-
+    </div>
+</footer>
 </body>
 </html>

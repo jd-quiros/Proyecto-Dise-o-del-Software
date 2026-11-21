@@ -7,6 +7,7 @@ from django.contrib import admin
 from django.urls import include, path
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 from django.views.generic import TemplateView
+from django.shortcuts import render
 
 api_v1 = [
     path("", include("apps.identidad.urls")),
@@ -42,4 +43,12 @@ urlpatterns = [
     path("registro/",TemplateView.as_view(template_name="core/registro.html"),name="registro"),
     # Recuperar contra
     path("recuperar-contrasena/",TemplateView.as_view(template_name="core/recuperar_contrasena.html"),name="recuperar_contrasena",),
+    #mis citas
+    path("mis-citas/",TemplateView.as_view(template_name="core/mis_citas.html"),name="mis_citas"),
+    #mis pedidos
+    path("mis-pedidos/",TemplateView.as_view(template_name="core/mis_pedidos.html"),name="mis_pedidos"),
+    #perfil
+    path("perfil/",TemplateView.as_view(template_name="core/perfil.html"),name="perfil"),
+    #direcciones
+    path("direcciones/",TemplateView.as_view(template_name="core/direcciones.html"),name="direcciones"),
 ]

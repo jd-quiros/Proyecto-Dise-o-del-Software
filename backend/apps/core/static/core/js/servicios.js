@@ -1,7 +1,9 @@
 
 /* ==========================================
-   SILKROAD - CATÁLOGO DE SERVICIOS
-   Datos de demostración
+   SILKROAD ESTÉTICA - CATÁLOGO DE SERVICIOS
+
+   Datos de demostración.
+   Buscador conectado con Inicio.
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
@@ -28,7 +30,7 @@ document.addEventListener("DOMContentLoaded", () => {
         "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=800";
 
     /* ==========================================
-       SERVICIOS DE DEMOSTRACIÓN
+       SERVICIOS
        ========================================== */
 
     const servicios = [
@@ -104,13 +106,13 @@ document.addEventListener("DOMContentLoaded", () => {
        FUNCIONES AUXILIARES
        ========================================== */
 
-    const colones = valor =>
+    const colones = (valor) =>
         "₡" + valor.toLocaleString("es-CR").replace(/\./g, " ");
 
-    const selected = name =>
+    const selected = (name) =>
         boxes
-            .filter(box => box.name === name && box.checked)
-            .map(box => box.value);
+            .filter((box) => box.name === name && box.checked)
+            .map((box) => box.value);
 
     const durationMatches = (duration, key) => {
         if (key === "menos60") return duration < 60;
@@ -122,14 +124,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return duration > 120;
     };
 
-    const normalizar = texto =>
+    const normalizar = (texto) =>
         texto
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "");
 
-    const escapeHtml = texto =>
-        String(texto).replace(/[&<>"']/g, caracter => ({
+    const escapeHtml = (texto) =>
+        String(texto).replace(/[&<>"']/g, (caracter) => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
@@ -165,14 +167,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* FILTRAR */
 
-        const results = servicios.filter(servicio => {
+        const results = servicios.filter((servicio) => {
             const coincideCategoria =
-                !cats.length || cats.includes(servicio.categoria);
+                !cats.length ||
+                cats.includes(servicio.categoria);
 
             const coincideDuracion =
                 !durations.length ||
-                durations.some(duracion =>
-                    durationMatches(servicio.duracion, duracion)
+                durations.some((duracion) =>
+                    durationMatches(
+                        servicio.duracion,
+                        duracion
+                    )
                 );
 
             const coincidePrecio =
@@ -197,10 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (sort.value === "precio-asc") {
             results.sort((a, b) => a.precio - b.precio);
-
         } else if (sort.value === "precio-desc") {
             results.sort((a, b) => b.precio - a.precio);
-
         } else if (sort.value === "nombre") {
             results.sort((a, b) =>
                 a.nombre.localeCompare(b.nombre, "es")
@@ -218,36 +222,45 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById("catalog-result-count").textContent =
             `${results.length} ${
-                results.length === 1 ? "resultado" : "resultados"
+                results.length === 1
+                    ? "resultado"
+                    : "resultados"
             }`;
 
         document.getElementById("catalog-filter-count").textContent =
             `(${cats.length + durations.length})`;
 
-        document.querySelector(
+        const mobileSortSummary = document.querySelector(
             ".catalog-mobile-sort-summary"
-        ).textContent =
-            " · " + sort.options[sort.selectedIndex].text;
+        );
+
+        if (mobileSortSummary) {
+            mobileSortSummary.textContent =
+                " · " + sort.options[sort.selectedIndex].text;
+        }
 
         /* FILTROS ACTIVOS */
 
         activeFilters.replaceChildren();
 
         const filtrosActivos = [
-            ...cats.map(categoria => [
+            ...cats.map((categoria) => [
                 categorias[categoria],
                 () => {
-                    boxes.find(box =>
-                        box.name === "categoria" &&
-                        box.value === categoria
-                    ).checked = false;
+                    const box = boxes.find(
+                        (item) =>
+                            item.name === "categoria" &&
+                            item.value === categoria
+                    );
+
+                    if (box) box.checked = false;
 
                     pagina = 1;
                     render();
                 }
             ]),
 
-            ...durations.map(duracion => [
+            ...durations.map((duracion) => [
                 {
                     menos60: "Menos de 60 min",
                     "60a120": "60 a 120 min",
@@ -255,10 +268,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 }[duracion],
 
                 () => {
-                    boxes.find(box =>
-                        box.name === "duracion" &&
-                        box.value === duracion
-                    ).checked = false;
+                    const box = boxes.find(
+                        (item) =>
+                            item.name === "duracion" &&
+                            item.value === duracion
+                    );
+
+                    if (box) box.checked = false;
 
                     pagina = 1;
                     render();
@@ -284,7 +300,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         /* CATEGORÍAS MÓVILES */
 
-        mobileCategories.forEach(button => {
+        mobileCategories.forEach((button) => {
             const chosen = cats.includes(
                 button.dataset.mobileCategory
             );
@@ -309,7 +325,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (visibles.length) {
-            grid.innerHTML = visibles.map(servicio => `
+            grid.innerHTML = visibles.map((servicio) => `
                 <article class="catalog-card">
 
                     <img
@@ -364,7 +380,6 @@ document.addEventListener("DOMContentLoaded", () => {
                     </div>
                 </article>
             `).join("");
-
         } else {
             grid.innerHTML = `
                 <p class="catalog-empty">
@@ -387,7 +402,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.disabled = disabled;
 
                 if (actual) {
-                    button.setAttribute("aria-current", "page");
+                    button.setAttribute(
+                        "aria-current",
+                        "page"
+                    );
                 }
 
                 button.setAttribute(
@@ -401,11 +419,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 button.addEventListener("click", () => {
                     pagina = page;
+
                     render();
 
                     document.querySelector(
                         ".catalog-results"
-                    ).scrollIntoView({
+                    )?.scrollIntoView({
                         behavior: "smooth",
                         block: "start"
                     });
@@ -414,10 +433,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 pagination.append(button);
             }
 
-            addButton("‹", pagina - 1, pagina === 1, false);
+            addButton(
+                "‹",
+                pagina - 1,
+                pagina === 1,
+                false
+            );
 
             for (let i = 1; i <= totalPaginas; i++) {
-                addButton(String(i), i, false, pagina === i);
+                addButton(
+                    String(i),
+                    i,
+                    false,
+                    pagina === i
+                );
             }
 
             addButton(
@@ -433,14 +462,14 @@ document.addEventListener("DOMContentLoaded", () => {
        EVENTOS DE FILTROS
        ========================================== */
 
-    boxes.forEach(box => {
+    boxes.forEach((box) => {
         box.addEventListener("change", () => {
             pagina = 1;
             render();
         });
     });
 
-    [search, sort, priceMin, priceMax].forEach(input => {
+    [search, sort, priceMin, priceMax].forEach((input) => {
         input.addEventListener("input", () => {
             pagina = 1;
             render();
@@ -454,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("catalog-reset").addEventListener(
         "click",
         () => {
-            boxes.forEach(box => {
+            boxes.forEach((box) => {
                 box.checked = false;
             });
 
@@ -472,11 +501,12 @@ document.addEventListener("DOMContentLoaded", () => {
        CATEGORÍAS MÓVILES
        ========================================== */
 
-    mobileCategories.forEach(button => {
+    mobileCategories.forEach((button) => {
         button.addEventListener("click", () => {
-            const target = boxes.find(box =>
-                box.name === "categoria" &&
-                box.value === button.dataset.mobileCategory
+            const target = boxes.find(
+                (box) =>
+                    box.name === "categoria" &&
+                    box.value === button.dataset.mobileCategory
             );
 
             if (!target) return;
@@ -484,8 +514,8 @@ document.addEventListener("DOMContentLoaded", () => {
             const wasChecked = target.checked;
 
             boxes
-                .filter(box => box.name === "categoria")
-                .forEach(box => {
+                .filter((box) => box.name === "categoria")
+                .forEach((box) => {
                     box.checked = false;
                 });
 
@@ -507,26 +537,97 @@ document.addEventListener("DOMContentLoaded", () => {
     function toggleFilters(open) {
         panel.classList.toggle("is-open", open);
 
-        filterToggle.setAttribute(
-            "aria-expanded",
-            String(open)
-        );
+        if (filterToggle) {
+            filterToggle.setAttribute(
+                "aria-expanded",
+                String(open)
+            );
+        }
     }
 
-    filterToggle.addEventListener("click", () => {
-        toggleFilters(
-            !panel.classList.contains("is-open")
-        );
-    });
+    if (filterToggle) {
+        filterToggle.addEventListener("click", () => {
+            toggleFilters(
+                !panel.classList.contains("is-open")
+            );
+        });
+    }
 
-    document.getElementById(
+    const filterClose = document.getElementById(
         "catalog-close-filters"
-    ).addEventListener("click", () => {
-        toggleFilters(false);
-    });
+    );
+
+    if (filterClose) {
+        filterClose.addEventListener("click", () => {
+            toggleFilters(false);
+        });
+    }
 
     /* ==========================================
-       INICIALIZAR
+       BÚSQUEDA RECIBIDA DESDE INICIO
+       ========================================== */
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const busquedaInicial = (
+        parametros.get("q") || ""
+    ).trim();
+
+    const categoriaInicial =
+        parametros.get("categoria");
+
+    if (busquedaInicial) {
+        search.value = busquedaInicial;
+    }
+
+    if (
+        busquedaInicial ||
+        (
+            categoriaInicial &&
+            categorias[categoriaInicial]
+        )
+    ) {
+        /* Eliminar filtros que puedan ocultar
+           los resultados de la búsqueda. */
+
+        boxes
+            .filter((box) =>
+                box.name === "categoria" ||
+                box.name === "duracion"
+            )
+            .forEach((box) => {
+                box.checked = false;
+            });
+
+        /* Aplicar categoría recibida desde Inicio. */
+
+        if (
+            categoriaInicial &&
+            categorias[categoriaInicial]
+        ) {
+            const categoriaBox = boxes.find(
+                (box) =>
+                    box.name === "categoria" &&
+                    box.value === categoriaInicial
+            );
+
+            if (categoriaBox) {
+                categoriaBox.checked = true;
+            }
+        }
+
+        /* Mostrar todo el rango de precios. */
+
+        priceMin.value = priceMin.min || "0";
+        priceMax.value = priceMax.max || "90000";
+
+        pagina = 1;
+    }
+
+    /* ==========================================
+       INICIALIZACIÓN
        ========================================== */
 
     render();

@@ -34,5 +34,6 @@ urlpatterns = [
     path("tienda/",TemplateView.as_view(template_name="core/tienda.html"),name="tienda",),
     # Detalle de un producto
     path("tienda/producto/",TemplateView.as_view(template_name="core/producto.html"),name="producto",),
-
+    # Reservas  
+    path("reservar/",TemplateView.as_view(template_name="core/reserva.html"),name="reservar",),
 ]

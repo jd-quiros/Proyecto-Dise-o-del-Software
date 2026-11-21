@@ -1,11 +1,10 @@
 
 /* ==========================================
-   CATÁLOGO DE SERVICIOS SILKROAD
-   Datos de demostración hasta integrar Django
+   SILKROAD - CATÁLOGO DE SERVICIOS
+   Datos de demostración
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     const categorias = {
         cejas: "Cejas",
         cabello: "Cabello",
@@ -15,13 +14,21 @@ document.addEventListener("DOMContentLoaded", () => {
         corporal: "Corporal"
     };
 
-    // Imágenes temporales de demostración.
-    const imgCejas = "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=800";
-    const imgCabello = "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=800";
-    const imgFacial = "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=800";
+    /* ==========================================
+       IMÁGENES TEMPORALES
+       ========================================== */
+
+    const imgCejas =
+        "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+    const imgCabello =
+        "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+    const imgFacial =
+        "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=800";
 
     /* ==========================================
-       DATOS DE SERVICIOS
+       SERVICIOS DE DEMOSTRACIÓN
        ========================================== */
 
     const servicios = [
@@ -54,8 +61,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ["Envoltura de arcilla", "corporal", "Tratamiento reafirmante para la piel.", 90, 38000, imgFacial],
         ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, imgFacial]
-
-    ].map(([nombre, categoria, descripcion, duracion, precio, imagen], id) => ({
+    ].map((
+        [nombre, categoria, descripcion, duracion, precio, imagen],
+        id
+    ) => ({
         id,
         nombre,
         categoria,
@@ -71,9 +80,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const grid = document.getElementById("catalog-grid");
 
-    if (!grid) {
-        return;
-    }
+    if (!grid) return;
 
     const panel = document.getElementById("catalog-filter-panel");
     const search = document.getElementById("catalog-search");
@@ -97,18 +104,16 @@ document.addEventListener("DOMContentLoaded", () => {
        FUNCIONES AUXILIARES
        ========================================== */
 
-    const colones = (valor) =>
+    const colones = valor =>
         "₡" + valor.toLocaleString("es-CR").replace(/\./g, " ");
 
-    const selected = (name) =>
+    const selected = name =>
         boxes
-            .filter((box) => box.name === name && box.checked)
-            .map((box) => box.value);
+            .filter(box => box.name === name && box.checked)
+            .map(box => box.value);
 
     const durationMatches = (duration, key) => {
-        if (key === "menos60") {
-            return duration < 60;
-        }
+        if (key === "menos60") return duration < 60;
 
         if (key === "60a120") {
             return duration >= 60 && duration <= 120;
@@ -117,14 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
         return duration > 120;
     };
 
-    const normalizar = (texto) =>
+    const normalizar = texto =>
         texto
             .toLowerCase()
             .normalize("NFD")
             .replace(/[\u0300-\u036f]/g, "");
 
-    const escapeHtml = (texto) =>
-        String(texto).replace(/[&<>"']/g, (caracter) => ({
+    const escapeHtml = texto =>
+        String(texto).replace(/[&<>"']/g, caracter => ({
             "&": "&amp;",
             "<": "&lt;",
             ">": "&gt;",
@@ -133,11 +138,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }[caracter]));
 
     /* ==========================================
-       RENDERIZADO DE SERVICIOS
+       RENDERIZAR CATÁLOGO
        ========================================== */
 
     function render() {
-
         const cats = selected("categoria");
         const durations = selected("duracion");
 
@@ -159,16 +163,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const query = normalizar(search.value.trim());
 
-        /* FILTRAR SERVICIOS */
+        /* FILTRAR */
 
-        const results = servicios.filter((servicio) => {
-
+        const results = servicios.filter(servicio => {
             const coincideCategoria =
                 !cats.length || cats.includes(servicio.categoria);
 
             const coincideDuracion =
                 !durations.length ||
-                durations.some((duracion) =>
+                durations.some(duracion =>
                     durationMatches(servicio.duracion, duracion)
                 );
 
@@ -176,19 +179,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 servicio.precio >= min &&
                 servicio.precio <= max;
 
-            const textoServicio = normalizar(
+            const texto = normalizar(
                 servicio.nombre + " " +
                 servicio.descripcion + " " +
                 categorias[servicio.categoria]
             );
 
-            const coincideBusqueda = textoServicio.includes(query);
-
             return (
                 coincideCategoria &&
                 coincideDuracion &&
                 coincidePrecio &&
-                coincideBusqueda
+                texto.includes(query)
             );
         });
 
@@ -233,10 +234,10 @@ document.addEventListener("DOMContentLoaded", () => {
         activeFilters.replaceChildren();
 
         const filtrosActivos = [
-            ...cats.map((categoria) => [
+            ...cats.map(categoria => [
                 categorias[categoria],
                 () => {
-                    boxes.find((box) =>
+                    boxes.find(box =>
                         box.name === "categoria" &&
                         box.value === categoria
                     ).checked = false;
@@ -246,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
             ]),
 
-            ...durations.map((duracion) => [
+            ...durations.map(duracion => [
                 {
                     menos60: "Menos de 60 min",
                     "60a120": "60 a 120 min",
@@ -254,7 +255,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 }[duracion],
 
                 () => {
-                    boxes.find((box) =>
+                    boxes.find(box =>
                         box.name === "duracion" &&
                         box.value === duracion
                     ).checked = false;
@@ -270,6 +271,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             button.type = "button";
             button.textContent = label + " ×";
+
             button.setAttribute(
                 "aria-label",
                 "Quitar filtro " + label
@@ -280,9 +282,9 @@ document.addEventListener("DOMContentLoaded", () => {
             activeFilters.append(button);
         });
 
-        /* CATEGORÍAS EN MÓVIL */
+        /* CATEGORÍAS MÓVILES */
 
-        mobileCategories.forEach((button) => {
+        mobileCategories.forEach(button => {
             const chosen = cats.includes(
                 button.dataset.mobileCategory
             );
@@ -299,7 +301,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 categorias[button.dataset.mobileCategory];
         });
 
-        /* TARJETAS VISIBLES */
+        /* TARJETAS DE SERVICIOS */
 
         const visibles = results.slice(
             (pagina - 1) * 6,
@@ -307,8 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (visibles.length) {
-
-            grid.innerHTML = visibles.map((servicio) => `
+            grid.innerHTML = visibles.map(servicio => `
                 <article class="catalog-card">
 
                     <img
@@ -331,7 +332,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
 
                         <div class="catalog-card-meta">
-
                             <span>
                                 <svg
                                     width="14"
@@ -352,23 +352,20 @@ document.addEventListener("DOMContentLoaded", () => {
                             <strong>
                                 ${colones(servicio.precio)}
                             </strong>
-
                         </div>
 
                         <a
                             class="catalog-card-cta"
-                            href="/#como-reservar"
+                            href="/reservar/?servicio=${servicio.id}"
                         >
                             Ver y reservar
                         </a>
 
                     </div>
-
                 </article>
             `).join("");
 
         } else {
-
             grid.innerHTML = `
                 <p class="catalog-empty">
                     No encontramos servicios con esos filtros.
@@ -382,9 +379,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pagination.replaceChildren();
 
         if (totalPaginas > 1) {
-
             function addButton(label, page, disabled, actual) {
-
                 const button = document.createElement("button");
 
                 button.type = "button";
@@ -435,17 +430,17 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ==========================================
-       EVENTOS DE FILTROS Y BÚSQUEDA
+       EVENTOS DE FILTROS
        ========================================== */
 
-    boxes.forEach((box) => {
+    boxes.forEach(box => {
         box.addEventListener("change", () => {
             pagina = 1;
             render();
         });
     });
 
-    [search, sort, priceMin, priceMax].forEach((input) => {
+    [search, sort, priceMin, priceMax].forEach(input => {
         input.addEventListener("input", () => {
             pagina = 1;
             render();
@@ -459,8 +454,7 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("catalog-reset").addEventListener(
         "click",
         () => {
-
-            boxes.forEach((box) => {
+            boxes.forEach(box => {
                 box.checked = false;
             });
 
@@ -478,20 +472,20 @@ document.addEventListener("DOMContentLoaded", () => {
        CATEGORÍAS MÓVILES
        ========================================== */
 
-    mobileCategories.forEach((button) => {
-
+    mobileCategories.forEach(button => {
         button.addEventListener("click", () => {
-
-            const target = boxes.find((box) =>
+            const target = boxes.find(box =>
                 box.name === "categoria" &&
                 box.value === button.dataset.mobileCategory
             );
 
+            if (!target) return;
+
             const wasChecked = target.checked;
 
             boxes
-                .filter((box) => box.name === "categoria")
-                .forEach((box) => {
+                .filter(box => box.name === "categoria")
+                .forEach(box => {
                     box.checked = false;
                 });
 
@@ -532,9 +526,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     /* ==========================================
-       INICIALIZAR CATÁLOGO
+       INICIALIZAR
        ========================================== */
 
     render();
-
 });

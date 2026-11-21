@@ -46,7 +46,9 @@
         ["Tratamiento anti-edad", "facial", "Cuidado facial de efecto reafirmante.", 90, 45000, 1],
 
         ["Envoltura de arcilla", "corporal", "Tratamiento reafirmante para la piel.", 90, 38000, 1],
-        ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, 1]
+        ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, 1],
+        ["Corte, color y peinado", "cabello", "Asesoría de estilo, lavado, corte o color y peinado personalizado.", 60, 18000, 2],
+        ["Depilación láser", "depilacion", "Valoración de la piel, sesión de depilación láser y recomendaciones posteriores.", 30, 25000, 1]
     ];
 
     const names = {
@@ -63,14 +65,16 @@
        ========================================== */
 
     const param = new URLSearchParams(location.search).get("servicio");
-    const index = param === null ? 0 : Number(param);
+    const index = param === null ? NaN : Number(param);
 
-    const item =
-        Number.isInteger(index) &&
-        index >= 0 &&
-        index < records.length
-            ? records[index]
-            : records[0];
+    // No abrir Microblading por defecto si el servicio no existe.
+    // Una reserva siempre debe iniciar con la selección explícita del servicio.
+    if (!Number.isInteger(index) || index < 0 || index >= records.length) {
+        window.location.replace("/servicios/");
+        return;
+    }
+
+    const item = records[index];
 
     const [
         name,

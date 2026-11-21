@@ -16,6 +16,11 @@
   </script>
   <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=10">
 <script src="{% static 'core/js/inicio.js' %}?v=11" defer></script>
+<!-- Estilos del skeleton loader -->
+<link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
+
+<!-- JavaScript del skeleton loader -->
+<script src="{% static 'core/js/skeleton.js' %}?v=1" defer></script>
 </head>
 <body>
   <!-- 1. NAVEGACIÓN -->
@@ -30,10 +35,10 @@
         <a class="nav-link" href="/tienda/">Tienda</a>
         <a class="nav-link" href="/servicios/">Reservar cita</a>
         <a class="nav-link" href="/mis-citas/">Mis citas</a>
-        <a class="nav-link" href="#contacto">Contacto</a>
+        <a class="nav-link" href="/#contacto">Contacto</a>
       </nav>
       <div class="header-actions">
-        <a class="login-link" href="#iniciar-sesion"><span aria-hidden="true">
+        <a class="login-link" href="/iniciar-sesion/"><span aria-hidden="true">
 
 <svg width="20" height="20" viewBox="0 0 24 24"
      fill="none" stroke="currentColor" stroke-width="1.8"
@@ -44,7 +49,7 @@
 </svg>
 
         </span> Iniciar sesión</a>
-        <a class="cart-link" href="#tienda" aria-label="Ir a tienda"><span aria-hidden="true">
+        <a class="cart-link" href="/tienda/" aria-label="Ir a tienda"><span aria-hidden="true">
 
 <svg width="21" height="21" viewBox="0 0 24 24"
      fill="none" stroke="currentColor" stroke-width="1.8"
@@ -228,7 +233,7 @@
         </a>
 
         <!-- MIS CITAS -->
-        <a href="#mis-citas" class="mobile-menu-link">
+        <a href="/mis-citas/" class="mobile-menu-link">
             <span class="mobile-menu-link-label">
                 <svg width="18" height="18" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor"
@@ -245,7 +250,7 @@
         </a>
 
         <!-- MIS PEDIDOS -->
-        <a href="#mis-pedidos" class="mobile-menu-link">
+        <a href="/mis-pedidos/" class="mobile-menu-link">
             <span class="mobile-menu-link-label">
                 <svg width="18" height="18" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor"
@@ -262,7 +267,7 @@
         </a>
 
         <!-- MI PERFIL -->
-        <a href="#mi-perfil" class="mobile-menu-link">
+        <a href="/perfil/" class="mobile-menu-link">
             <span class="mobile-menu-link-label">
                 <svg width="18" height="18" viewBox="0 0 24 24"
                      fill="none" stroke="currentColor"
@@ -320,7 +325,7 @@
         </a>
 
         <!-- UBICACIÓN -->
-        <a href="#contacto">
+        <a href="/#contacto">
             <svg width="17" height="17" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
                  stroke-width="1.7"
@@ -334,7 +339,7 @@
         </a>
 
         <!-- CERRAR SESIÓN -->
-        <a href="#cerrar-sesion">
+        <a href="/cerrar-sesion/">
             <svg width="17" height="17" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
                  stroke-width="1.7"
@@ -553,7 +558,7 @@
 
     <!-- 7. TIENDA -->
     <section class="home-care-section" id="tienda" aria-labelledby="home-care-title"><div class="home-care-container">
-      <div class="home-care-header"><div class="home-care-heading"><span class="home-care-eyebrow">TIENDA</span><h2 id="home-care-title">Seguí el cuidado en casa</h2><p>Los mismos productos que usamos en cabina, con envío a todo el país.</p></div><a class="home-care-view-all" href="#tienda">Ver toda la tienda</a></div>
+      <div class="home-care-header"><div class="home-care-heading"><span class="home-care-eyebrow">TIENDA</span><h2 id="home-care-title">Seguí el cuidado en casa</h2><p>Los mismos productos que usamos en cabina, con envío a todo el país.</p></div><a class="home-care-view-all" href="/tienda/">Ver toda la tienda</a></div>
       <div class="home-care-grid">
         <article class="home-care-product"><div class="home-care-image home-care-image-serum">
           <img src="https://images.unsplash.com/photo-1608248543803-ba4f8c70ae0b?auto=format&amp;fit=crop&amp;w=800&amp;q=80" alt="Sérum de cuidado facial" loading="lazy" decoding="async"></div><div class="home-care-product-info"><span class="home-care-category">Cuidado facial</span><h3>Sérum hidratante 30 ml</h3><p class="home-care-price">₡18 500</p><button class="home-care-add-button" type="button" data-product="Sérum hidratante 30 ml"><span aria-hidden="true">
@@ -647,7 +652,7 @@
                 <a href="/servicios/" class="mobile-menu-link">Servicios</a>
                 <a href="/tienda/" class="mobile-menu-link">Tienda</a>
                 <a href="/servicios/">Reservar cita</a>
-                <a href="#mis-citas">Mis citas</a>
+                <a href="/mis-citas/">Mis citas</a>
             </nav>
 
         </div>

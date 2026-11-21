@@ -1,0 +1,19 @@
+{% extends "core/compra.html" %}
+{% block shop_title %}Carrito{% endblock %}
+{% block purchase_breadcrumb %}<a href="{% url 'tienda' %}">Tienda</a><span aria-hidden="true">›</span><span aria-current="page">Carrito</span>{% endblock %}
+{% block purchase_title %}Tu carrito{% endblock %}
+{% block purchase_content %}
+<div id="purchase-cart" class="purchase-layout">
+  <section class="purchase-card" aria-labelledby="cart-items-title">
+    <h2 id="cart-items-title">Productos</h2>
+    <div id="purchase-cart-items"></div>
+    <p id="purchase-cart-empty" hidden>Tu carrito está vacío.</p>
+    <a class="purchase-link" href="{% url 'tienda' %}">Seguir comprando</a>
+  </section>
+  <aside class="purchase-card" aria-labelledby="cart-summary-title">
+    <h2 id="cart-summary-title">Resumen de compra</h2>
+    <p class="purchase-total"><span>Subtotal</span><strong id="purchase-cart-total" aria-live="polite">₡0</strong></p>
+    <a id="purchase-checkout-link" class="shop-button-primary purchase-action" href="{% url 'checkout' %}" hidden>Continuar al checkout</a>
+  </aside>
+</div>
+{% endblock %}

@@ -111,43 +111,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
 /* ==========================================
-   CARRITO DE DEMOSTRACIÓN
-   ========================================== */
-
-document.addEventListener("DOMContentLoaded", () => {
-    const addButtons = document.querySelectorAll(
-        ".home-care-add-button:not(:disabled)"
-    );
-
-    const cartCount = document.querySelector(".cart-count");
-    const feedback = document.getElementById("home-care-feedback");
-
-    let demoCartCount = 0;
-
-    if (cartCount) {
-        cartCount.textContent = String(demoCartCount);
-    }
-
-    addButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const productName = button.dataset.product;
-
-            demoCartCount += 1;
-
-            if (cartCount) {
-                cartCount.textContent = String(demoCartCount);
-            }
-
-            if (feedback) {
-                feedback.textContent =
-                    `${productName} agregado al carrito de demostración.`;
-            }
-        });
-    });
-});
-
-
-/* ==========================================
    MENÚ LATERAL SILKROAD
    ========================================== */
 

@@ -5,7 +5,8 @@
 (() => {
   'use strict';
 
-  const page = document.body.dataset.portalPage;
+  const detail = document.getElementById('purchase-order');
+  const page = detail ? 'pedido' : document.body.dataset.portalPage;
   if (!page) return;
 
   const $ = (id) => document.getElementById(id);
@@ -262,8 +263,10 @@
   // MIS PEDIDOS
   // ===============================
 
-  if (page === 'mis-pedidos') {
+  if (page === 'mis-pedidos' || detail) {
+    const savedOrders = storage.get('silkroad-demo-orders', []);
     const orders = [
+      ...(Array.isArray(savedOrders) ? savedOrders : []),
       {
         id: 'SR-2026-0142',
         date: '18 nov 2026',
@@ -290,6 +293,30 @@
       }
     ];
 
+    if (detail) {
+      const id = new URLSearchParams(location.search).get('id');
+      const order = orders.find((item) => item.id === id);
+      if (!order) {
+        $('purchase-order-missing').hidden = false;
+        return;
+      }
+
+      $('purchase-order-id').textContent = `Pedido ${order.id}`;
+      $('purchase-order-status').textContent = order.status;
+      $('purchase-order-date').textContent = order.date;
+      $('purchase-order-total').textContent = money(order.total);
+      const items = Array.isArray(order.products)
+        ? order.products.map((product) => `${product.quantity} × ${product.name}`)
+        : order.items.split(' · ');
+      for (const name of items) {
+        const item = document.createElement('li');
+        item.textContent = name;
+        $('purchase-order-items').append(item);
+      }
+      detail.hidden = false;
+      return;
+    }
+
     function card(x) {
       return `
         <article class="portal-card">
@@ -314,11 +341,10 @@
           </div>
 
           <div class="portal-card-actions">
-            <button type="button"
-              class="portal-outline"
-              data-order="${escapeHTML(x.id)}">
+            <a class="portal-outline"
+              href="${$('orders-current').dataset.detailUrl}?id=${encodeURIComponent(x.id)}">
               Ver detalle
-            </button>
+            </a>
           </div>
         </article>
       `;
@@ -332,24 +358,7 @@
       orders.filter((x) => x.type === 'history')
         .map(card).join('');
 
-    document.querySelectorAll('[data-order]')
-      .forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const order = orders.find(
-            (x) => x.id === btn.dataset.order
-          );
 
-          if (!order) return;
-
-          alert(
-            `Pedido de demostración ${order.id}\n` +
-            `Productos: ${order.items}\n` +
-            `Total: ${money(order.total)}\n` +
-            `Estado: ${order.status}\n\n` +
-            'No hay seguimiento real ni conexión con el backend.'
-          );
-        });
-      });
   }
 
   // ===============================

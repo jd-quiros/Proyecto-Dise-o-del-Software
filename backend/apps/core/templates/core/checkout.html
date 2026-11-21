@@ -1,0 +1,29 @@
+{% extends "core/compra.html" %}
+{% block shop_title %}Checkout{% endblock %}
+{% block purchase_breadcrumb %}<a href="{% url 'carrito' %}">Carrito</a><span aria-hidden="true">›</span><span aria-current="page">Checkout</span>{% endblock %}
+{% block purchase_title %}Finalizar compra{% endblock %}
+{% block purchase_content %}
+<section id="purchase-checkout-empty" class="purchase-card" hidden>
+  <p>Tu carrito está vacío.</p>
+  <a class="purchase-link" href="{% url 'tienda' %}">Ir a la tienda</a>
+</section>
+<form id="purchase-checkout" class="purchase-layout" data-confirm-url="{% url 'pedido' %}" hidden>
+  <section class="purchase-card" aria-labelledby="checkout-delivery-title">
+    <h2 id="checkout-delivery-title">Datos de entrega</h2>
+    <div class="purchase-fields">
+      <label class="shop-field">Nombre completo<input name="name" autocomplete="name" required></label>
+      <label class="shop-field">Correo electrónico<input name="email" type="email" autocomplete="email" required></label>
+      <label class="shop-field">Teléfono<input name="phone" type="tel" autocomplete="tel" required></label>
+      <label class="shop-field">Dirección de entrega<textarea name="address" autocomplete="street-address" rows="3" required></textarea></label>
+    </div>
+  </section>
+  <aside class="purchase-card" aria-labelledby="checkout-summary-title">
+    <h2 id="checkout-summary-title">Resumen de compra</h2>
+    <ul class="purchase-summary" id="purchase-checkout-items"></ul>
+    <p class="purchase-total"><span>Total</span><strong id="purchase-checkout-total"></strong></p>
+    <p class="purchase-note">Pago simulado. Esta compra de demostración no genera un cobro.</p>
+    <button class="shop-button-primary purchase-action" type="submit">Confirmar pedido</button>
+    <p id="purchase-checkout-error" class="shop-cart-feedback" role="alert" hidden></p>
+  </aside>
+</form>
+{% endblock %}

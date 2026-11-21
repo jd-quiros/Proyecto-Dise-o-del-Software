@@ -21,6 +21,7 @@
 
 <!-- JavaScript del skeleton loader -->
 <script src="{% static 'core/js/skeleton.js' %}?v=1" defer></script>
+<script src="{% static 'core/js/tienda.js' %}?v=2" defer></script>
 </head>
 <body>
   <!-- 1. NAVEGACIÓN -->
@@ -49,7 +50,7 @@
 </svg>
 
         </span> Iniciar sesión</a>
-        <a class="cart-link" href="/tienda/" aria-label="Ir a tienda"><span aria-hidden="true">
+        <a class="cart-link" href="{% url 'carrito' %}" aria-label="Ver carrito"><span aria-hidden="true">
 
 <svg width="21" height="21" viewBox="0 0 24 24"
      fill="none" stroke="currentColor" stroke-width="1.8"

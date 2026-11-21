@@ -34,5 +34,12 @@ urlpatterns = [
     path("tienda/",TemplateView.as_view(template_name="core/tienda.html"),name="tienda",),
     # Detalle de un producto
     path("tienda/producto/",TemplateView.as_view(template_name="core/producto.html"),name="producto",),
-
+    # Reservas  
+    path("reservar/",TemplateView.as_view(template_name="core/reserva.html"),name="reservar",),
+    # Iniciar sesion
+    path("iniciar-sesion/",TemplateView.as_view(template_name="core/iniciar_sesion.html"),name="iniciar_sesion",),
+    # Registro
+    path("registro/",TemplateView.as_view(template_name="core/registro.html"),name="registro"),
+    # Recuperar contra
+    path("recuperar-contrasena/",TemplateView.as_view(template_name="core/recuperar_contrasena.html"),name="recuperar_contrasena",),
 ]

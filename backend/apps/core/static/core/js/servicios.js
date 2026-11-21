@@ -1,11 +1,12 @@
 
 /* ==========================================
-   CATÁLOGO DE SERVICIOS SILKROAD
-   Datos de demostración hasta integrar Django
+   SILKROAD ESTÉTICA - CATÁLOGO DE SERVICIOS
+
+   Datos de demostración.
+   Buscador conectado con Inicio.
    ========================================== */
 
 document.addEventListener("DOMContentLoaded", () => {
-
     const categorias = {
         cejas: "Cejas",
         cabello: "Cabello",
@@ -15,13 +16,21 @@ document.addEventListener("DOMContentLoaded", () => {
         corporal: "Corporal"
     };
 
-    // Imágenes temporales de demostración.
-    const imgCejas = "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=800";
-    const imgCabello = "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=800";
-    const imgFacial = "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=800";
+    /* ==========================================
+       IMÁGENES TEMPORALES
+       ========================================== */
+
+    const imgCejas =
+        "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+    const imgCabello =
+        "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=800";
+
+    const imgFacial =
+        "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=800";
 
     /* ==========================================
-       DATOS DE SERVICIOS
+       SERVICIOS
        ========================================== */
 
     const servicios = [
@@ -54,8 +63,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         ["Envoltura de arcilla", "corporal", "Tratamiento reafirmante para la piel.", 90, 38000, imgFacial],
         ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, imgFacial]
-
-    ].map(([nombre, categoria, descripcion, duracion, precio, imagen], id) => ({
+    ].map((
+        [nombre, categoria, descripcion, duracion, precio, imagen],
+        id
+    ) => ({
         id,
         nombre,
         categoria,
@@ -71,9 +82,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const grid = document.getElementById("catalog-grid");
 
-    if (!grid) {
-        return;
-    }
+    if (!grid) return;
 
     const panel = document.getElementById("catalog-filter-panel");
     const search = document.getElementById("catalog-search");
@@ -106,9 +115,7 @@ document.addEventListener("DOMContentLoaded", () => {
             .map((box) => box.value);
 
     const durationMatches = (duration, key) => {
-        if (key === "menos60") {
-            return duration < 60;
-        }
+        if (key === "menos60") return duration < 60;
 
         if (key === "60a120") {
             return duration >= 60 && duration <= 120;
@@ -133,11 +140,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }[caracter]));
 
     /* ==========================================
-       RENDERIZADO DE SERVICIOS
+       RENDERIZAR CATÁLOGO
        ========================================== */
 
     function render() {
-
         const cats = selected("categoria");
         const durations = selected("duracion");
 
@@ -159,36 +165,37 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const query = normalizar(search.value.trim());
 
-        /* FILTRAR SERVICIOS */
+        /* FILTRAR */
 
         const results = servicios.filter((servicio) => {
-
             const coincideCategoria =
-                !cats.length || cats.includes(servicio.categoria);
+                !cats.length ||
+                cats.includes(servicio.categoria);
 
             const coincideDuracion =
                 !durations.length ||
                 durations.some((duracion) =>
-                    durationMatches(servicio.duracion, duracion)
+                    durationMatches(
+                        servicio.duracion,
+                        duracion
+                    )
                 );
 
             const coincidePrecio =
                 servicio.precio >= min &&
                 servicio.precio <= max;
 
-            const textoServicio = normalizar(
+            const texto = normalizar(
                 servicio.nombre + " " +
                 servicio.descripcion + " " +
                 categorias[servicio.categoria]
             );
 
-            const coincideBusqueda = textoServicio.includes(query);
-
             return (
                 coincideCategoria &&
                 coincideDuracion &&
                 coincidePrecio &&
-                coincideBusqueda
+                texto.includes(query)
             );
         });
 
@@ -196,10 +203,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (sort.value === "precio-asc") {
             results.sort((a, b) => a.precio - b.precio);
-
         } else if (sort.value === "precio-desc") {
             results.sort((a, b) => b.precio - a.precio);
-
         } else if (sort.value === "nombre") {
             results.sort((a, b) =>
                 a.nombre.localeCompare(b.nombre, "es")
@@ -217,16 +222,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById("catalog-result-count").textContent =
             `${results.length} ${
-                results.length === 1 ? "resultado" : "resultados"
+                results.length === 1
+                    ? "resultado"
+                    : "resultados"
             }`;
 
         document.getElementById("catalog-filter-count").textContent =
             `(${cats.length + durations.length})`;
 
-        document.querySelector(
+        const mobileSortSummary = document.querySelector(
             ".catalog-mobile-sort-summary"
-        ).textContent =
-            " · " + sort.options[sort.selectedIndex].text;
+        );
+
+        if (mobileSortSummary) {
+            mobileSortSummary.textContent =
+                " · " + sort.options[sort.selectedIndex].text;
+        }
 
         /* FILTROS ACTIVOS */
 
@@ -236,10 +247,13 @@ document.addEventListener("DOMContentLoaded", () => {
             ...cats.map((categoria) => [
                 categorias[categoria],
                 () => {
-                    boxes.find((box) =>
-                        box.name === "categoria" &&
-                        box.value === categoria
-                    ).checked = false;
+                    const box = boxes.find(
+                        (item) =>
+                            item.name === "categoria" &&
+                            item.value === categoria
+                    );
+
+                    if (box) box.checked = false;
 
                     pagina = 1;
                     render();
@@ -254,10 +268,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 }[duracion],
 
                 () => {
-                    boxes.find((box) =>
-                        box.name === "duracion" &&
-                        box.value === duracion
-                    ).checked = false;
+                    const box = boxes.find(
+                        (item) =>
+                            item.name === "duracion" &&
+                            item.value === duracion
+                    );
+
+                    if (box) box.checked = false;
 
                     pagina = 1;
                     render();
@@ -270,6 +287,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             button.type = "button";
             button.textContent = label + " ×";
+
             button.setAttribute(
                 "aria-label",
                 "Quitar filtro " + label
@@ -280,7 +298,7 @@ document.addEventListener("DOMContentLoaded", () => {
             activeFilters.append(button);
         });
 
-        /* CATEGORÍAS EN MÓVIL */
+        /* CATEGORÍAS MÓVILES */
 
         mobileCategories.forEach((button) => {
             const chosen = cats.includes(
@@ -299,7 +317,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 categorias[button.dataset.mobileCategory];
         });
 
-        /* TARJETAS VISIBLES */
+        /* TARJETAS DE SERVICIOS */
 
         const visibles = results.slice(
             (pagina - 1) * 6,
@@ -307,7 +325,6 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         if (visibles.length) {
-
             grid.innerHTML = visibles.map((servicio) => `
                 <article class="catalog-card">
 
@@ -331,7 +348,6 @@ document.addEventListener("DOMContentLoaded", () => {
                         </p>
 
                         <div class="catalog-card-meta">
-
                             <span>
                                 <svg
                                     width="14"
@@ -352,23 +368,19 @@ document.addEventListener("DOMContentLoaded", () => {
                             <strong>
                                 ${colones(servicio.precio)}
                             </strong>
-
                         </div>
 
                         <a
                             class="catalog-card-cta"
-                            href="/#como-reservar"
+                            href="/reservar/?servicio=${servicio.id}"
                         >
                             Ver y reservar
                         </a>
 
                     </div>
-
                 </article>
             `).join("");
-
         } else {
-
             grid.innerHTML = `
                 <p class="catalog-empty">
                     No encontramos servicios con esos filtros.
@@ -382,9 +394,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pagination.replaceChildren();
 
         if (totalPaginas > 1) {
-
             function addButton(label, page, disabled, actual) {
-
                 const button = document.createElement("button");
 
                 button.type = "button";
@@ -392,7 +402,10 @@ document.addEventListener("DOMContentLoaded", () => {
                 button.disabled = disabled;
 
                 if (actual) {
-                    button.setAttribute("aria-current", "page");
+                    button.setAttribute(
+                        "aria-current",
+                        "page"
+                    );
                 }
 
                 button.setAttribute(
@@ -406,11 +419,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 button.addEventListener("click", () => {
                     pagina = page;
+
                     render();
 
                     document.querySelector(
                         ".catalog-results"
-                    ).scrollIntoView({
+                    )?.scrollIntoView({
                         behavior: "smooth",
                         block: "start"
                     });
@@ -419,10 +433,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 pagination.append(button);
             }
 
-            addButton("‹", pagina - 1, pagina === 1, false);
+            addButton(
+                "‹",
+                pagina - 1,
+                pagina === 1,
+                false
+            );
 
             for (let i = 1; i <= totalPaginas; i++) {
-                addButton(String(i), i, false, pagina === i);
+                addButton(
+                    String(i),
+                    i,
+                    false,
+                    pagina === i
+                );
             }
 
             addButton(
@@ -435,7 +459,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     /* ==========================================
-       EVENTOS DE FILTROS Y BÚSQUEDA
+       EVENTOS DE FILTROS
        ========================================== */
 
     boxes.forEach((box) => {
@@ -459,7 +483,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("catalog-reset").addEventListener(
         "click",
         () => {
-
             boxes.forEach((box) => {
                 box.checked = false;
             });
@@ -479,13 +502,14 @@ document.addEventListener("DOMContentLoaded", () => {
        ========================================== */
 
     mobileCategories.forEach((button) => {
-
         button.addEventListener("click", () => {
-
-            const target = boxes.find((box) =>
-                box.name === "categoria" &&
-                box.value === button.dataset.mobileCategory
+            const target = boxes.find(
+                (box) =>
+                    box.name === "categoria" &&
+                    box.value === button.dataset.mobileCategory
             );
+
+            if (!target) return;
 
             const wasChecked = target.checked;
 
@@ -513,28 +537,98 @@ document.addEventListener("DOMContentLoaded", () => {
     function toggleFilters(open) {
         panel.classList.toggle("is-open", open);
 
-        filterToggle.setAttribute(
-            "aria-expanded",
-            String(open)
-        );
+        if (filterToggle) {
+            filterToggle.setAttribute(
+                "aria-expanded",
+                String(open)
+            );
+        }
     }
 
-    filterToggle.addEventListener("click", () => {
-        toggleFilters(
-            !panel.classList.contains("is-open")
-        );
-    });
+    if (filterToggle) {
+        filterToggle.addEventListener("click", () => {
+            toggleFilters(
+                !panel.classList.contains("is-open")
+            );
+        });
+    }
 
-    document.getElementById(
+    const filterClose = document.getElementById(
         "catalog-close-filters"
-    ).addEventListener("click", () => {
-        toggleFilters(false);
-    });
+    );
+
+    if (filterClose) {
+        filterClose.addEventListener("click", () => {
+            toggleFilters(false);
+        });
+    }
 
     /* ==========================================
-       INICIALIZAR CATÁLOGO
+       BÚSQUEDA RECIBIDA DESDE INICIO
+       ========================================== */
+
+    const parametros = new URLSearchParams(
+        window.location.search
+    );
+
+    const busquedaInicial = (
+        parametros.get("q") || ""
+    ).trim();
+
+    const categoriaInicial =
+        parametros.get("categoria");
+
+    if (busquedaInicial) {
+        search.value = busquedaInicial;
+    }
+
+    if (
+        busquedaInicial ||
+        (
+            categoriaInicial &&
+            categorias[categoriaInicial]
+        )
+    ) {
+        /* Eliminar filtros que puedan ocultar
+           los resultados de la búsqueda. */
+
+        boxes
+            .filter((box) =>
+                box.name === "categoria" ||
+                box.name === "duracion"
+            )
+            .forEach((box) => {
+                box.checked = false;
+            });
+
+        /* Aplicar categoría recibida desde Inicio. */
+
+        if (
+            categoriaInicial &&
+            categorias[categoriaInicial]
+        ) {
+            const categoriaBox = boxes.find(
+                (box) =>
+                    box.name === "categoria" &&
+                    box.value === categoriaInicial
+            );
+
+            if (categoriaBox) {
+                categoriaBox.checked = true;
+            }
+        }
+
+        /* Mostrar todo el rango de precios. */
+
+        priceMin.value = priceMin.min || "0";
+        priceMax.value = priceMax.max || "90000";
+
+        pagina = 1;
+    }
+
+    /* ==========================================
+       INICIALIZACIÓN
        ========================================== */
 
     render();
-
 });

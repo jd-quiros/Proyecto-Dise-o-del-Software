@@ -1,5 +1,9 @@
 
 /* ==========================================
+   SILKROAD ESTÉTICA - INICIO
+   ========================================== */
+
+/* ==========================================
    BUSCADOR DE SERVICIOS
    ========================================== */
 
@@ -54,26 +58,21 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const query = searchInput.value.trim();
         const category = categorySelect.value;
+        const params = new URLSearchParams();
 
-        const categoryName =
-            categorySelect.options[categorySelect.selectedIndex].text;
-
-        let message = "";
-
-        if (query && category !== "todos") {
-            message = `Búsqueda: "${query}" en ${categoryName}.`;
-        } else if (query) {
-            message = `Búsqueda: "${query}" en todas las categorías.`;
-        } else if (category !== "todos") {
-            message = `Mostrando la categoría: ${categoryName}.`;
-        } else {
-            message = "Mostrando todos los servicios.";
+        if (query) {
+            params.set("q", query);
         }
 
-        if (searchFeedback) {
-            searchFeedback.textContent = message;
-            searchFeedback.hidden = false;
+        if (category && category !== "todos") {
+            params.set("categoria", category);
         }
+
+        const filters = params.toString();
+
+        window.location.assign(
+            "/servicios/" + (filters ? "?" + filters : "")
+        );
     });
 
     setActiveCategory(categorySelect.value);
@@ -159,11 +158,12 @@ function inicializarMenuLateral() {
     const cerrar = document.getElementById("mobile-menu-close");
 
     if (!boton || !menu || !fondo || !cerrar) {
-        console.warn("SilkRoad: faltan elementos del menú lateral.");
+        console.warn(
+            "SilkRoad: faltan elementos del menú lateral."
+        );
         return;
     }
 
-    // Evitar registrar eventos duplicados.
     if (menu.dataset.inicializado === "true") {
         return;
     }
@@ -172,11 +172,20 @@ function inicializarMenuLateral() {
 
     let focoAnterior = null;
 
-    const inicialmenteAbierto = menu.classList.contains("is-open");
+    const inicialmenteAbierto =
+        menu.classList.contains("is-open");
 
     menu.inert = !inicialmenteAbierto;
-    menu.setAttribute("aria-hidden", String(!inicialmenteAbierto));
-    boton.setAttribute("aria-expanded", String(inicialmenteAbierto));
+
+    menu.setAttribute(
+        "aria-hidden",
+        String(!inicialmenteAbierto)
+    );
+
+    boton.setAttribute(
+        "aria-expanded",
+        String(inicialmenteAbierto)
+    );
 
     function abrirMenu() {
         if (menu.classList.contains("is-open")) {
@@ -185,7 +194,6 @@ function inicializarMenuLateral() {
 
         focoAnterior = document.activeElement;
 
-        // Habilitar el menú antes de mover el foco.
         menu.inert = false;
         menu.setAttribute("aria-hidden", "false");
 
@@ -193,6 +201,7 @@ function inicializarMenuLateral() {
         fondo.classList.add("is-open");
 
         document.body.classList.add("mobile-menu-open");
+
         boton.setAttribute("aria-expanded", "true");
 
         cerrar.focus();
@@ -203,7 +212,6 @@ function inicializarMenuLateral() {
             return;
         }
 
-        // Devolver el foco antes de ocultar el menú.
         const destinoFoco =
             focoAnterior && focoAnterior.isConnected
                 ? focoAnterior
@@ -221,6 +229,7 @@ function inicializarMenuLateral() {
         fondo.classList.remove("is-open");
 
         document.body.classList.remove("mobile-menu-open");
+
         boton.setAttribute("aria-expanded", "false");
 
         menu.setAttribute("aria-hidden", "true");
@@ -252,34 +261,35 @@ function inicializarMenuLateral() {
     menu.querySelectorAll(".mobile-menu-link").forEach((enlace) => {
         enlace.addEventListener("click", cerrarMenu);
     });
-
-    console.log("SilkRoad: menú lateral inicializado correctamente.");
 }
 
 
 /* ==========================================
    MODO OSCURO SILKROAD
-   Una misma preferencia para escritorio y móvil
    ========================================== */
 
 function inicializarModoOscuro() {
-    const interruptorMovil = document.getElementById("mobile-dark-mode");
-    const botonEscritorio = document.getElementById("desktop-dark-mode");
+    const interruptorMovil =
+        document.getElementById("mobile-dark-mode");
+
+    const botonEscritorio =
+        document.getElementById("desktop-dark-mode");
 
     function aplicarModoOscuro(activar) {
-        document.documentElement.classList.toggle("dark-mode", activar);
+        document.documentElement.classList.toggle(
+            "dark-mode",
+            activar
+        );
 
         localStorage.setItem(
             "silkroad-theme",
             activar ? "dark" : "light"
         );
 
-        // Sincronizar interruptor móvil.
         if (interruptorMovil) {
             interruptorMovil.checked = activar;
         }
 
-        // Sincronizar botón de escritorio.
         if (botonEscritorio) {
             botonEscritorio.setAttribute(
                 "aria-pressed",
@@ -288,7 +298,9 @@ function inicializarModoOscuro() {
 
             botonEscritorio.setAttribute(
                 "aria-label",
-                activar ? "Activar modo claro" : "Activar modo oscuro"
+                activar
+                    ? "Activar modo claro"
+                    : "Activar modo oscuro"
             );
 
             botonEscritorio.title = activar
@@ -297,24 +309,23 @@ function inicializarModoOscuro() {
         }
     }
 
-    // Recuperar preferencia guardada.
     const modoOscuroActivo =
         localStorage.getItem("silkroad-theme") === "dark";
 
     aplicarModoOscuro(modoOscuroActivo);
 
-    // Cambio desde el menú móvil.
     if (interruptorMovil) {
         interruptorMovil.addEventListener("change", () => {
             aplicarModoOscuro(interruptorMovil.checked);
         });
     }
 
-    // Cambio desde el botón desktop.
     if (botonEscritorio) {
         botonEscritorio.addEventListener("click", () => {
             const activar =
-                !document.documentElement.classList.contains("dark-mode");
+                !document.documentElement.classList.contains(
+                    "dark-mode"
+                );
 
             aplicarModoOscuro(activar);
         });

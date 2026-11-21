@@ -1,0 +1,34 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Cuenta SilkRoad Estética">
+  <title>Iniciar sesión | SilkRoad Estética</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>if (localStorage.getItem('silkroad-theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
+  <link rel="stylesheet" href="{% static 'core/css/cuenta.css' %}?v=1">
+  <script src="{% static 'core/js/cuenta.js' %}?v=1" defer></script>
+</head>
+<body class="account-page account-iniciar-sesion">
+<div class="account-layout">
+  <aside class="account-photo account-photo-login" aria-hidden="true"><p>Tus citas, tu historial y tus pedidos en un solo lugar.</p></aside>
+  <main class="account-main"><div class="account-content">
+    <a class="account-logo" href="/" aria-label="SilkRoad Estética - Inicio"><span>SilkRoad</span><small>ESTÉTICA</small></a>
+    <h1>Hola de nuevo</h1>
+    <p class="account-lead">Iniciá sesión para reservar, ver tus citas y comprar.</p>
+    <form id="login-form" class="account-form" novalidate>
+      <div class="account-field"><label for="login-email">Correo electrónico</label><div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><input id="login-email" name="email" type="email" placeholder="maria.solano@correo.com" autocomplete="email" required></div><small class="field-error" id="login-email-error"></small></div>
+      <div class="account-field"><label for="login-password">Contraseña</label><div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="login-password" name="password" type="password" placeholder="••••••••" autocomplete="current-password" required></div><small class="field-error" id="login-password-error"></small></div>
+      <div class="account-form-row"><label class="account-check"><input type="checkbox" name="remember" checked> Recordarme</label><a href="/recuperar-contrasena/">¿Olvidaste tu contraseña?</a></div>
+      <button class="account-submit" type="submit">Iniciar sesión</button>
+      <p class="account-status" id="login-status" role="status" aria-live="polite" hidden></p>
+    </form>
+    <p class="account-switch">¿No tenés cuenta? <a href="/registro/">Creá una</a></p>
+  </div></main>
+</div>
+</body>
+</html>

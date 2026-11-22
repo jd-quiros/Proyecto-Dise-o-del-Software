@@ -118,3 +118,19 @@ sobre PostgreSQL 16; `/api/docs/` y `/api/schema/` responden correctamente.
 - **Resultado**. Migraciones de PostgreSQL, datos de demostración, ETL por API, BeautyAdvisor y las dependencias de horario, citas e identidad necesarias para probarlos.
 - **Decisiones de implementación**. Restricciones GiST por servicio y por especialista, usuario propio con roles, confirmación transaccional del CSV con errores persistentes y un horizonte de 14 días para alternativas.
 - **Validación**. Migraciones en PostgreSQL temporal, pruebas de dominio y API, prueba de reservas concurrentes y carga repetida de datos.
+
+## Carlos — Escritura de código repetitivo
+
+Carlos utilizó IA como apoyo para escribir el esquema de la base de datos (`schema.sql`) a
+partir del diagrama de datos que ya había elaborado y para crear los modelos de Django
+(`models.py`) a partir de ese esquema.
+
+**Ejemplos de prompts**
+
+- «A partir del diagrama de datos ya elaborado, escribí el esquema SQL respetando las tablas,
+  las relaciones y las restricciones del diseño».
+- «A partir de `schema.sql`, creá todos los modelos de Django y conservá los campos, las
+  relaciones y las restricciones definidas en el esquema».
+
+Carlos realizó el análisis de los problemas, definió el diseño y resolvió los problemas
+de implementación. La IA se usó para escribir el código repetitivo a partir de esas decisiones.

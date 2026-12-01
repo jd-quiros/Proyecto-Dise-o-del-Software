@@ -55,7 +55,21 @@
         return null;
     }
 
-    async function renovarAcceso() {
+    // Si varias solicitudes de la misma página necesitan renovar el acceso al mismo
+    // tiempo, comparten una sola llamada a /auth/refresh en lugar de hacer varias.
+    let renovacionEnCurso = null;
+
+    function renovarAcceso() {
+        if (!renovacionEnCurso) {
+            renovacionEnCurso = pedirAccesoNuevo();
+            renovacionEnCurso.finally(function () {
+                renovacionEnCurso = null;
+            });
+        }
+        return renovacionEnCurso;
+    }
+
+    async function pedirAccesoNuevo() {
         const refresco = leerRefresco();
         if (!refresco) {
             return false;

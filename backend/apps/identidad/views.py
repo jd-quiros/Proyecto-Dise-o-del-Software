@@ -96,10 +96,44 @@ def cerrar_sesion(request):
     return Response(status=204)
 
 
-@extend_schema(responses={200: OpenApiTypes.OBJECT})
-@api_view(["GET"])
+class CambioPerfil(serializers.Serializer):
+    # El correo no se cambia aquí: es la credencial de inicio de sesión.
+    nombre = serializers.CharField(max_length=255, min_length=2)
+    apellidos = serializers.CharField(max_length=255, min_length=2)
+    telefono = serializers.RegexField(r"^[0-9]{8}$")
+
+
+def datos_perfil(usuario):
+    datos = datos_usuario(usuario)
+    datos["telefono"] = usuario.telefono
+    datos["fecha_registro"] = usuario.fecha_registro
+    return datos
+
+
+@extend_schema(responses={200: OpenApiTypes.OBJECT}, methods=["GET"])
+@extend_schema(request=CambioPerfil, responses={200: OpenApiTypes.OBJECT}, methods=["PATCH"])
+@api_view(["GET", "PATCH"])
 def perfil(request):
-    return Response({**datos_usuario(request.user), "telefono": request.user.telefono})
+    usuario = request.user
+    if request.method == "GET":
+        return Response(datos_perfil(usuario))
+
+    solicitud = CambioPerfil(data=request.data, partial=True)
+    solicitud.is_valid(raise_exception=True)
+    datos = solicitud.validated_data
+    campos_cambiados = []
+    if "nombre" in datos:
+        usuario.nombre = datos["nombre"].strip()
+        campos_cambiados.append("nombre")
+    if "apellidos" in datos:
+        usuario.apellido = datos["apellidos"].strip()
+        campos_cambiados.append("apellido")
+    if "telefono" in datos:
+        usuario.telefono = datos["telefono"]
+        campos_cambiados.append("telefono")
+    if campos_cambiados:
+        usuario.save(update_fields=campos_cambiados)
+    return Response(datos_perfil(usuario))
 
 
 class CorreoRecuperacion(serializers.Serializer):

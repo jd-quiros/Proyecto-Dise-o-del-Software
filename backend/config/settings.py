@@ -174,8 +174,11 @@ SIMPLE_JWT = {
     "USER_ID_FIELD": "id_usuario",
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
+    # Sin rotación: cada página renueva el acceso al cargar, y con rotación una navegación
+    # rápida (o dos pestañas) dejaba al navegador con un refresco ya invalidado y cerraba la
+    # sesión sola. El cierre de sesión sigue invalidando el refresco (lista negra).
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
 }
 
 SPECTACULAR_SETTINGS = {

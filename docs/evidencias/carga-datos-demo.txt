@@ -1,0 +1,24 @@
+Salida de: python manage.py migrate && python manage.py cargar_datos_prueba
+Base de datos vacía (PostgreSQL 16), 1/12/2026.
+
+Catálogo cargado: 22 servicios y 8 productos nuevos.
+
+Registros en la base después de la carga:
+  Roles                           3
+  Usuarios                        3
+  Configuraciones de horario      1
+  Franjas de atención            11
+  Categorías de servicio          7
+  Servicios                      24
+  Especialista por servicio      24
+  Citas                           3
+  Categorías de producto          4
+  Productos                      32
+  Inventarios                    32
+  Direcciones                     1
+  Pedidos                         2
+  Líneas de pedido                3
+  Historial de pedidos            8
+  Pagos                           2
+  Total                         160
+Datos de demostración cargados.

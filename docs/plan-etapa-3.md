@@ -38,7 +38,7 @@ La retro marcó como pendientes cosas que **ya están en el código**, porque
 | A2 | La sesión se cerraba sola al navegar rápido (rotación del token de refresco) | Encontrado al probar A1 | **Hecho** |
 | A3 | Agente BeautyAdvisor con IA (Gemini) sobre las reglas actuales, con validación y respaldo | Etapa 3, 1.2 | **Hecho** (probado con Gemini real: respondió en 1,4 s) |
 | A4 | Rechazo claro en `/panel/` para cliente o visitante; pruebas de permisos por rol (anónimo, cliente, admin; recursos ajenos) | Retro D y E | **Hecho** |
-| A5 | Datos de prueba: el pedido de demo no tiene productos; verificar `migrate` + cargas desde cero y anotar conteos | Retro F | Pendiente |
+| A5 | Datos de prueba: el pedido de demo no tiene productos; verificar `migrate` + cargas desde cero y anotar conteos | Retro F | **Hecho** |
 | A6 | Quitar textos de prototipo en el resto de pantallas (registro, carrito, panel) | Retro I | Pendiente |
 
 Defectos corregidos en la Parte A (para el registro de defectos):
@@ -52,6 +52,28 @@ Defectos corregidos en la Parte A (para el registro de defectos):
 | D-05 | La sesión se cerraba sola al cambiar rápido de página | El refresco rotaba y el navegador quedaba con un token invalidado | Una sola renovación a la vez y sin rotación; el logout sigue invalidando |
 | D-06 | El panel administrativo marcaba "Tienda" como página actual | La plantilla se copió de la tienda con `aria-current="page"` | Se quitó la marca (también confundía al lector de pantalla) |
 | D-07 | Un cliente en `/panel/` veía "La API rechazó el acceso (403)" sin salida | Mensaje técnico | Mensaje claro con "Ir a mi cuenta" y "Entrar con otra cuenta" |
+| D-08 | El pedido de demostración aparecía "Sin productos" y con montos inventados | `cargar_datos_prueba` creaba el pedido sin líneas de detalle | Pedidos con líneas, historial y pago coherentes; el comando repara bases ya cargadas |
+
+Notas de datos (A5) para el README C4 y el modelo de datos C9:
+
+- Un solo comando deja la base lista: `python manage.py cargar_datos_prueba` (ahora también
+  carga el catálogo; `cargar_catalogo_demo` sigue funcionando solo). Al final imprime cuántos
+  registros hay por tabla: 160 en total desde una base vacía. Salida real guardada en
+  `docs/evidencias/carga-datos-demo.txt`.
+- Se puede correr varias veces sin duplicar, y repara el pedido de demo sin productos de bases
+  cargadas antes.
+- Usuarios demo (clave en `SILKROAD_CLAVE_DEMO` del `.env`): `administrador@`, `cliente@` y
+  `especialista@demo.silkroad.example`.
+- La clienta demo queda con 2 pedidos (uno entregado y uno en preparación, con historial y
+  pago aprobado), 2 citas completadas y 1 cita próxima.
+- Reiniciar la base de demostración desde cero:
+  ```
+  docker compose down -v && docker compose up -d
+  cd backend && python manage.py migrate && python manage.py cargar_datos_prueba
+  ```
+- `apps/core/tests/test_carga_demo.py` (5 pruebas) verifica: más de 50 registros, usuarios de
+  los tres roles, que el total de cada pedido cuadre con sus líneas, envío y pago, que cada
+  producto tenga inventario, y que repetir la carga no duplique.
 
 Notas de permisos (A4) para la matriz rol-acción C6:
 

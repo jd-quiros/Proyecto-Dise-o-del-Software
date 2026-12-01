@@ -12,9 +12,9 @@
   <script>if (localStorage.getItem("silkroad-theme") === "dark") document.documentElement.classList.add("dark-mode");</script>
   <!-- Reutilizamos los estilos y comportamientos existentes del navbar, menú y footer -->
 <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=9">
-<link rel="stylesheet" href="{% static 'core/css/reserva.css' %}?v=3">
+<link rel="stylesheet" href="{% static 'core/css/reserva.css' %}?v=4">
 <script src="{% static 'core/js/inicio.js' %}?v=9" defer></script>
-<script src="{% static 'core/js/reserva.js' %}?v=6" defer></script>
+<script src="{% static 'core/js/reserva.js' %}?v=7" defer></script>
 <!-- Estilos del skeleton loader -->
 <link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
 
@@ -376,7 +376,7 @@
           <div class="booking-pills"><span id="booking-duration">◷ 120 min</span><span id="booking-price">▤ ₡85 000</span><span id="booking-extra" class="booking-desktop-extra">▣ Retoque incluido a 30 días</span></div>
           <p id="booking-description" class="booking-description">Técnica semipermanente de diseño de cejas.</p>
           <div class="booking-includes"><h2>Qué incluye</h2><ul id="booking-includes-list"><li>Diseño previo para tu aprobación</li><li>Retoque incluido a 30 días</li></ul></div>
-          <div class="booking-cancel-note"><strong>ⓘ Podés cancelar o reprogramar hasta 24 h antes.</strong><span>La disponibilidad y las reservas reales se confirmarán cuando se integre el backend.</span></div>
+          <div class="booking-cancel-note"><strong>ⓘ Podés cancelar o reprogramar hasta 24 h antes.</strong><span>Si faltan menos de 24 horas, comunicate con el salón para cambiarla.</span></div>
         </div>
         <div class="booking-mobile-footer booking-detail-footer"><span>Desde <strong id="booking-mobile-price">₡85 000</strong></span><button type="button" class="booking-primary" id="booking-open-calendar">Elegir fecha y hora</button></div>
       </section>
@@ -384,6 +384,7 @@
       <section class="booking-wizard booking-stage" data-stage="calendar" aria-labelledby="booking-wizard-heading">
         <div class="booking-wizard-header"><button type="button" class="booking-wizard-back" id="booking-back-calendar" aria-label="Regresar al detalle">‹</button><h2 id="booking-wizard-heading">Reservá tu cita</h2></div>
         <div class="booking-progress"><span class="active" data-progress="1">1 <small>Fecha y hora</small></span><span data-progress="2">2 <small>Revisión</small></span><span data-progress="3">3 <small>Confirmada</small></span></div>
+        <form class="booking-advisor" id="booking-advisor" novalidate><label for="booking-advisor-text"><strong>¿No sabés qué día? Preguntale a BeautyAdvisor</strong><span>Escribí cuándo te queda bien y el asistente busca horarios libres.</span></label><div class="booking-advisor-row"><input id="booking-advisor-text" maxlength="300" autocomplete="off" aria-describedby="booking-advisor-help" placeholder="Ej. el sábado en la tarde o después de las 4 esta semana"><button type="submit" class="booking-primary" id="booking-advisor-send">Buscar</button></div><small id="booking-advisor-help">Usa inteligencia artificial y solo te propone horarios confirmados con la agenda. No reserva nada por vos.</small><div id="booking-advisor-result" aria-live="polite"></div></form>
         <div class="booking-demo-note">Disponibilidad real según el horario de atención y las citas ya reservadas</div>
         <div class="booking-month-header"><button id="booking-prev-month" type="button" aria-label="Mes anterior">‹</button><strong id="booking-month-title"></strong><button id="booking-next-month" type="button" aria-label="Mes siguiente">›</button></div>
         <div class="booking-weekdays" aria-hidden="true"><span>L</span><span>M</span><span>M</span><span>J</span><span>V</span><span>S</span><span>D</span></div>

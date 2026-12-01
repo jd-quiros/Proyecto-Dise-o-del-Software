@@ -2,143 +2,119 @@
 
 Entrega: **miércoles 2 de diciembre de 2026, antes de las 11:45 p.m.**
 Fuentes: retroalimentación de la Etapa 2 (61,7/100) y enunciado de la Etapa 3.
+Rama de trabajo: `etapa3/correcciones` (sale de `backend/api`).
 
-Regla del plan: cada tarea toca **una sola zona** del código o de la documentación, para que
-nadie pise el trabajo de otro. Se hace en orden; si el tiempo no alcanza, se recorta desde el
-final de cada fase, nunca la fase 0 ni la 1.
+Cómo se usa este plan:
 
-Pesos de la Etapa 3:
+1. **Parte A** la hace David el 1/12, un punto a la vez y en orden. Cada punto toca una
+   sola zona del código y se cierra (probado y con commit) antes de pasar al siguiente.
+2. Lo que David no alcance pasa a la **Parte B**, junto con lo que ya era de Carlos y JP.
+   Para eso basta mover la fila de una tabla a la otra.
 
-| Componente | Peso |
-|---|---:|
-| Producto final, funcionalidad e integración | 30% |
-| Arquitectura, documentación y trazabilidad | 20% |
-| Agente de IA y proceso ETL | 15% |
-| Calidad, pruebas y UI/UX | 10% |
-| Elevator pitch | 10% |
-| Exposición | 10% |
-| Preguntas y defensa | 5% |
+Pesos de la Etapa 3: producto e integración 30%, arquitectura y documentación 20%,
+agente de IA y ETL 15%, calidad/pruebas/UI 10%, pitch 10%, exposición 10%, defensa 5%.
 
 ---
 
-## Estado real del repositorio (rama `backend/api`, 1/12)
+## Estado real del repositorio (1/12)
 
-Lo que la retro marcó como pendiente pero **ya está en el código** (solo falta documentarlo y
-demostrarlo):
+La retro marcó como pendientes cosas que **ya están en el código**, porque
+`docs/pendientes-etapa-2.md` nunca se actualizó:
 
-- Permisos por rol: `EsCliente`, `EsAdministrador`, `EsEspecialista` en `apps/comun/api.py`,
+- Permisos por rol (`EsCliente`, `EsAdministrador`, `EsEspecialista` en `apps/comun/api.py`),
   aplicados en todas las vistas.
-- Paginación común `{total, pagina, paginas, resultados}` (`paginar` en `apps/comun/api.py`).
-- Frontend: plantillas de Django + JavaScript que consume la API (`apps/core/static/core/js/api.js`).
-  RCA-02 ya lo dice, pero RCA-01 y `docs/api-contract.md` todavía dicen "React".
-- ETL con vista previa y confirmación, DSL de horarios, checkout con pasarela simulada y webhook.
-
-Lo que de verdad falta está abajo.
-
-Trabajo en la rama `etapa3/correcciones` (sale de `backend/api`).
+- Paginación común `{total, pagina, paginas, resultados}` (`paginar`).
+- Frontend: plantillas de Django + JavaScript que consume la API. RCA-02 ya lo dice; RCA-01
+  y `docs/api-contract.md` todavía dicen "React".
+- ETL con vista previa y confirmación, DSL de horarios, checkout con pasarela simulada.
 
 ---
 
-## Fase 0 - Bugs encontrados (David, código)
+## Parte A - David (1/12), en orden
 
-| ID | Problema | Dónde | Arreglo |
+| # | Punto | Origen | Estado |
 |---|---|---|---|
-| B1 | La barra lateral de la cuenta muestra "María Solano · Demo" para cualquier usuario | `mis_citas.html`, `mis_pedidos.html`, `perfil.html`, `direcciones.html` | Nombre e iniciales desde `GET /auth/yo` |
-| B2 | Perfil muestra datos fijos y guarda en localStorage como "demo" | `perfil.html`, `panel_cuenta.js` | Cargar con `GET /auth/yo`, guardar con `PATCH /auth/yo` (endpoint nuevo) |
-| B3 | Direcciones son de demostración en localStorage, aunque el backend ya tiene el CRUD | `direcciones.html`, `panel_cuenta.js` | Conectar a `GET/POST /direcciones` y `PATCH/DELETE /direcciones/{id}` |
-| B4 | Contador "Próximas (3)" escrito a mano; textos "pendiente de backend" e "integración de Django" | `mis_citas.html`, `perfil.html` | Contador calculado; quitar textos de prototipo |
-| B5 | Detalle de pedido y errores usan `alert()`/`confirm()` | `panel_cuenta.js` | Panel de detalle y mensajes en la página (accesibles, con `aria-live`) |
-| B6 | Mejora visual del portal de cuenta | `panel_cuenta.css` | Encabezado con datos reales, estados vacíos, carga y error |
-| B7 | La sesión se cerraba sola al navegar rápido o con peticiones simultáneas (rotación del token de refresco) | `api.js`, `settings.py` | Una sola renovación a la vez y sin rotación; el logout sigue invalidando el token |
-| B8 | En celular la barra lateral de la cuenta desaparecía y no había forma de ir a Perfil/Direcciones | `panel_cuenta.css` | Barra horizontal desplazable |
-| B9 | El pedido de demo no tiene productos ("Sin productos") | `cargar_datos_prueba` | Pendiente, se hace en R7 |
+| A1 | Cuenta de usuario conectada a la API: barra lateral y perfil reales (`GET/PATCH /auth/yo`), direcciones reales, sin textos de prototipo, sin `alert()`, navegación de la cuenta en celular | Bug de David, retro I y P2 | **Hecho** |
+| A2 | La sesión se cerraba sola al navegar rápido (rotación del token de refresco) | Encontrado al probar A1 | **Hecho** |
+| A3 | Agente BeautyAdvisor con IA (Gemini) sobre las reglas actuales, con validación y respaldo | Etapa 3, 1.2 | **Hecho** (probado con Gemini real: respondió en 1,4 s) |
+| A4 | Rechazo claro en `/panel/` para cliente o visitante; pruebas de permisos por rol (anónimo, cliente, admin; recursos ajenos) | Retro D y E | Pendiente |
+| A5 | Datos de prueba: el pedido de demo no tiene productos; verificar `migrate` + cargas desde cero y anotar conteos | Retro F | Pendiente |
+| A6 | Quitar textos de prototipo en el resto de pantallas (registro, carrito, panel) | Retro I | Pendiente |
 
-Pruebas que acompañan: `PATCH /auth/yo` (éxito, teléfono inválido, correo no editable, sin sesión).
+Detalle de A1-A2 (para el registro de defectos):
 
-**Estado: B1-B8 hechos (1/12, David).** Suite: 22 pruebas OK. Probado en navegador a 1280 px y 375 px.
-
----
-
-## Fase 1 - Puntos de la retro que son código (David hoy, lo que alcance)
-
-| ID | Punto de la retro | Tarea | Zona |
+| ID | Defecto | Causa | Arreglo |
 |---|---|---|---|
-| R1 | Roles y permisos (sección D) | Pantalla `/panel/` muestra rechazo claro si entra un cliente o un visitante; el encabezado solo muestra "Panel" al administrador | `panel.js`, `api.js` |
-| R2 | Roles: especialista (CU-10, RF-12) | Pantalla mínima `/agenda/` con los endpoints de especialista que ya existen. Va después del agente | `citas` + plantilla nueva |
-| R3 | Pruebas de permisos (D, E) | Pruebas: anónimo, cliente y administrador contra endpoints restringidos; cliente no ve pedidos ni citas ajenas (403/404) | `apps/*/tests` |
-| R4 | Contenido de prototipo (I, punto 7 de acciones) | Buscar y quitar "demo", "pendiente", datos fijos en todas las plantillas; datos simulados (pago) etiquetados como simulación | `templates/core/*` |
-| R5 | Accesibilidad práctica (P1) | Errores de formulario asociados al campo y anunciados; foco correcto al abrir/cerrar menú móvil; cambios del carrito anunciados | JS y plantillas |
-| R6 | Responsive (P2) | Revisar a 320-375 px: tablas, menú, formularios, checkout, panel | CSS |
-| R7 | Datos y reproducibilidad (F, J) | Verificar que `migrate` + `cargar_datos_prueba` + `cargar_catalogo_demo` funcionan desde cero y anotar los conteos reales | comandos `core` |
-| R8 | Script de base de datos (entregable 3) | Regenerar `schema.sql` desde las migraciones actuales (`pg_dump --schema-only`) para que coincida con el código | raíz |
+| D-01 | Al entrar con una cuenta nueva, la cuenta mostraba los datos de "María Solano" | Datos escritos en el HTML de las 4 plantillas de la cuenta y perfil guardado en localStorage | Datos desde `GET /auth/yo`; `PATCH /auth/yo` nuevo con 5 pruebas |
+| D-02 | Direcciones de demostración que no llegaban al servidor | Pantalla nunca conectada al CRUD existente | Conectada a `/direcciones` |
+| D-03 | Contadores fijos ("Próximas (3)") y avisos "pendiente de backend" | Texto del prototipo | Contadores calculados, textos reales |
+| D-04 | En celular no había forma de ir a Perfil o Direcciones | La barra lateral se ocultaba bajo 920 px | Barra horizontal desplazable |
+| D-05 | La sesión se cerraba sola al cambiar rápido de página | El refresco rotaba y el navegador quedaba con un token invalidado | Una sola renovación a la vez y sin rotación; el logout sigue invalidando |
+
+Notas del agente (A3) para la documentación C7:
+
+- Archivos: `apps/agente/asistente.py` (agente con IA), `apps/agente/services.py` (reglas de la
+  Etapa 2, ahora también herramienta del agente), `apps/agente/views.py`,
+  `apps/agente/tests/test_asistente.py` (13 pruebas), pantalla `reserva.html` / `reserva.js`.
+- Endpoint: `POST /api/v1/servicios/{id}/asistente` con `{"texto": "..."}` (máx. 300
+  caracteres). Público, limitado a 10 consultas por minuto por usuario o IP.
+- Respuesta: `{origen: "ia" | "reglas", mensaje, opciones: [{inicio, fin}], descartadas}`.
+- Modelo: Gemini con el SDK `google-genai`. `GEMINI_MODELO` es una lista en orden de preferencia (por defecto `gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite`; los lite van primero porque son más rápidos). Si uno da 404, 429, 500, 503 o 504 se prueba el siguiente; máximo 12 s por modelo y 30 s en total. La respuesta incluye `modelo` y `segundos`.
+  Llave en `backend/.env` como `GEMINI_API_KEY` (plan gratuito de Google AI Studio).
+- Herramientas (solo lectura, solo el servicio de la página, hasta 30 días adelante):
+  `consultar_disponibilidad(fecha)` y `sugerir_cercanos(fecha, hora)`.
+- Controles: (1) cada opción debe haber salido de una herramienta; (2) se revalida contra la
+  agenda antes de responder; (3) máximo 3 opciones; (4) nunca reserva: la clienta confirma con
+  `POST /citas`; (5) el texto de la clienta va delimitado y el prompt le ordena ignorar
+  instrucciones dentro de él; (6) límite de consultas por minuto.
+- Respaldo: sin llave, error de red o cuota, tiempo agotado (30 s), respuesta que no es JSON o
+  todas las opciones inválidas → próximos horarios libres por reglas (`origen: "reglas"`).
+- Datos que salen a Google: nombre y duración del servicio, fechas y horas libres, y el texto
+  de la clienta. No se envían datos personales. En el plan gratuito Google puede usar el
+  contenido para mejorar sus productos.
+- Límites: no conoce especialistas ni precios; solo un servicio a la vez; depende de la
+  cuota gratuita; el modelo puede interpretar mal expresiones ambiguas (se mitiga mostrando la
+  fecha exacta en cada opción y dejando que la clienta elija).
 
 ---
 
-## Fase 2 - Contenido nuevo de la Etapa 3 (código)
+## Parte B - Carlos y JP (2/12)
 
-| ID | Requisito del enunciado | Tarea | Responsable |
+### B.1 Código que se les pasa
+
+| ID | Tarea | Por qué importa | Sugerido |
 |---|---|---|---|
-| E1 | 1.2 Agente de IA: "no basta con una API aislada", debe tener validación y control | **Decidido: opción A** (capa con LLM sobre las reglas). Hoy BeautyAdvisor es una búsqueda por reglas, sin IA | David |
-| E2 | 1.5 Pruebas unitarias, integración, funcionales | Completar pruebas faltantes: catálogo (inactivos ocultos, filtros), carrito/checkout, inventario, paginación | Carlos (o David si alcanza) |
-| E3 | 1.5 Evidencia de pruebas | Correr todo en base limpia y guardar la salida en `docs/evidencias/pruebas.txt` | Quien corra la suite |
-| E4 | 1.5 Defectos corregidos | Registrar B1-B6 y lo que salga en `docs/evidencias/defectos.md` (qué, causa, arreglo, commit) | Equipo |
-| E5 | 1.3 ETL | El código está; falta evidencia: correr `docs/importacion-ejemplo.csv` y capturar vista previa, errores y resultado | Carlos |
+| B1 | Pantalla mínima `/agenda/` del especialista: lista sus citas asignadas y botón "Marcar atendida". Los endpoints ya existen en `apps/citas/views.py` (`EsEspecialista`) | Es un rol con caso de uso propio (CU-10, RF-12) y está en la matriz de permisos; sin pantalla no se puede mostrar en el video | JP |
+| B2 | Pruebas faltantes: catálogo (inactivos ocultos, filtros), carrito y checkout, inventario, paginación | Etapa 3, 1.5 | Carlos |
+| B3 | Correr la suite en base limpia y guardar la salida en `docs/evidencias/pruebas.txt` | Entregable 7 | Carlos |
+| B4 | Regenerar `schema.sql` desde las migraciones (`pg_dump --schema-only`) | Entregable 3 | Carlos |
+| B5 | Revisar responsive a 320-375 px: tienda, reserva, carrito, panel | Retro P2 | JP |
+| + | Lo que quede sin hacer de la Parte A | | |
 
-### Decisión E1 - agente
-
-Opción A (recomendada): mantener BeautyAdvisor por reglas como herramienta y agregar encima un
-asistente con un modelo de lenguaje que entiende lo que la clienta pide en texto ("quiero
-cejas el sábado en la tarde"), llama a las herramientas del sistema (buscar servicio,
-disponibilidad, sugerencias) y **valida** su respuesta contra la base antes de mostrarla
-(solo puede proponer horarios que existan). Si el modelo falla, se usa la búsqueda por reglas.
-Requiere una llave de API.
-
-Opción B: no tocar el código y defender BeautyAdvisor como agente basado en reglas
-(percibe, decide, actúa, con control y fallback). Más barato, pero se arriesga a que el
-profesor diga que no es IA.
-
----
-
-## Fase 3 - Documentación (Carlos y JP)
-
-Estas tareas no tocan código. Se pueden hacer en paralelo con las fases 0-2.
+### B.2 Documentación
 
 | ID | Entregable | Tarea |
 |---|---|---|
-| D1 | Registro de cambios (9) | Corregir RCA-01 (quitar React); agregar los cambios de la Etapa 3 (perfil real, direcciones reales, agente, pruebas) |
-| D2 | Arquitectura (4) | `docs/api-contract.md` línea 5 dice "frontend (React)": cambiar a plantillas Django + JS. Actualizar C4 nivel 2 y 3 con esa decisión. Diagrama de un flujo: pantalla de reserva → `reserva.js` → `POST /citas` → `citas/services.py` → PostgreSQL |
-| D3 | Pendientes | Actualizar `docs/pendientes-etapa-2.md`: permisos y paginación están hechos (la retro los dio por faltantes porque el documento decía eso) |
-| D4 | Manual de instalación (8) | README de la raíz (hoy tiene 1 línea): objetivo, stack real, instalación (se puede partir de `backend/README.md`), usuarios de prueba, comandos, pruebas, limitaciones de la simulación |
-| D5 | Matriz de trazabilidad | RF/RNF → historia → caso de uso → rol → pantalla/endpoint → modelo → prueba → evidencia |
-| D6 | Matriz rol-acción | Qué puede hacer visitante, cliente, especialista y administrador, con el endpoint y la prueba que lo demuestra |
-| D7 | Documentación del agente (5) | Propósito, datos que usa, integración, validaciones, límites, fallback |
-| D8 | Documentación ETL (6) | Origen, extracción, transformación, validaciones, destino, errores; con capturas |
-| D9 | Modelo de datos | Diagrama y diccionario contra las migraciones actuales (la retro de la Etapa 1 ya señalaba diferencias) |
-| D10 | Minutas y Git | Minuta por estudiante; evidencia de commits/PR de los tres |
-| D11 | Uso de IA | Cada quien agrega sus sesiones a `docs/uso-ia.md` |
-| D12 | Presentación (10) | Elevator pitch (2-3 min) + exposición (8-12 min) con los 10 puntos del enunciado |
+| C1 | Registro de cambios (9) | Corregir RCA-01 (quitar React); agregar los cambios de la Etapa 3 (defectos D-01 a D-05, agente con IA, sin rotación de token) |
+| C2 | Arquitectura (4) | `docs/api-contract.md` línea 5 dice "frontend (React)": cambiar a plantillas Django + JS. C4 nivel 2 y 3 con esa decisión. Diagrama de un flujo: pantalla de reserva → `reserva.js` → `POST /citas` → `citas/services.py` → PostgreSQL |
+| C3 | Pendientes | Actualizar `docs/pendientes-etapa-2.md`: permisos y paginación están hechos |
+| C4 | Manual de instalación (8) | README de la raíz (hoy tiene 1 línea), partiendo de `backend/README.md`: objetivo, stack real, instalación, usuarios de prueba, comandos, pruebas, limitaciones de la simulación, variable de la llave de Gemini |
+| C5 | Trazabilidad | RF/RNF → historia → caso de uso → rol → pantalla/endpoint → modelo → prueba → evidencia |
+| C6 | Matriz rol-acción | Visitante, cliente, especialista y administrador, con endpoint y prueba |
+| C7 | Agente (5) | Propósito, datos que usa, integración, validaciones, límites, respaldo (David deja notas al terminar A3) |
+| C8 | ETL (6) | Origen, extracción, transformación, validaciones, destino, errores, con capturas de `docs/importacion-ejemplo.csv` |
+| C9 | Modelo de datos | Diagrama y diccionario contra las migraciones actuales |
+| C10 | Defectos (7) | `docs/evidencias/defectos.md` con la tabla D-01 a D-05 y los que aparezcan |
+| C11 | Minutas, Git, uso de IA | Minuta por estudiante; evidencia de commits/PR; sesiones en `docs/uso-ia.md` |
+| C12 | Presentación (10) | Pitch de 2-3 min + exposición de 8-12 min con los 10 puntos del enunciado |
 
-## Fase 4 - Video y demostración (todos, al final)
+### B.3 Video y demostración (todos, al final)
 
-Orden sugerido del recorrido (cada paso nombra el requisito que demuestra):
-
-1. Registro e inicio de sesión de una cuenta nueva; el perfil muestra sus datos reales (B1-B2).
-2. Catálogo y reserva de cita; horario ocupado → sugerencias del agente → reservar una.
-3. Carrito → checkout → pago simulado aprobado y uno rechazado; pedido en "Mis pedidos".
+1. Cuenta nueva: registro, inicio de sesión, perfil con sus datos reales.
+2. Reserva: horario ocupado → sugerencias del agente → reservar una.
+3. Carrito → checkout → pago simulado aprobado y rechazado → "Mis pedidos".
 4. Cliente intentando entrar a `/panel/` → rechazo. Administrador entrando.
 5. Administrador: horario con el DSL (error por línea y versión válida).
 6. Administrador: importación CSV con filas válidas, duplicadas e inválidas.
-7. Vista móvil de reserva y checkout.
-8. Suite de pruebas corriendo.
-
----
-
-## Seguimiento
-
-| Fase | Estado |
-|---|---|
-| 0 Bugs | Hecho B1-B8 (David), B9 en R7 |
-| 1 Retro código | Pendiente |
-| 2 Etapa 3 código | E1 decidido: opción A |
-| 3 Documentación | Carlos y JP |
-| 4 Video | Todos, mañana |
+7. Especialista: agenda y marcar atendida (si B1 está hecho).
+8. Vista móvil y la suite de pruebas corriendo.

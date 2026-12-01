@@ -168,7 +168,17 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.comun.api.manejar_excepcion",
+    "DEFAULT_THROTTLE_RATES": {
+        "asistente": os.environ.get("ASISTENTE_LIMITE", "10/min"),
+    },
 }
+
+# Agente BeautyAdvisor con IA (apps/agente/asistente.py). Sin llave se usan las reglas.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+# Lista separada por comas: si un modelo está saturado o retirado se prueba el siguiente.
+GEMINI_MODELO = os.environ.get("GEMINI_MODELO", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite")
+GEMINI_TIEMPO_MAXIMO_MS = int(os.environ.get("GEMINI_TIEMPO_MAXIMO_MS", "30000"))
+GEMINI_TIEMPO_POR_MODELO_MS = int(os.environ.get("GEMINI_TIEMPO_POR_MODELO_MS", "12000"))
 
 SIMPLE_JWT = {
     "USER_ID_FIELD": "id_usuario",

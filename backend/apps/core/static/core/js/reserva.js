@@ -249,6 +249,103 @@
     }
 
     /* ==========================================
+       BEAUTYADVISOR CON IA (POST /servicios/{id}/asistente)
+       ========================================== */
+
+    function describirOpcion(iso) {
+        const fecha = new Date(iso);
+        const dia = new Intl.DateTimeFormat("es-CR", {
+            weekday: "short", day: "numeric", month: "short", timeZone: "America/Costa_Rica"
+        }).format(fecha);
+        return dia + ", " + api.hora(iso);
+    }
+
+    async function elegirOpcionDelAsistente(opcion) {
+        // La fecha del calendario se toma en hora de Costa Rica, igual que el resto de la página.
+        const partes = new Intl.DateTimeFormat("en-CA", {
+            year: "numeric", month: "2-digit", day: "2-digit", timeZone: "America/Costa_Rica"
+        }).format(new Date(opcion.inicio)).split("-");
+        const fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+        await pickDate(fecha);
+        chooseSlot({ inicio: opcion.inicio, fin: opcion.fin });
+        $("booking-to-review").focus();
+    }
+
+    async function preguntarAlAsistente(evento) {
+        evento.preventDefault();
+        const campo = $("booking-advisor-text");
+        const boton = $("booking-advisor-send");
+        const resultado = $("booking-advisor-result");
+        const texto = campo.value.trim();
+
+        resultado.replaceChildren();
+        if (!texto) {
+            campo.setAttribute("aria-invalid", "true");
+            const aviso = document.createElement("p");
+            aviso.className = "is-error";
+            aviso.textContent = "Escribí cuándo te queda bien, por ejemplo: el sábado en la mañana.";
+            resultado.append(aviso);
+            campo.focus();
+            return;
+        }
+        campo.setAttribute("aria-invalid", "false");
+        boton.disabled = true;
+        boton.textContent = "Buscando…";
+        const espera = document.createElement("p");
+        espera.textContent = "BeautyAdvisor está revisando la agenda…";
+        resultado.append(espera);
+
+        const respuesta = await api.solicitar("POST", "/servicios/" + serviceId + "/asistente", { texto: texto });
+        boton.disabled = false;
+        boton.textContent = "Buscar";
+        resultado.replaceChildren();
+
+        if (!respuesta.ok) {
+            const error = document.createElement("p");
+            error.className = "is-error";
+            if (respuesta.estado === 429) {
+                error.textContent = "Hiciste muchas consultas seguidas. Esperá un minuto o elegí en el calendario.";
+            } else {
+                error.textContent = api.mensajeError(respuesta, "El asistente no respondió. Elegí un horario en el calendario.");
+            }
+            resultado.append(error);
+            return;
+        }
+
+        const mensaje = document.createElement("p");
+        mensaje.textContent = respuesta.datos.mensaje;
+        resultado.append(mensaje);
+
+        const opciones = respuesta.datos.opciones;
+        if (opciones.length) {
+            const lista = document.createElement("div");
+            lista.className = "booking-advisor-options";
+            for (const opcion of opciones) {
+                const elegir = document.createElement("button");
+                elegir.type = "button";
+                elegir.textContent = describirOpcion(opcion.inicio);
+                elegir.setAttribute("aria-label", "Elegir " + api.fechaLarga(opcion.inicio) + " a las " + api.hora(opcion.inicio));
+                elegir.addEventListener("click", function () {
+                    elegirOpcionDelAsistente(opcion);
+                });
+                lista.append(elegir);
+            }
+            resultado.append(lista);
+        }
+
+        const origen = document.createElement("span");
+        origen.className = "booking-advisor-origin";
+        if (respuesta.datos.origen === "ia") {
+            origen.textContent = "Sugerido por IA · verificado con la agenda";
+        } else {
+            origen.textContent = "Sugerido por reglas (asistente IA no disponible)";
+        }
+        resultado.append(origen);
+    }
+
+    $("booking-advisor").addEventListener("submit", preguntarAlAsistente);
+
+    /* ==========================================
        RESUMEN Y ETAPAS
        ========================================== */
 

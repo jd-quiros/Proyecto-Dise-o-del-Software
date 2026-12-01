@@ -10,8 +10,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>if (localStorage.getItem('silkroad-theme') === 'dark') document.documentElement.classList.add('dark-mode');</script>
-  <link rel="stylesheet" href="{% static 'core/css/cuenta.css' %}?v=1">
-  <script src="{% static 'core/js/panel_cuenta.js' %}?v=1" defer></script>
+  <link rel="stylesheet" href="{% static 'core/css/cuenta.css' %}?v=4">
+  <script src="{% static 'core/js/recuperar.js' %}?v=1" defer></script>
   <!-- Estilos del skeleton loader -->
 <link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
 
@@ -23,11 +23,18 @@
   <a class="recovery-back" href="/iniciar-sesion/">‹ &nbsp;Volver</a>
   <div class="recovery-symbol" aria-hidden="true"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span></div>
   <h1>Recuperá tu<br>contraseña</h1>
-  <p class="account-lead">Escribí el correo de tu cuenta. Cuando conectemos el servicio, recibirás un enlace para crear una contraseña nueva.</p>
+  <p class="account-lead" id="recover-lead">Escribí el correo de tu cuenta y te enviamos un código de un solo uso para crear una contraseña nueva. El código vence en 30 minutos.</p>
   <form id="recover-form" class="account-form" novalidate>
-    <div class="account-field"><label for="recover-email">Correo electrónico</label><div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><input id="recover-email" name="email" type="email" placeholder="maria.solano@correo.com" autocomplete="email" required></div><small class="field-error" id="recover-email-error"></small></div>
-    <button class="account-submit" type="submit">Enviar enlace</button>
+    <div class="account-field"><label for="recover-email">Correo electrónico</label><div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span><input id="recover-email" name="email" type="email" autocomplete="email" required aria-describedby="recover-email-error"></div><small class="field-error" id="recover-email-error"></small></div>
+    <button class="account-submit" type="submit">Enviar código</button>
     <p class="account-status" id="recover-status" role="status" aria-live="polite" hidden></p>
+  </form>
+  <form id="reset-form" class="account-form" novalidate hidden>
+    <p class="account-status is-info"><strong>Correo simulado:</strong> en esta versión de demostración el correo no sale a internet; el código aparece en la terminal donde corre el servidor (<code>runserver</code>).</p>
+    <div class="account-field"><label for="reset-token">Código recibido</label><div class="input-wrap"><input id="reset-token" name="token" autocomplete="one-time-code" required aria-describedby="reset-token-error"></div><small class="field-error" id="reset-token-error"></small></div>
+    <div class="account-field"><label for="reset-password">Contraseña nueva</label><div class="input-wrap"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><input id="reset-password" name="password" type="password" autocomplete="new-password" required aria-describedby="reset-password-help reset-password-error"></div><small class="field-help" id="reset-password-help">Al menos 8 caracteres; que no sea solo números ni parecida a tu nombre o correo.</small><small class="field-error" id="reset-password-error"></small></div>
+    <button class="account-submit" type="submit">Cambiar contraseña</button>
+    <p class="account-status" id="reset-status" role="status" aria-live="polite" hidden></p>
   </form>
 </div></main>
 </body>

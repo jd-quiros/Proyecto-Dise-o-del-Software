@@ -13,7 +13,7 @@
   <!-- Reutilizamos los estilos y comportamientos existentes del navbar, menú y footer -->
   <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=9">
   <link rel="stylesheet" href="{% static 'core/css/tienda.css' %}?v=1">
-  <script src="{% static 'core/js/inicio.js' %}?v=9" defer></script>
+  <script src="{% static 'core/js/inicio.js' %}?v=12" defer></script>
   <link rel="stylesheet" href="{% static 'core/css/carrito.css' %}?v=3">
   <script src="{% static 'core/js/carrito.js' %}?v=2" defer></script>
   <!-- Estilos del skeleton loader -->
@@ -410,7 +410,7 @@
           <div class="cart-line total"><span>Total</span><strong id="pay-total">₡0</strong></div>
           <p class="cart-message" id="pay-expires"></p>
           <div class="cart-hint">
-            Pasarela de pago <strong>simulada</strong> (prototipo). Tarjetas de prueba:<br>
+            <strong>Pago simulado:</strong> no se cobra dinero real ni se usa un banco. Tarjetas de prueba:<br>
             <code>4242 4242 4242 4242</code> aprobada ·
             <code>4000 0000 0000 0002</code> rechazada
           </div>
@@ -494,15 +494,15 @@
             <h3 class="footer-heading">LEGAL</h3>
 
             <nav class="footer-links" aria-label="Información legal">
-                <a href="#privacidad">
+                <a href="/legal/#privacidad">
                     Política de privacidad (Ley 8968)
                 </a>
 
-                <a href="#terminos">
+                <a href="/legal/#terminos">
                     Términos y condiciones
                 </a>
 
-                <a href="#cancelacion">
+                <a href="/legal/#cancelacion">
                     Política de cancelación
                 </a>
             </nav>

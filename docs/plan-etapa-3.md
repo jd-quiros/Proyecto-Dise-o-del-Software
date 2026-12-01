@@ -39,7 +39,7 @@ La retro marcó como pendientes cosas que **ya están en el código**, porque
 | A3 | Agente BeautyAdvisor con IA (Gemini) sobre las reglas actuales, con validación y respaldo | Etapa 3, 1.2 | **Hecho** (probado con Gemini real: respondió en 1,4 s) |
 | A4 | Rechazo claro en `/panel/` para cliente o visitante; pruebas de permisos por rol (anónimo, cliente, admin; recursos ajenos) | Retro D y E | **Hecho** |
 | A5 | Datos de prueba: el pedido de demo no tiene productos; verificar `migrate` + cargas desde cero y anotar conteos | Retro F | **Hecho** |
-| A6 | Quitar textos de prototipo en el resto de pantallas (registro, carrito, panel) | Retro I | Pendiente |
+| A6 | Quitar textos de prototipo en el resto de pantallas (registro, carrito, panel) | Retro I | **Hecho** |
 
 Defectos corregidos en la Parte A (para el registro de defectos):
 
@@ -53,6 +53,11 @@ Defectos corregidos en la Parte A (para el registro de defectos):
 | D-06 | El panel administrativo marcaba "Tienda" como página actual | La plantilla se copió de la tienda con `aria-current="page"` | Se quitó la marca (también confundía al lector de pantalla) |
 | D-07 | Un cliente en `/panel/` veía "La API rechazó el acceso (403)" sin salida | Mensaje técnico | Mensaje claro con "Ir a mi cuenta" y "Entrar con otra cuenta" |
 | D-08 | El pedido de demostración aparecía "Sin productos" y con montos inventados | `cargar_datos_prueba` creaba el pedido sin líneas de detalle | Pedidos con líneas, historial y pago coherentes; el comando repara bases ya cargadas |
+| D-09 | "Agregar al carrito" del inicio no agregaba nada ("carrito de demostración") | Botones de prototipo con un contador falso | Usan el carrito real (el mismo de la tienda) |
+| D-10 | El contador del carrito volvía a 0 en cada página | El código del carrito de demostración, cargado en todas las páginas, lo reiniciaba | El contador lee el carrito real en todas las páginas |
+| D-11 | "Recuperar contraseña" no hacía nada al enviar | El formulario nunca se conectó a `/auth/recuperar` | Flujo de dos pasos conectado: código de un solo uso y contraseña nueva |
+| D-12 | Enlaces del pie (privacidad, términos, cancelación) y "Cerrar sesión" del producto no llevaban a ningún lado | Anclas inexistentes | Página `/legal/` y enlace de cierre de sesión funcional |
+| D-13 | Botones de tratamientos del inicio mostraban "Próximamente..."; textos que prometían WhatsApp y recordatorios no implementados | Textos del prototipo | Llevan al catálogo filtrado; textos ajustados a lo que el sistema hace |
 
 Notas de datos (A5) para el README C4 y el modelo de datos C9:
 
@@ -110,6 +115,29 @@ Notas del agente (A3) para la documentación C7:
   fecha exacta en cada opción y dejando que la clienta elija).
 
 ---
+
+Notas de interfaz (A6):
+
+- Ya no quedan `alert()`, textos "próximamente", "demo" ni enlaces vacíos en las pantallas.
+- Lo simulado está señalado como tal: el pago ("no se cobra dinero real") y el correo de
+  recuperación (en desarrollo el código aparece en la terminal del `runserver`).
+- Página nueva `/legal/` con privacidad (Ley 8968), términos y política de cancelación,
+  marcada como texto de referencia de un proyecto académico.
+
+**Estado al cierre de la Parte A (1/12):** A1 a A6 hechos. 50 pruebas automáticas, todas OK.
+Lo que sigue (Parte B) no necesita cambiar la arquitectura ni el backend; la única tarea de
+código con algo de lógica es B1, y sus endpoints ya existen y están probados.
+
+Para empezar la Parte B, cada uno:
+
+1. `git pull` en la rama `etapa3/correcciones`.
+2. `pip install -r backend/requirements.txt` (hay una librería nueva: `google-genai`).
+3. Sacar su propia llave gratis en https://aistudio.google.com y ponerla en `backend/.env`
+   como `GEMINI_API_KEY=...` junto con
+   `GEMINI_MODELO=gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite`.
+   Sin llave todo funciona igual, pero el agente usa solo las reglas.
+4. `python manage.py migrate` y `python manage.py cargar_datos_prueba`.
+5. `python manage.py test`: deberían salir 50 pruebas OK.
 
 ## Parte B - Carlos y JP (2/12)
 

@@ -55,4 +55,6 @@ urlpatterns = [
     path("carrito/", TemplateView.as_view(template_name="core/carrito.html"), name="carrito"),
     # Panel del administrador: horario (DSL) e importación CSV (ETL)
     path("panel/", TemplateView.as_view(template_name="core/panel.html"), name="panel"),
+    # Privacidad, términos y política de cancelación (enlaces del pie de página)
+    path("legal/", TemplateView.as_view(template_name="core/legal.html"), name="legal"),
 ]

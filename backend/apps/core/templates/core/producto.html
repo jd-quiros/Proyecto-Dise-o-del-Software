@@ -13,7 +13,7 @@
   <!-- Reutilizamos los estilos y comportamientos existentes del navbar, menú y footer -->
   <link rel="stylesheet" href="{% static 'core/css/inicio.css' %}?v=9">
   <link rel="stylesheet" href="{% static 'core/css/tienda.css' %}?v=1">
-  <script src="{% static 'core/js/inicio.js' %}?v=9" defer></script>
+  <script src="{% static 'core/js/inicio.js' %}?v=12" defer></script>
   <script src="{% static 'core/js/tienda.js' %}?v=2" defer></script>
   <!-- Estilos del skeleton loader -->
 <link rel="stylesheet" href="{% static 'core/css/skeleton.css' %}?v=1">
@@ -335,7 +335,7 @@
         </a>
 
         <!-- CERRAR SESIÓN -->
-        <a href="#cerrar-sesion">
+        <a href="/iniciar-sesion/">
             <svg width="17" height="17" viewBox="0 0 24 24"
                  fill="none" stroke="currentColor"
                  stroke-width="1.7"
@@ -436,15 +436,15 @@
             <h3 class="footer-heading">LEGAL</h3>
 
             <nav class="footer-links" aria-label="Información legal">
-                <a href="#privacidad">
+                <a href="/legal/#privacidad">
                     Política de privacidad (Ley 8968)
                 </a>
 
-                <a href="#terminos">
+                <a href="/legal/#terminos">
                     Términos y condiciones
                 </a>
 
-                <a href="#cancelacion">
+                <a href="/legal/#cancelacion">
                     Política de cancelación
                 </a>
             </nav>

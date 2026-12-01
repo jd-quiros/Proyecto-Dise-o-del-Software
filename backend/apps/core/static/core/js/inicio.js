@@ -81,69 +81,118 @@ document.addEventListener("DOMContentLoaded", () => {
 
 /* ==========================================
    DETALLES DE TRATAMIENTOS
+   Llevan al catálogo de servicios filtrado por la categoría.
    ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    const detailButtons = document.querySelectorAll(
-        ".treatment-detail-btn"
-    );
-
-    detailButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const treatment = button.dataset.treatment;
-
-            const details = {
-                cejas: "Microblading y diseño de cejas",
-                cabello: "Corte, color y peinado",
-                depilacion: "Depilación láser"
-            };
-
-            const treatmentName = details[treatment];
-
-            if (treatmentName) {
-                alert(
-                    `Próximamente podrás consultar todos los detalles de: ${treatmentName}.`
-                );
-            }
+document.addEventListener("DOMContentLoaded", function () {
+    const botones = document.querySelectorAll(".treatment-detail-btn");
+    for (const boton of botones) {
+        boton.addEventListener("click", function () {
+            location.href = "/servicios/?categoria=" + encodeURIComponent(boton.dataset.treatment);
         });
-    });
+    }
 });
 
 
 /* ==========================================
-   CARRITO DE DEMOSTRACIÓN
+   CARRITO
+   El carrito del visitante vive en localStorage con la forma
+   { id_producto: cantidad }, igual que en tienda.js y carrito.js.
+   Este archivo se carga en todas las páginas, así que aquí se
+   actualiza el contador del encabezado con el contenido real.
    ========================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
-    const addButtons = document.querySelectorAll(
-        ".home-care-add-button:not(:disabled)"
-    );
+const claveCarrito = "silkroad-cart";
 
-    const cartCount = document.querySelector(".cart-count");
-    const feedback = document.getElementById("home-care-feedback");
+function leerCarrito() {
+    try {
+        const datos = JSON.parse(localStorage.getItem(claveCarrito) || "{}");
+        if (datos && typeof datos === "object" && !Array.isArray(datos)) {
+            return datos;
+        }
+    } catch (error) {
+        // Carrito dañado o sin localStorage: se trata como vacío.
+    }
+    return {};
+}
 
-    let demoCartCount = 0;
+function contarCarrito() {
+    const carrito = leerCarrito();
+    let total = 0;
+    for (const id in carrito) {
+        const cantidad = Number(carrito[id]);
+        if (Number.isFinite(cantidad) && cantidad > 0) {
+            total = total + cantidad;
+        }
+    }
+    return total;
+}
 
-    if (cartCount) {
-        cartCount.textContent = String(demoCartCount);
+function actualizarContadorCarrito() {
+    const total = String(contarCarrito());
+    for (const contador of document.querySelectorAll(".cart-count")) {
+        contador.textContent = total;
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function () {
+    actualizarContadorCarrito();
+
+    const botones = document.querySelectorAll(".home-care-add-button:not(:disabled)");
+    const mensaje = document.getElementById("home-care-feedback");
+    if (!botones.length) {
+        return;
     }
 
-    addButtons.forEach((button) => {
-        button.addEventListener("click", () => {
-            const productName = button.dataset.product;
+    let productos = null;
 
-            demoCartCount += 1;
-
-            if (cartCount) {
-                cartCount.textContent = String(demoCartCount);
+    async function buscarProducto(sku) {
+        if (productos === null) {
+            const respuesta = await fetch("/api/v1/productos?page_size=100");
+            if (!respuesta.ok) {
+                return null;
             }
-
-            if (feedback) {
-                feedback.textContent =
-                    `${productName} agregado al carrito de demostración.`;
+            productos = (await respuesta.json()).resultados;
+        }
+        for (const producto of productos) {
+            if (producto.sku === sku) {
+                return producto;
             }
+        }
+        return null;
+    }
+
+    function avisar(texto) {
+        if (mensaje) {
+            mensaje.textContent = texto;
+        }
+    }
+
+    for (const boton of botones) {
+        boton.addEventListener("click", async function () {
+            boton.disabled = true;
+            const producto = await buscarProducto(boton.dataset.sku);
+            boton.disabled = false;
+            if (!producto) {
+                avisar("No pudimos agregar el producto. Probá desde la tienda.");
+                return;
+            }
+            if (!producto.disponible) {
+                avisar(producto.nombre + " está agotado por ahora.");
+                return;
+            }
+            const carrito = leerCarrito();
+            carrito[producto.id] = (Number(carrito[producto.id]) || 0) + 1;
+            try {
+                localStorage.setItem(claveCarrito, JSON.stringify(carrito));
+            } catch (error) {
+                avisar("Tu navegador no permite guardar el carrito.");
+                return;
+            }
+            actualizarContadorCarrito();
+            avisar(producto.nombre + " se agregó al carrito.");
         });
-    });
+    }
 });
 
 

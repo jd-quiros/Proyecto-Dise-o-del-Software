@@ -26,11 +26,43 @@ document.addEventListener("DOMContentLoaded", async function () {
 
     /* ===== Indicadores ===== */
 
+    // Rechazo comprensible: qué pasó y a dónde puede ir la persona.
+    function mostrarAccesoDenegado() {
+        const caja = $("panel-access");
+        caja.replaceChildren();
+        const titulo = document.createElement("strong");
+        titulo.textContent = "Esta sección es solo para el personal administrativo.";
+        const detalle = document.createElement("span");
+        const usuario = api.usuarioActual();
+        detalle.textContent = usuario
+            ? " Iniciaste sesión como " + usuario.nombre + ", que no tiene permisos de administración."
+            : "";
+        const acciones = document.createElement("span");
+        acciones.className = "panel-access-actions";
+        const cuenta = document.createElement("a");
+        cuenta.href = "/mis-citas/";
+        cuenta.textContent = "Ir a mi cuenta";
+        const otra = document.createElement("a");
+        otra.href = "/iniciar-sesion/?siguiente=%2Fpanel%2F";
+        otra.textContent = "Entrar con otra cuenta";
+        otra.addEventListener("click", async function (evento) {
+            evento.preventDefault();
+            await api.cerrarSesion();
+            location.href = otra.href;
+        });
+        acciones.append(cuenta, " · ", otra);
+        caja.append(titulo, detalle, document.createElement("br"), acciones);
+    }
+
     const dashboard = await api.solicitar("GET", "/admin/dashboard");
     if (!dashboard.ok) {
-        $("panel-access").textContent = dashboard.estado === 403
-            ? "Esta sección es solo para administradores. La API rechazó el acceso (403)."
-            : api.mensajeError(dashboard, "No se pudo cargar el panel.");
+        if (dashboard.estado === 403) {
+            mostrarAccesoDenegado();
+        } else if (dashboard.estado === 401) {
+            api.pedirSesion();
+        } else {
+            $("panel-access").textContent = api.mensajeError(dashboard, "No se pudo cargar el panel.");
+        }
         return;
     }
     $("panel-content").hidden = false;

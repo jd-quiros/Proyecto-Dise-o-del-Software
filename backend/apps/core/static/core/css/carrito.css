@@ -45,3 +45,8 @@ html.dark-mode .cart-hint { background: #3a2e28; }
 @media (max-width: 860px) {
     .cart-layout { grid-template-columns: 1fr; }
 }
+
+/* Rechazo del panel administrativo para quien no es administrador. */
+#panel-access .panel-access-actions { display: inline-block; margin-top: 10px; }
+#panel-access .panel-access-actions a { color: var(--terracotta); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+#panel-access .panel-access-actions a:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 3px; }

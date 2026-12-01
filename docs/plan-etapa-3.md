@@ -37,11 +37,11 @@ La retro marcó como pendientes cosas que **ya están en el código**, porque
 | A1 | Cuenta de usuario conectada a la API: barra lateral y perfil reales (`GET/PATCH /auth/yo`), direcciones reales, sin textos de prototipo, sin `alert()`, navegación de la cuenta en celular | Bug de David, retro I y P2 | **Hecho** |
 | A2 | La sesión se cerraba sola al navegar rápido (rotación del token de refresco) | Encontrado al probar A1 | **Hecho** |
 | A3 | Agente BeautyAdvisor con IA (Gemini) sobre las reglas actuales, con validación y respaldo | Etapa 3, 1.2 | **Hecho** (probado con Gemini real: respondió en 1,4 s) |
-| A4 | Rechazo claro en `/panel/` para cliente o visitante; pruebas de permisos por rol (anónimo, cliente, admin; recursos ajenos) | Retro D y E | Pendiente |
+| A4 | Rechazo claro en `/panel/` para cliente o visitante; pruebas de permisos por rol (anónimo, cliente, admin; recursos ajenos) | Retro D y E | **Hecho** |
 | A5 | Datos de prueba: el pedido de demo no tiene productos; verificar `migrate` + cargas desde cero y anotar conteos | Retro F | Pendiente |
 | A6 | Quitar textos de prototipo en el resto de pantallas (registro, carrito, panel) | Retro I | Pendiente |
 
-Detalle de A1-A2 (para el registro de defectos):
+Defectos corregidos en la Parte A (para el registro de defectos):
 
 | ID | Defecto | Causa | Arreglo |
 |---|---|---|---|
@@ -50,6 +50,17 @@ Detalle de A1-A2 (para el registro de defectos):
 | D-03 | Contadores fijos ("Próximas (3)") y avisos "pendiente de backend" | Texto del prototipo | Contadores calculados, textos reales |
 | D-04 | En celular no había forma de ir a Perfil o Direcciones | La barra lateral se ocultaba bajo 920 px | Barra horizontal desplazable |
 | D-05 | La sesión se cerraba sola al cambiar rápido de página | El refresco rotaba y el navegador quedaba con un token invalidado | Una sola renovación a la vez y sin rotación; el logout sigue invalidando |
+| D-06 | El panel administrativo marcaba "Tienda" como página actual | La plantilla se copió de la tienda con `aria-current="page"` | Se quitó la marca (también confundía al lector de pantalla) |
+| D-07 | Un cliente en `/panel/` veía "La API rechazó el acceso (403)" sin salida | Mensaje técnico | Mensaje claro con "Ir a mi cuenta" y "Entrar con otra cuenta" |
+
+Notas de permisos (A4) para la matriz rol-acción C6:
+
+- `apps/comun/tests/test_permisos.py` (7 pruebas): cada endpoint restringido se prueba con
+  visitante (401), con los roles sin permiso (403) y con el rol autorizado. Cubre panel
+  administrativo, auditoría, citas, inventario, pedidos, importación, cuenta del cliente,
+  carrito, checkout y agenda del especialista. Además: usuario desactivado, y que una clienta
+  no pueda ver ni modificar direcciones, pedidos ni citas de otra.
+- La lista `endpoints_restringidos` de esa prueba sirve directo como base para la matriz C6.
 
 Notas del agente (A3) para la documentación C7:
 

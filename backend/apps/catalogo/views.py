@@ -132,8 +132,11 @@ def guardar_catalogo(request, producto, objeto_id):
     if "categoria_id" in cambios:
         categoria = get_object_or_404(categoria_modelo, pk=cambios.pop("categoria_id"))
         cambios[clave_categoria] = categoria.pk
-    if "imagen" in cambios:
-        cambios["imagen_url"] = cambios.pop("imagen")
+if "imagen" in cambios:
+    imagen = cambios.pop("imagen")
+
+    if producto:
+        cambios["imagen_url"] = imagen
     if producto and "activo" in cambios:
         cambios["estado"] = "activo" if cambios.pop("activo") else "inactivo"
     try:

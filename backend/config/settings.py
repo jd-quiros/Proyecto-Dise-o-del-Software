@@ -193,8 +193,13 @@ SIMPLE_JWT = {
 
 SPECTACULAR_SETTINGS = {
     "TITLE": "SilkRoad Estética API",
-    "DESCRIPTION": "API del prototipo (Etapa 2). Especificación fuente: docs/api-contract.md",
-    "VERSION": "0.1.0",
+    "DESCRIPTION": (
+        "API REST de SilkRoad Estética - Etapa 3. "
+        "Incluye gestión de citas, comercio electrónico, "
+        "BeautyAdvisor, DSL de horarios y procesamiento ETL. "
+        "Especificación fuente: docs/api-contract.md"
+    ),
+    "VERSION": "1.0.0",
     "SERVE_INCLUDE_SCHEMA": False,
 }
 

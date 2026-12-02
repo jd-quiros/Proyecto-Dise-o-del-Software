@@ -1,5 +1,8 @@
-"""Rutas del módulo. Se montan bajo /api/v1/ (ver docs/api-contract.md)."""
-
 from django.urls import path
+from . import views
 
-urlpatterns = []
+urlpatterns = [
+    path("pasarela-simulada/pagos/<int:pago_id>", views.simular),
+    path("webhooks/pagos/simulada", views.webhook),
+    path("pagos/<int:pago_id>", views.consultar),
+]

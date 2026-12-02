@@ -119,18 +119,34 @@ sobre PostgreSQL 16; `/api/docs/` y `/api/schema/` responden correctamente.
 - **Decisiones de implementación**. Restricciones GiST por servicio y por especialista, usuario propio con roles, confirmación transaccional del CSV con errores persistentes y un horizonte de 14 días para alternativas.
 - **Validación**. Migraciones en PostgreSQL temporal, pruebas de dominio y API, prueba de reservas concurrentes y carga repetida de datos.
 
-## Carlos — Escritura de código repetitivo
+## Sesión 3 - 21/11/2026 - Integración del frontend con la API (David)
 
-Carlos utilizó IA como apoyo para escribir el esquema de la base de datos (`schema.sql`) a
-partir del diagrama de datos que ya había elaborado y para crear los modelos de Django
-(`models.py`) a partir de ese esquema.
+**Herramienta:** Claude (Anthropic), modelo Claude Opus 5.5.
 
-**Ejemplos de prompts**
+**Propósito:** conectar las pantallas del frontend, que usaban datos simulados, con la API
+del backend para que los casos de uso principales funcionen de extremo a extremo, y revisar
+que el sistema completo se pueda levantar desde cero.
 
-- «A partir del diagrama de datos ya elaborado, escribí el esquema SQL respetando las tablas,
-  las relaciones y las restricciones del diseño».
-- «A partir de `schema.sql`, creá todos los modelos de Django y conservá los campos, las
-  relaciones y las restricciones definidas en el esquema».
+**Prompt o especificación relevante (resumen):** "Revisá el repositorio, que todo quede
+conectado y sirva: hacé solo los cambios necesarios en el código."
 
-Carlos realizó el análisis de los problemas, definió el diseño y resolvió los problemas
-de implementación. La IA se usó para escribir el código repetitivo a partir de esas decisiones.
+**Resultado obtenido:**
+- Cliente único de la API en el frontend (`core/static/core/js/api.js`) con el manejo de
+  tokens acordado en el contrato.
+- Inicio de sesión y registro, catálogo de servicios, reserva con disponibilidad real y
+  sugerencias de BeautyAdvisor, Mis citas (con cancelación), tienda, Mis pedidos, y una
+  pantalla nueva de carrito con checkout y pasarela simulada.
+- Pantalla nueva de panel administrativo: indicadores, edición del horario con el DSL
+  (validación con línea y columna) e importación CSV con vista previa.
+- Comando `cargar_catalogo_demo` con los servicios y productos que muestra el frontend.
+- Corrección de un error 500 en `GET /servicios` (el serializador pedía una imagen que el
+  modelo de servicio no tiene).
+
+**Modificaciones realizadas:** se mantuvieron el diseño, los estilos y los textos de las
+pantallas existentes; solo se reemplazaron los datos simulados por llamadas a la API y se
+ajustaron los textos que decían "demostración".
+
+**Validación realizada:** las 17 pruebas automáticas del backend pasan; prueba de los flujos
+en el navegador (registro, reserva, conflicto de horario con dos sesiones y sugerencias del
+agente, compra con pago aprobado y rechazado, panel con un error de DSL y un CSV con filas
+inválidas); un cliente que entra al panel recibe 403 de la API.

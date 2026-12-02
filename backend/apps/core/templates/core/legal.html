@@ -1,0 +1,62 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Privacidad, términos y política de cancelación de SilkRoad Estética">
+  <title>Información legal | SilkRoad Estética</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>try{if(localStorage.getItem('silkroad-theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script>
+  <link rel="stylesheet" href="{% static 'core/css/cuenta.css' %}?v=4">
+  <style>
+    .legal-page { max-width: 760px; margin: 0 auto; padding: 42px 24px 72px; }
+    .legal-page h1 { margin-bottom: 6px; }
+    .legal-page h2 { font: 600 26px/1.2 'Cormorant Garamond', serif; margin: 36px 0 10px; scroll-margin-top: 20px; }
+    .legal-page p, .legal-page li { font-size: 14px; line-height: 1.75; }
+    .legal-page ul { padding-left: 20px; }
+    .legal-note { padding: 12px 14px; border: 1px solid var(--account-line); border-radius: 9px; background: var(--account-paper); font-size: 13px; }
+    .legal-nav { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 18px 0 0; font-size: 13px; }
+    .legal-nav a, .legal-page a { color: var(--account-accent); }
+  </style>
+</head>
+<body class="account-page">
+<main class="legal-page" id="contenido-principal">
+  <a class="recovery-back" href="/">‹ &nbsp;Volver al inicio</a>
+  <h1>Información legal</h1>
+  <p class="legal-note">SilkRoad Estética es un proyecto académico del curso Diseño de Software del TEC. Este texto es de referencia para la demostración y no constituye asesoría legal.</p>
+  <nav class="legal-nav" aria-label="Secciones">
+    <a href="#privacidad">Política de privacidad</a>
+    <a href="#terminos">Términos y condiciones</a>
+    <a href="#cancelacion">Política de cancelación</a>
+  </nav>
+
+  <h2 id="privacidad">Política de privacidad (Ley 8968)</h2>
+  <p>De acuerdo con la Ley de Protección de la Persona frente al Tratamiento de sus Datos Personales (Ley 8968), te explicamos qué datos usamos y para qué.</p>
+  <ul>
+    <li><strong>Qué datos guardamos:</strong> nombre, apellidos, correo, teléfono, direcciones de entrega, citas y pedidos.</li>
+    <li><strong>Para qué:</strong> confirmar y administrar tus citas, procesar y entregar tus pedidos y contactarte sobre ellos.</li>
+    <li><strong>Pagos:</strong> nunca guardamos el número completo de la tarjeta; solo los últimos 4 dígitos.</li>
+    <li><strong>Asistente de reservas:</strong> cuando le escribís a BeautyAdvisor, el texto y los horarios libres del servicio se envían a Google Gemini para generar la sugerencia. No se envían tu nombre, correo ni teléfono.</li>
+    <li><strong>Tus derechos:</strong> podés consultar y corregir tus datos desde Mi perfil y Mis direcciones, o pedir su eliminación escribiendo al salón.</li>
+  </ul>
+
+  <h2 id="terminos">Términos y condiciones</h2>
+  <ul>
+    <li>Las reservas quedan confirmadas solo cuando el sistema muestra la confirmación de la cita.</li>
+    <li>Los precios de la tienda incluyen impuestos. El envío tiene un costo de ₡2500; el retiro en el salón no tiene costo.</li>
+    <li>En esta versión de demostración los pagos son <strong>simulados</strong>: no se cobra dinero real ni se contacta a ningún banco.</li>
+    <li>Las sugerencias de BeautyAdvisor son una ayuda: cada horario propuesto se verifica contra la agenda, pero la reserva la confirmás vos.</li>
+  </ul>
+
+  <h2 id="cancelacion">Política de cancelación</h2>
+  <ul>
+    <li>Podés cancelar una cita desde <a href="/mis-citas/">Mis citas</a> hasta 24 horas antes de su inicio. Al cancelar, el horario queda libre para otras personas.</li>
+    <li>Si faltan menos de 24 horas, comunicate con el salón al +506 8888 0000.</li>
+    <li>El salón puede cancelar o mover una cita por fuerza mayor; en ese caso te avisamos por los datos de contacto de tu cuenta.</li>
+  </ul>
+</main>
+</body>
+</html>

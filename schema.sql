@@ -1,503 +1,2196 @@
--- SilkRoad Estética: esquema basado en SilkRoad_ER_revisado.svg
--- Motor: MySQL 8.0+ / InnoDB. Ejecutar una vez en una base nueva.
--- Exactamente 60 registros ficticios en 26 tablas; no hay DROP ni desactivación de claves foráneas.
--- Tipos, longitudes y estados textuales son decisiones de implementación: el diagrama no los especifica.
--- Las contraseñas de demostración usan scrypt; adaptar su formato al backend antes de utilizarlas.
--- CONFIGURACION_HORARIO conserva dos filas porque el diagrama admite varias configuraciones.
-CREATE DATABASE IF NOT EXISTS silkroad CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE silkroad;
-SET NAMES utf8mb4;
+--
+-- PostgreSQL database dump
+--
 
-CREATE TABLE `ROL` (
-  `id_rol` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `nombre` VARCHAR(255) NOT NULL UNIQUE,
-  `descripcion` TEXT NOT NULL
-) ENGINE=InnoDB;
+\restrict SilkRoadSchema
 
-CREATE TABLE `USUARIO` (
-  `id_usuario` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_rol` BIGINT NOT NULL,
-  `nombre` VARCHAR(255) NOT NULL,
-  `apellido` VARCHAR(255) NOT NULL,
-  `correo` VARCHAR(255) NOT NULL UNIQUE,
-  `password_hash` VARCHAR(255) NOT NULL,
-  `telefono` VARCHAR(255) NOT NULL,
-  `activo` BOOLEAN NOT NULL,
-  `fecha_registro` DATETIME NOT NULL,
-  FOREIGN KEY (`id_rol`) REFERENCES `ROL` (`id_rol`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+-- Dumped from database version 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)
+-- Dumped by pg_dump version 18.6 (Ubuntu 18.6-0ubuntu0.26.04.1)
 
-CREATE TABLE `TOKEN_RECUPERACION` (
-  `id_token` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NOT NULL,
-  `hash_token` VARCHAR(255) NOT NULL UNIQUE,
-  `vence_en` DATETIME NOT NULL,
-  `usado_en` DATETIME NULL,
-  `creado_en` DATETIME NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SELECT pg_catalog.set_config('search_path', '', false);
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
 
-CREATE TABLE `CONFIGURACION_HORARIO` (
-  `id` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `fuente` TEXT NOT NULL,
-  `intervalo_minutos` INT NOT NULL,
-  `actualizado_por` BIGINT NOT NULL,
-  `actualizado_en` DATETIME NOT NULL,
-  FOREIGN KEY (`actualizado_por`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Name: btree_gist; Type: EXTENSION; Schema: -; Owner: -
+--
 
-CREATE TABLE `HORARIO_ATENCION` (
-  `id_horario` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `dia_semana` INT NOT NULL,
-  `hora_inicio` TIME NOT NULL,
-  `hora_fin` TIME NOT NULL,
-  `activo` BOOLEAN NOT NULL
-) ENGINE=InnoDB;
+CREATE EXTENSION IF NOT EXISTS btree_gist WITH SCHEMA public;
 
-CREATE TABLE `BLOQUEO_AGENDA` (
-  `id_bloqueo` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `fecha_inicio` DATETIME NOT NULL,
-  `fecha_fin` DATETIME NOT NULL,
-  `motivo` TEXT NOT NULL,
-  `tipo` VARCHAR(255) NOT NULL,
-  `origen` VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
 
-CREATE TABLE `CATEGORIA_SERVICIO` (
-  `id_categoria_servicio` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `nombre` VARCHAR(255) NOT NULL,
-  `descripcion` TEXT NOT NULL,
-  `estado` VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
+--
+-- Name: EXTENSION btree_gist; Type: COMMENT; Schema: -; Owner: -
+--
 
-CREATE TABLE `SERVICIO` (
-  `id_servicio` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_categoria_servicio` BIGINT NOT NULL,
-  `nombre` VARCHAR(255) NOT NULL,
-  `descripcion` TEXT NOT NULL,
-  `precio` DECIMAL(12,2) NOT NULL,
-  `duracion_minutos` INT NOT NULL,
-  `activo` BOOLEAN NOT NULL,
-  FOREIGN KEY (`id_categoria_servicio`) REFERENCES `CATEGORIA_SERVICIO` (`id_categoria_servicio`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+COMMENT ON EXTENSION btree_gist IS 'support for indexing common datatypes in GiST';
 
-CREATE TABLE `ESPECIALISTA_SERVICIO` (
-  `id_especialista_servicio` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_especialista` BIGINT NOT NULL,
-  `id_servicio` BIGINT NOT NULL,
-  UNIQUE (`id_especialista`, `id_servicio`),
-  FOREIGN KEY (`id_especialista`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_servicio`) REFERENCES `SERVICIO` (`id_servicio`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-CREATE TABLE `CITA` (
-  `id_cita` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_cliente` BIGINT NOT NULL,
-  `id_especialista` BIGINT NULL,
-  `id_servicio` BIGINT NOT NULL,
-  `fecha_inicio` DATETIME NOT NULL,
-  `fecha_fin` DATETIME NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `fecha_creacion` DATETIME NOT NULL,
-  `fecha_actualizacion` DATETIME NOT NULL,
-  FOREIGN KEY (`id_cliente`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_especialista`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_servicio`) REFERENCES `SERVICIO` (`id_servicio`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+SET default_tablespace = '';
 
-CREATE TABLE `NOTIFICACION` (
-  `id_notificacion` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NULL,
-  `tipo` VARCHAR(255) NOT NULL,
-  `canal` VARCHAR(255) NOT NULL,
-  `destinatario` VARCHAR(255) NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `intentos` INT NOT NULL,
-  `fecha_envio` DATETIME NOT NULL,
-  `referencia_entidad` VARCHAR(255) NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+SET default_table_access_method = heap;
 
-CREATE TABLE `AUDITORIA` (
-  `id_auditoria` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NULL,
-  `entidad` VARCHAR(255) NOT NULL,
-  `accion` VARCHAR(255) NOT NULL,
-  `identificador_registro` VARCHAR(255) NOT NULL,
-  `datos_anteriores` TEXT NOT NULL,
-  `datos_nuevos` TEXT NOT NULL,
-  `fecha` DATETIME NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Name: AUDITORIA; Type: TABLE; Schema: public; Owner: -
+--
 
-CREATE TABLE `CARRITO` (
-  `id_carrito` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `fecha_creacion` DATETIME NOT NULL,
-  `fecha_actualizacion` DATETIME NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+CREATE TABLE public."AUDITORIA" (
+    id_auditoria bigint NOT NULL,
+    entidad character varying(255) NOT NULL,
+    accion character varying(255) NOT NULL,
+    identificador_registro character varying(255) NOT NULL,
+    datos_anteriores text NOT NULL,
+    datos_nuevos text NOT NULL,
+    fecha timestamp with time zone NOT NULL,
+    id_usuario bigint
+);
 
-CREATE TABLE `DIRECCION` (
-  `id_direccion` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NOT NULL,
-  `provincia` VARCHAR(255) NOT NULL,
-  `canton` VARCHAR(255) NOT NULL,
-  `distrito` VARCHAR(255) NOT NULL,
-  `detalle` TEXT NOT NULL,
-  `es_principal` BOOLEAN NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-CREATE TABLE `PEDIDO` (
-  `id_pedido` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NOT NULL,
-  `id_direccion` BIGINT NOT NULL,
-  `fecha_pedido` DATETIME NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `subtotal` DECIMAL(12,2) NOT NULL,
-  `impuestos` DECIMAL(12,2) NOT NULL,
-  `costo_envio` DECIMAL(12,2) NOT NULL,
-  `total` DECIMAL(12,2) NOT NULL,
-  `metodo_pago` VARCHAR(255) NOT NULL,
-  `direccion_snapshot` TEXT NOT NULL,
-  `clave_idempotencia` VARCHAR(255) NOT NULL UNIQUE,
-  `fecha_actualizacion` DATETIME NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_direccion`) REFERENCES `DIRECCION` (`id_direccion`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Name: AUDITORIA_id_auditoria_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
-CREATE TABLE `PAGO` (
-  `id_pago` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_pedido` BIGINT NOT NULL,
-  `metodo` VARCHAR(255) NOT NULL,
-  `proveedor` VARCHAR(255) NOT NULL,
-  `referencia_externa` VARCHAR(255) NULL,
-  `monto` DECIMAL(12,2) NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `fecha_pago` DATETIME NOT NULL,
-  `datos_respuesta` TEXT NOT NULL,
-  UNIQUE (`proveedor`, `referencia_externa`),
-  FOREIGN KEY (`id_pedido`) REFERENCES `PEDIDO` (`id_pedido`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+ALTER TABLE public."AUDITORIA" ALTER COLUMN id_auditoria ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."AUDITORIA_id_auditoria_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
-CREATE TABLE `EVENTO_PAGO` (
-  `id_evento` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_pago` BIGINT NULL,
-  `proveedor` VARCHAR(255) NOT NULL,
-  `id_evento_externo` VARCHAR(255) NOT NULL,
-  `tipo` VARCHAR(255) NOT NULL,
-  `procesado_en` DATETIME NULL,
-  `resultado` TEXT NOT NULL,
-  UNIQUE (`proveedor`, `id_evento_externo`),
-  FOREIGN KEY (`id_pago`) REFERENCES `PAGO` (`id_pago`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-CREATE TABLE `CATEGORIA_PRODUCTO` (
-  `id_categoria_producto` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `nombre` VARCHAR(255) NOT NULL,
-  `descripcion` TEXT NOT NULL,
-  `estado` VARCHAR(255) NOT NULL
-) ENGINE=InnoDB;
+--
+-- Name: BLOQUEO_AGENDA; Type: TABLE; Schema: public; Owner: -
+--
 
-CREATE TABLE `PRODUCTO` (
-  `id_producto` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_categoria_producto` BIGINT NOT NULL,
-  `nombre` VARCHAR(255) NOT NULL,
-  `descripcion` TEXT NOT NULL,
-  `precio` DECIMAL(12,2) NOT NULL,
-  `sku` VARCHAR(255) NOT NULL UNIQUE,
-  `estado` VARCHAR(255) NOT NULL,
-  `imagen_url` VARCHAR(255) NOT NULL,
-  FOREIGN KEY (`id_categoria_producto`) REFERENCES `CATEGORIA_PRODUCTO` (`id_categoria_producto`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+CREATE TABLE public."BLOQUEO_AGENDA" (
+    id_bloqueo bigint NOT NULL,
+    fecha_inicio timestamp with time zone NOT NULL,
+    fecha_fin timestamp with time zone NOT NULL,
+    motivo text NOT NULL,
+    tipo character varying(255) NOT NULL,
+    origen character varying(255) NOT NULL,
+    CONSTRAINT bloqueo_agenda_valores_validos CHECK ((fecha_fin > fecha_inicio))
+);
 
-CREATE TABLE `INVENTARIO` (
-  `id_inventario` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_producto` BIGINT NOT NULL UNIQUE,
-  `cantidad_disponible` INT NOT NULL,
-  `cantidad_reservada` INT NOT NULL,
-  `stock_minimo` INT NOT NULL,
-  `version` INT NOT NULL,
-  `ultima_actualizacion` DATETIME NOT NULL,
-  FOREIGN KEY (`id_producto`) REFERENCES `PRODUCTO` (`id_producto`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-CREATE TABLE `DETALLE_PEDIDO` (
-  `id_detalle_pedido` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_pedido` BIGINT NOT NULL,
-  `id_producto` BIGINT NOT NULL,
-  `cantidad` INT NOT NULL,
-  `precio_unitario` DECIMAL(12,2) NOT NULL,
-  `subtotal` DECIMAL(12,2) NOT NULL,
-  `cantidad_reservada` INT NOT NULL,
-  `estado_reserva` VARCHAR(255) NOT NULL,
-  `reserva_vence_en` DATETIME NULL,
-  FOREIGN KEY (`id_pedido`) REFERENCES `PEDIDO` (`id_pedido`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_producto`) REFERENCES `PRODUCTO` (`id_producto`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Name: BLOQUEO_AGENDA_id_bloqueo_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
-CREATE TABLE `HISTORIAL_ESTADO_PEDIDO` (
-  `id_historial` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_pedido` BIGINT NOT NULL,
-  `id_actor` BIGINT NULL,
-  `estado_anterior` VARCHAR(255) NOT NULL,
-  `estado_nuevo` VARCHAR(255) NOT NULL,
-  `fecha` DATETIME NOT NULL,
-  `motivo` TEXT NOT NULL,
-  FOREIGN KEY (`id_pedido`) REFERENCES `PEDIDO` (`id_pedido`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_actor`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+ALTER TABLE public."BLOQUEO_AGENDA" ALTER COLUMN id_bloqueo ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."BLOQUEO_AGENDA_id_bloqueo_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
-CREATE TABLE `IMPORTACION_PRODUCTOS` (
-  `id_importacion` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_usuario` BIGINT NOT NULL,
-  `nombre_archivo` VARCHAR(255) NOT NULL,
-  `archivo_referencia` VARCHAR(255) NOT NULL,
-  `hash_archivo` VARCHAR(255) NOT NULL,
-  `total_registros` INT NOT NULL,
-  `registros_validos` INT NOT NULL,
-  `registros_con_error` INT NOT NULL,
-  `registros_duplicados` INT NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  `fecha_inicio` DATETIME NOT NULL,
-  `fecha_fin` DATETIME NOT NULL,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-CREATE TABLE `DETALLE_IMPORTACION` (
-  `id_detalle_importacion` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_importacion` BIGINT NOT NULL,
-  `numero_fila` INT NOT NULL,
-  `datos_originales` TEXT NOT NULL,
-  `datos_procesados` TEXT NOT NULL,
-  `mensaje_error` TEXT NOT NULL,
-  `estado` VARCHAR(255) NOT NULL,
-  FOREIGN KEY (`id_importacion`) REFERENCES `IMPORTACION_PRODUCTOS` (`id_importacion`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+--
+-- Name: CARRITO; Type: TABLE; Schema: public; Owner: -
+--
 
-CREATE TABLE `DETALLE_CARRITO` (
-  `id_detalle_carrito` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_carrito` BIGINT NOT NULL,
-  `id_producto` BIGINT NOT NULL,
-  `cantidad` INT NOT NULL,
-  `precio_unitario` DECIMAL(12,2) NOT NULL,
-  UNIQUE (`id_carrito`, `id_producto`),
-  FOREIGN KEY (`id_carrito`) REFERENCES `CARRITO` (`id_carrito`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_producto`) REFERENCES `PRODUCTO` (`id_producto`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
+CREATE TABLE public."CARRITO" (
+    id_carrito bigint NOT NULL,
+    estado character varying(255) NOT NULL,
+    fecha_creacion timestamp with time zone NOT NULL,
+    fecha_actualizacion timestamp with time zone NOT NULL,
+    id_usuario bigint NOT NULL
+);
 
-CREATE TABLE `MOVIMIENTO_INVENTARIO` (
-  `id_movimiento` BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
-  `id_inventario` BIGINT NOT NULL,
-  `id_usuario` BIGINT NULL,
-  `id_pedido` BIGINT NULL,
-  `id_importacion` BIGINT NULL,
-  `tipo` VARCHAR(255) NOT NULL,
-  `cantidad_delta` INT NOT NULL,
-  `motivo` TEXT NOT NULL,
-  `fecha` DATETIME NOT NULL,
-  `clave_operacion` VARCHAR(255) NULL UNIQUE,
-  FOREIGN KEY (`id_inventario`) REFERENCES `INVENTARIO` (`id_inventario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_usuario`) REFERENCES `USUARIO` (`id_usuario`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_pedido`) REFERENCES `PEDIDO` (`id_pedido`) ON UPDATE RESTRICT ON DELETE RESTRICT,
-  FOREIGN KEY (`id_importacion`) REFERENCES `IMPORTACION_PRODUCTOS` (`id_importacion`) ON UPDATE RESTRICT ON DELETE RESTRICT
-) ENGINE=InnoDB;
 
-START TRANSACTION;
+--
+-- Name: CARRITO_id_carrito_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
--- ROL: 4 registros
-INSERT INTO `ROL` (`id_rol`, `nombre`, `descripcion`) VALUES
-  (1, 'Administrador', 'Rol de administrador'),
-  (2, 'Cliente', 'Rol de cliente'),
-  (3, 'Especialista', 'Rol de especialista');
+ALTER TABLE public."CARRITO" ALTER COLUMN id_carrito ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."CARRITO_id_carrito_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
--- USUARIO: 6 registros
-INSERT INTO `USUARIO` (`id_usuario`, `id_rol`, `nombre`, `apellido`, `correo`, `password_hash`, `telefono`, `activo`, `fecha_registro`) VALUES
-  (1, 1, 'Carlos', 'Zúñiga', 'usuario1@example.com', 'scrypt:16384:8:1$silkroad-demo-1$7d7b2c84968ccc3a83d93ed52544baf391f1df9075fa750278ccb6ef6bbadbf09bf2b45292b1ae26309b681e10983015875c31293e635341ef49b7df65c35910', '88000001', 1, '2026-11-13 08:00:00'),
-  (2, 2, 'Ana', 'Mora', 'usuario2@example.com', 'scrypt:16384:8:1$silkroad-demo-2$7e53df65dc63fe55ffe0e7498998294bc18e234ab204146fd7393e78e684926f89c48fe8e66b495edbea63b753126ca39ce0d1c879415fca5e901bcc913126f6', '88000002', 1, '2026-11-13 08:00:00'),
-  (3, 2, 'Luis', 'Vargas', 'usuario3@example.com', 'scrypt:16384:8:1$silkroad-demo-3$2cbc1d7eb96230d0dc439891df92cb362b6b2226aa86cf33688aa2e22fdc5dee331d8f924a60f6d8471f513b6b2074875beb5ab1799131a9a855e59ba65c9752', '88000003', 1, '2026-11-13 08:00:00'),
-  (4, 3, 'Sofía', 'Rojas', 'usuario4@example.com', 'scrypt:16384:8:1$silkroad-demo-4$0e5ade6af895c483a3ea927b12112269bc88ba3ed268b8affebceaa4188f8a4628c4e4f0c44c99e3009fd51923de37a3f91448f6f70d7fcc777343a443e7f62d', '88000004', 1, '2026-11-13 08:00:00'),
-  (5, 3, 'Diego', 'Castro', 'usuario5@example.com', 'scrypt:16384:8:1$silkroad-demo-5$8585689acb830bff60bb848208e48773236409170ab7ac321011bff56c2a469d4868c04663a0be533cbd798df70e228d62bd6209e2e263fcdaa1bc54106f743e', '88000005', 1, '2026-11-13 08:00:00'),
-  (6, 4, 'Elena', 'Solís', 'usuario6@example.com', 'scrypt:16384:8:1$silkroad-demo-6$4513d2e6d0be09a84c4a66fd37afc24dd1baf4d112354a6315ec4acf50994b0e642e6b4a44ca29d72dfa087a2e10ad8930212324f8d4242947ad3e2754f7b5fb', '88000006', 1, '2026-11-13 08:00:00');
 
--- TOKEN_RECUPERACION: 2 registros
-INSERT INTO `TOKEN_RECUPERACION` (`id_token`, `id_usuario`, `hash_token`, `vence_en`, `usado_en`, `creado_en`) VALUES
-  (1, 2, '2fdaa90768b7f1efce8324d398d7fc0a6c0fa0fa3a31931f98573495aded20c5', '2026-11-14 08:00:00', NULL, '2026-11-13 08:00:00'),
-  (2, 3, '9918dac1b7b137392aa2da1e22533f9465836bed52c424b612f9ad5fe6aa0dd9', '2026-11-14 08:00:00', NULL, '2026-11-13 08:00:00');
+--
+-- Name: CATEGORIA_PRODUCTO; Type: TABLE; Schema: public; Owner: -
+--
 
--- CONFIGURACION_HORARIO: 2 registros
-INSERT INTO `CONFIGURACION_HORARIO` (`id`, `fuente`, `intervalo_minutos`, `actualizado_por`, `actualizado_en`) VALUES
-  (1, 'lunes a viernes 08:00 a 17:00', 30, 1, '2026-11-13 08:00:00'),
-  (2, 'sabado 09:00 a 13:00', 60, 1, '2026-11-13 08:00:00');
+CREATE TABLE public."CATEGORIA_PRODUCTO" (
+    id_categoria_producto bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    descripcion text NOT NULL,
+    estado character varying(255) NOT NULL
+);
 
--- HORARIO_ATENCION: 2 registros
-INSERT INTO `HORARIO_ATENCION` (`id_horario`, `dia_semana`, `hora_inicio`, `hora_fin`, `activo`) VALUES
-  (1, 1, '08:00:00', '17:00:00', 1),
-  (2, 2, '08:00:00', '17:00:00', 1);
 
--- BLOQUEO_AGENDA: 2 registros
-INSERT INTO `BLOQUEO_AGENDA` (`id_bloqueo`, `fecha_inicio`, `fecha_fin`, `motivo`, `tipo`, `origen`) VALUES
-  (1, '2026-12-24 00:00:00', '2026-12-24 23:59:59', 'Cierre especial', 'CIERRE', 'MANUAL'),
-  (2, '2026-12-25 00:00:00', '2026-12-25 23:59:59', 'Feriado de Navidad', 'CIERRE', 'MANUAL');
+--
+-- Name: CATEGORIA_PRODUCTO_id_categoria_producto_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
--- CATEGORIA_SERVICIO: 2 registros
-INSERT INTO `CATEGORIA_SERVICIO` (`id_categoria_servicio`, `nombre`, `descripcion`, `estado`) VALUES
-  (1, 'Cabello', 'Servicios de cabello', 'ACTIVO'),
-  (2, 'Uñas', 'Servicios de uñas', 'ACTIVO');
+ALTER TABLE public."CATEGORIA_PRODUCTO" ALTER COLUMN id_categoria_producto ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."CATEGORIA_PRODUCTO_id_categoria_producto_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
--- SERVICIO: 2 registros
-INSERT INTO `SERVICIO` (`id_servicio`, `id_categoria_servicio`, `nombre`, `descripcion`, `precio`, `duracion_minutos`, `activo`) VALUES
-  (1, 1, 'Corte de cabello', 'Corte y peinado', 10000, 60, 1),
-  (2, 2, 'Manicura', 'Limpieza y esmaltado', 8000, 60, 1);
 
--- ESPECIALISTA_SERVICIO: 2 registros
-INSERT INTO `ESPECIALISTA_SERVICIO` (`id_especialista_servicio`, `id_especialista`, `id_servicio`) VALUES
-  (1, 4, 1),
-  (2, 5, 2);
+--
+-- Name: CATEGORIA_SERVICIO; Type: TABLE; Schema: public; Owner: -
+--
 
--- CITA: 2 registros
-INSERT INTO `CITA` (`id_cita`, `id_cliente`, `id_especialista`, `id_servicio`, `fecha_inicio`, `fecha_fin`, `estado`, `fecha_creacion`, `fecha_actualizacion`) VALUES
-  (1, 2, 4, 1, '2026-11-16 09:00:00', '2026-11-16 10:00:00', 'CONFIRMADA', '2026-11-13 08:00:00', '2026-11-13 08:00:00'),
-  (2, 3, 5, 2, '2026-11-16 10:00:00', '2026-11-16 11:00:00', 'CONFIRMADA', '2026-11-13 08:00:00', '2026-11-13 08:00:00');
+CREATE TABLE public."CATEGORIA_SERVICIO" (
+    id_categoria_servicio bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    descripcion text NOT NULL,
+    estado character varying(255) NOT NULL
+);
 
--- NOTIFICACION: 2 registros
-INSERT INTO `NOTIFICACION` (`id_notificacion`, `id_usuario`, `tipo`, `canal`, `destinatario`, `estado`, `intentos`, `fecha_envio`, `referencia_entidad`) VALUES
-  (1, 2, 'CONFIRMACION_CITA', 'EMAIL', 'usuario2@example.com', 'ENVIADA', 1, '2026-11-13 08:00:00', 'CITA:1'),
-  (2, 3, 'CONFIRMACION_CITA', 'EMAIL', 'usuario3@example.com', 'ENVIADA', 1, '2026-11-13 08:00:00', 'CITA:2');
 
--- AUDITORIA: 2 registros
-INSERT INTO `AUDITORIA` (`id_auditoria`, `id_usuario`, `entidad`, `accion`, `identificador_registro`, `datos_anteriores`, `datos_nuevos`, `fecha`) VALUES
-  (1, 1, 'SERVICIO', 'CREAR', '1', '{}', '{"id_servicio": 1}', '2026-11-13 08:00:00'),
-  (2, 1, 'SERVICIO', 'CREAR', '2', '{}', '{"id_servicio": 2}', '2026-11-13 08:00:00');
+--
+-- Name: CATEGORIA_SERVICIO_id_categoria_servicio_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
--- CARRITO: 2 registros
-INSERT INTO `CARRITO` (`id_carrito`, `id_usuario`, `estado`, `fecha_creacion`, `fecha_actualizacion`) VALUES
-  (1, 2, 'ACTIVO', '2026-11-13 08:00:00', '2026-11-13 08:00:00'),
-  (2, 3, 'ACTIVO', '2026-11-13 08:00:00', '2026-11-13 08:00:00');
+ALTER TABLE public."CATEGORIA_SERVICIO" ALTER COLUMN id_categoria_servicio ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."CATEGORIA_SERVICIO_id_categoria_servicio_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
--- DIRECCION: 2 registros
-INSERT INTO `DIRECCION` (`id_direccion`, `id_usuario`, `provincia`, `canton`, `distrito`, `detalle`, `es_principal`, `estado`) VALUES
-  (1, 2, 'Alajuela', 'Alajuela', 'San José', 'Casa 1, 100 metros al norte del parque', 1, 'ACTIVO'),
-  (2, 3, 'Heredia', 'Heredia', 'Mercedes', 'Casa 2, 100 metros al norte del parque', 1, 'ACTIVO');
 
--- PEDIDO: 2 registros
-INSERT INTO `PEDIDO` (`id_pedido`, `id_usuario`, `id_direccion`, `fecha_pedido`, `estado`, `subtotal`, `impuestos`, `costo_envio`, `total`, `metodo_pago`, `direccion_snapshot`, `clave_idempotencia`, `fecha_actualizacion`) VALUES
-  (1, 2, 1, '2026-11-13 08:00:00', 'PAGADO', 6000, 780, 2000, 8780, 'TARJETA', '{"provincia": "Alajuela", "detalle": "Casa 1, 100 metros al norte del parque"}', 'pedido-demo-1', '2026-11-13 08:00:00'),
-  (2, 3, 2, '2026-11-13 08:00:00', 'PAGADO', 7000, 910, 2000, 9910, 'TARJETA', '{"provincia": "Heredia", "detalle": "Casa 2, 100 metros al norte del parque"}', 'pedido-demo-2', '2026-11-13 08:00:00');
+--
+-- Name: CITA; Type: TABLE; Schema: public; Owner: -
+--
 
--- PAGO: 2 registros
-INSERT INTO `PAGO` (`id_pago`, `id_pedido`, `metodo`, `proveedor`, `referencia_externa`, `monto`, `estado`, `fecha_pago`, `datos_respuesta`) VALUES
-  (1, 1, 'TARJETA', 'PASARELA_DEMO', 'pago-demo-1', 8780, 'APROBADO', '2026-11-13 08:00:00', '{"aprobado": true, "referencia": "pago-demo-1"}'),
-  (2, 2, 'TARJETA', 'PASARELA_DEMO', 'pago-demo-2', 9910, 'APROBADO', '2026-11-13 08:00:00', '{"aprobado": true, "referencia": "pago-demo-2"}');
+CREATE TABLE public."CITA" (
+    id_cita bigint NOT NULL,
+    fecha_inicio timestamp with time zone NOT NULL,
+    fecha_fin timestamp with time zone NOT NULL,
+    estado character varying(255) NOT NULL,
+    fecha_creacion timestamp with time zone NOT NULL,
+    fecha_actualizacion timestamp with time zone NOT NULL,
+    id_cliente bigint NOT NULL,
+    id_especialista bigint,
+    id_servicio bigint NOT NULL,
+    CONSTRAINT cita_estado_valido CHECK (((estado)::text = ANY ((ARRAY['confirmada'::character varying, 'cancelada'::character varying, 'completada'::character varying])::text[]))),
+    CONSTRAINT cita_fin_posterior CHECK ((fecha_fin > fecha_inicio))
+);
 
--- EVENTO_PAGO: 2 registros
-INSERT INTO `EVENTO_PAGO` (`id_evento`, `id_pago`, `proveedor`, `id_evento_externo`, `tipo`, `procesado_en`, `resultado`) VALUES
-  (1, 1, 'PASARELA_DEMO', 'evento-demo-1', 'PAGO_APROBADO', '2026-11-13 08:00:00', 'Procesado correctamente'),
-  (2, 2, 'PASARELA_DEMO', 'evento-demo-2', 'PAGO_APROBADO', '2026-11-13 08:00:00', 'Procesado correctamente');
 
--- CATEGORIA_PRODUCTO: 2 registros
-INSERT INTO `CATEGORIA_PRODUCTO` (`id_categoria_producto`, `nombre`, `descripcion`, `estado`) VALUES
-  (1, 'Cuidado capilar', 'Productos de cabello', 'ACTIVO'),
-  (2, 'Cuidado facial', 'Productos de rostro', 'ACTIVO');
+--
+-- Name: CITA_id_cita_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
--- PRODUCTO: 3 registros
-INSERT INTO `PRODUCTO` (`id_producto`, `id_categoria_producto`, `nombre`, `descripcion`, `precio`, `sku`, `estado`, `imagen_url`) VALUES
-  (1, 1, 'Champú hidratante', 'Champú hidratante de uso diario', 6000, 'SR-0001', 'ACTIVO', 'https://example.com/productos/sr-0001.jpg'),
-  (2, 1, 'Acondicionador nutritivo', 'Acondicionador nutritivo de uso diario', 7000, 'SR-0002', 'ACTIVO', 'https://example.com/productos/sr-0002.jpg'),
-  (3, 2, 'Limpiador facial', 'Limpiador facial de uso diario', 8000, 'SR-0003', 'ACTIVO', 'https://example.com/productos/sr-0003.jpg');
+ALTER TABLE public."CITA" ALTER COLUMN id_cita ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."CITA_id_cita_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
--- INVENTARIO: 3 registros
-INSERT INTO `INVENTARIO` (`id_inventario`, `id_producto`, `cantidad_disponible`, `cantidad_reservada`, `stock_minimo`, `version`, `ultima_actualizacion`) VALUES
-  (1, 1, 21, 0, 5, 1, '2026-11-13 08:00:00'),
-  (2, 2, 22, 0, 5, 1, '2026-11-13 08:00:00'),
-  (3, 3, 15, 0, 5, 1, '2026-11-13 08:00:00');
 
--- DETALLE_PEDIDO: 2 registros
-INSERT INTO `DETALLE_PEDIDO` (`id_detalle_pedido`, `id_pedido`, `id_producto`, `cantidad`, `precio_unitario`, `subtotal`, `cantidad_reservada`, `estado_reserva`, `reserva_vence_en`) VALUES
-  (1, 1, 1, 1, 6000, 6000, 0, 'CONSUMIDA', NULL),
-  (2, 2, 2, 1, 7000, 7000, 0, 'CONSUMIDA', NULL);
+--
+-- Name: CONFIGURACION_HORARIO; Type: TABLE; Schema: public; Owner: -
+--
 
--- HISTORIAL_ESTADO_PEDIDO: 2 registros
-INSERT INTO `HISTORIAL_ESTADO_PEDIDO` (`id_historial`, `id_pedido`, `id_actor`, `estado_anterior`, `estado_nuevo`, `fecha`, `motivo`) VALUES
-  (1, 1, 1, 'PENDIENTE_PAGO', 'PAGADO', '2026-11-13 08:00:00', 'Pago confirmado por pasarela'),
-  (2, 2, 1, 'PENDIENTE_PAGO', 'PAGADO', '2026-11-13 08:00:00', 'Pago confirmado por pasarela');
+CREATE TABLE public."CONFIGURACION_HORARIO" (
+    id bigint NOT NULL,
+    fuente text NOT NULL,
+    intervalo_minutos integer NOT NULL,
+    actualizado_en timestamp with time zone NOT NULL,
+    actualizado_por bigint NOT NULL,
+    CONSTRAINT configuracion_intervalo_valido CHECK ((intervalo_minutos = ANY (ARRAY[5, 10, 15, 20, 30, 60])))
+);
 
--- IMPORTACION_PRODUCTOS: 2 registros
-INSERT INTO `IMPORTACION_PRODUCTOS` (`id_importacion`, `id_usuario`, `nombre_archivo`, `archivo_referencia`, `hash_archivo`, `total_registros`, `registros_validos`, `registros_con_error`, `registros_duplicados`, `estado`, `fecha_inicio`, `fecha_fin`) VALUES
-  (1, 1, 'productos_1.csv', 'importaciones/productos_1.csv', 'bb0fc56c09c5e28cb166bec1d7f5503c58ebfca38916b56c6b913161bd84a233', 1, 1, 0, 0, 'COMPLETADA', '2026-11-13 08:00:00', '2026-11-13 08:01:00'),
-  (2, 1, 'productos_2.csv', 'importaciones/productos_2.csv', 'be536f5997af05237ca5085e1d6297a2fa321b6c5e1260f62affc92750490c38', 1, 1, 0, 0, 'COMPLETADA', '2026-11-13 08:00:00', '2026-11-13 08:01:00');
 
--- DETALLE_IMPORTACION: 2 registros
-INSERT INTO `DETALLE_IMPORTACION` (`id_detalle_importacion`, `id_importacion`, `numero_fila`, `datos_originales`, `datos_procesados`, `mensaje_error`, `estado`) VALUES
-  (1, 1, 2, '{"sku": "SR-0001", "cantidad": 22}', '{"id_producto": 1, "cantidad": 22}', '', 'VALIDO'),
-  (2, 2, 2, '{"sku": "SR-0002", "cantidad": 23}', '{"id_producto": 2, "cantidad": 23}', '', 'VALIDO');
+--
+-- Name: CONFIGURACION_HORARIO_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
 
--- DETALLE_CARRITO: 2 registros
-INSERT INTO `DETALLE_CARRITO` (`id_detalle_carrito`, `id_carrito`, `id_producto`, `cantidad`, `precio_unitario`) VALUES
-  (1, 1, 1, 1, 6000),
-  (2, 2, 2, 1, 7000);
+ALTER TABLE public."CONFIGURACION_HORARIO" ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."CONFIGURACION_HORARIO_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
 
--- MOVIMIENTO_INVENTARIO: 2 registros
-INSERT INTO `MOVIMIENTO_INVENTARIO` (`id_movimiento`, `id_inventario`, `id_usuario`, `id_pedido`, `id_importacion`, `tipo`, `cantidad_delta`, `motivo`, `fecha`, `clave_operacion`) VALUES
-  (1, 1, 1, 1, 1, 'SALIDA', -1, 'Venta de una unidad del lote importado', '2026-11-13 08:00:00', 'venta-pedido-1'),
-  (2, 2, 1, 2, 2, 'SALIDA', -1, 'Venta de una unidad del lote importado', '2026-11-13 08:00:00', 'venta-pedido-2');
 
-COMMIT;
+--
+-- Name: DETALLE_CARRITO; Type: TABLE; Schema: public; Owner: -
+--
 
--- Comprobación: todas las tablas deben tener registros y TOTAL debe ser 60.
-SELECT 'ROL' AS tabla, COUNT(*) AS registros FROM `ROL`
-UNION ALL
-SELECT 'USUARIO' AS tabla, COUNT(*) AS registros FROM `USUARIO`
-UNION ALL
-SELECT 'TOKEN_RECUPERACION' AS tabla, COUNT(*) AS registros FROM `TOKEN_RECUPERACION`
-UNION ALL
-SELECT 'CONFIGURACION_HORARIO' AS tabla, COUNT(*) AS registros FROM `CONFIGURACION_HORARIO`
-UNION ALL
-SELECT 'HORARIO_ATENCION' AS tabla, COUNT(*) AS registros FROM `HORARIO_ATENCION`
-UNION ALL
-SELECT 'BLOQUEO_AGENDA' AS tabla, COUNT(*) AS registros FROM `BLOQUEO_AGENDA`
-UNION ALL
-SELECT 'CATEGORIA_SERVICIO' AS tabla, COUNT(*) AS registros FROM `CATEGORIA_SERVICIO`
-UNION ALL
-SELECT 'SERVICIO' AS tabla, COUNT(*) AS registros FROM `SERVICIO`
-UNION ALL
-SELECT 'ESPECIALISTA_SERVICIO' AS tabla, COUNT(*) AS registros FROM `ESPECIALISTA_SERVICIO`
-UNION ALL
-SELECT 'CITA' AS tabla, COUNT(*) AS registros FROM `CITA`
-UNION ALL
-SELECT 'NOTIFICACION' AS tabla, COUNT(*) AS registros FROM `NOTIFICACION`
-UNION ALL
-SELECT 'AUDITORIA' AS tabla, COUNT(*) AS registros FROM `AUDITORIA`
-UNION ALL
-SELECT 'CARRITO' AS tabla, COUNT(*) AS registros FROM `CARRITO`
-UNION ALL
-SELECT 'DIRECCION' AS tabla, COUNT(*) AS registros FROM `DIRECCION`
-UNION ALL
-SELECT 'PEDIDO' AS tabla, COUNT(*) AS registros FROM `PEDIDO`
-UNION ALL
-SELECT 'PAGO' AS tabla, COUNT(*) AS registros FROM `PAGO`
-UNION ALL
-SELECT 'EVENTO_PAGO' AS tabla, COUNT(*) AS registros FROM `EVENTO_PAGO`
-UNION ALL
-SELECT 'CATEGORIA_PRODUCTO' AS tabla, COUNT(*) AS registros FROM `CATEGORIA_PRODUCTO`
-UNION ALL
-SELECT 'PRODUCTO' AS tabla, COUNT(*) AS registros FROM `PRODUCTO`
-UNION ALL
-SELECT 'INVENTARIO' AS tabla, COUNT(*) AS registros FROM `INVENTARIO`
-UNION ALL
-SELECT 'DETALLE_PEDIDO' AS tabla, COUNT(*) AS registros FROM `DETALLE_PEDIDO`
-UNION ALL
-SELECT 'HISTORIAL_ESTADO_PEDIDO' AS tabla, COUNT(*) AS registros FROM `HISTORIAL_ESTADO_PEDIDO`
-UNION ALL
-SELECT 'IMPORTACION_PRODUCTOS' AS tabla, COUNT(*) AS registros FROM `IMPORTACION_PRODUCTOS`
-UNION ALL
-SELECT 'DETALLE_IMPORTACION' AS tabla, COUNT(*) AS registros FROM `DETALLE_IMPORTACION`
-UNION ALL
-SELECT 'DETALLE_CARRITO' AS tabla, COUNT(*) AS registros FROM `DETALLE_CARRITO`
-UNION ALL
-SELECT 'MOVIMIENTO_INVENTARIO' AS tabla, COUNT(*) AS registros FROM `MOVIMIENTO_INVENTARIO`
-UNION ALL
-SELECT 'TOTAL', (SELECT COUNT(*) FROM `ROL`) + (SELECT COUNT(*) FROM `USUARIO`) + (SELECT COUNT(*) FROM `TOKEN_RECUPERACION`) + (SELECT COUNT(*) FROM `CONFIGURACION_HORARIO`) + (SELECT COUNT(*) FROM `HORARIO_ATENCION`) + (SELECT COUNT(*) FROM `BLOQUEO_AGENDA`) + (SELECT COUNT(*) FROM `CATEGORIA_SERVICIO`) + (SELECT COUNT(*) FROM `SERVICIO`) + (SELECT COUNT(*) FROM `ESPECIALISTA_SERVICIO`) + (SELECT COUNT(*) FROM `CITA`) + (SELECT COUNT(*) FROM `NOTIFICACION`) + (SELECT COUNT(*) FROM `AUDITORIA`) + (SELECT COUNT(*) FROM `CARRITO`) + (SELECT COUNT(*) FROM `DIRECCION`) + (SELECT COUNT(*) FROM `PEDIDO`) + (SELECT COUNT(*) FROM `PAGO`) + (SELECT COUNT(*) FROM `EVENTO_PAGO`) + (SELECT COUNT(*) FROM `CATEGORIA_PRODUCTO`) + (SELECT COUNT(*) FROM `PRODUCTO`) + (SELECT COUNT(*) FROM `INVENTARIO`) + (SELECT COUNT(*) FROM `DETALLE_PEDIDO`) + (SELECT COUNT(*) FROM `HISTORIAL_ESTADO_PEDIDO`) + (SELECT COUNT(*) FROM `IMPORTACION_PRODUCTOS`) + (SELECT COUNT(*) FROM `DETALLE_IMPORTACION`) + (SELECT COUNT(*) FROM `DETALLE_CARRITO`) + (SELECT COUNT(*) FROM `MOVIMIENTO_INVENTARIO`);
+CREATE TABLE public."DETALLE_CARRITO" (
+    id_detalle_carrito bigint NOT NULL,
+    cantidad integer NOT NULL,
+    precio_unitario numeric(12,2) NOT NULL,
+    id_carrito bigint NOT NULL,
+    id_producto bigint NOT NULL,
+    CONSTRAINT detalle_carrito_valores_validos CHECK (((cantidad > 0) AND (precio_unitario >= (0)::numeric)))
+);
+
+
+--
+-- Name: DETALLE_CARRITO_id_detalle_carrito_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."DETALLE_CARRITO" ALTER COLUMN id_detalle_carrito ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."DETALLE_CARRITO_id_detalle_carrito_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: DETALLE_IMPORTACION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."DETALLE_IMPORTACION" (
+    id_detalle_importacion bigint NOT NULL,
+    numero_fila integer NOT NULL,
+    datos_originales text NOT NULL,
+    datos_procesados text NOT NULL,
+    mensaje_error text NOT NULL,
+    estado character varying(255) NOT NULL,
+    id_importacion bigint NOT NULL
+);
+
+
+--
+-- Name: DETALLE_IMPORTACION_id_detalle_importacion_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."DETALLE_IMPORTACION" ALTER COLUMN id_detalle_importacion ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."DETALLE_IMPORTACION_id_detalle_importacion_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: DETALLE_PEDIDO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."DETALLE_PEDIDO" (
+    id_detalle_pedido bigint NOT NULL,
+    cantidad integer NOT NULL,
+    precio_unitario numeric(12,2) NOT NULL,
+    subtotal numeric(12,2) NOT NULL,
+    cantidad_reservada integer NOT NULL,
+    estado_reserva character varying(255) NOT NULL,
+    reserva_vence_en timestamp with time zone,
+    id_producto bigint NOT NULL,
+    id_pedido bigint NOT NULL,
+    CONSTRAINT detalle_pedido_valores_validos CHECK (((cantidad > 0) AND (cantidad_reservada >= 0) AND (precio_unitario >= (0)::numeric) AND (subtotal >= (0)::numeric)))
+);
+
+
+--
+-- Name: DETALLE_PEDIDO_id_detalle_pedido_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."DETALLE_PEDIDO" ALTER COLUMN id_detalle_pedido ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."DETALLE_PEDIDO_id_detalle_pedido_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: DIRECCION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."DIRECCION" (
+    id_direccion bigint NOT NULL,
+    provincia character varying(255) NOT NULL,
+    canton character varying(255) NOT NULL,
+    distrito character varying(255) NOT NULL,
+    detalle text NOT NULL,
+    es_principal boolean NOT NULL,
+    estado character varying(255) NOT NULL,
+    id_usuario bigint NOT NULL,
+    telefono character varying(20) NOT NULL
+);
+
+
+--
+-- Name: DIRECCION_id_direccion_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."DIRECCION" ALTER COLUMN id_direccion ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."DIRECCION_id_direccion_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: ERROR_IMPORTACION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."ERROR_IMPORTACION" (
+    id bigint NOT NULL,
+    campo character varying(255) NOT NULL,
+    mensaje text NOT NULL,
+    detalle_id bigint NOT NULL
+);
+
+
+--
+-- Name: ERROR_IMPORTACION_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."ERROR_IMPORTACION" ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."ERROR_IMPORTACION_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."ESPECIALISTA_SERVICIO" (
+    id_especialista_servicio bigint NOT NULL,
+    id_especialista bigint NOT NULL,
+    id_servicio bigint NOT NULL
+);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO_id_especialista_servicio_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."ESPECIALISTA_SERVICIO" ALTER COLUMN id_especialista_servicio ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."ESPECIALISTA_SERVICIO_id_especialista_servicio_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: EVENTO_PAGO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."EVENTO_PAGO" (
+    id_evento bigint NOT NULL,
+    proveedor character varying(255) NOT NULL,
+    id_evento_externo character varying(255) NOT NULL,
+    tipo character varying(255) NOT NULL,
+    procesado_en timestamp with time zone,
+    resultado text NOT NULL,
+    id_pago bigint
+);
+
+
+--
+-- Name: EVENTO_PAGO_id_evento_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."EVENTO_PAGO" ALTER COLUMN id_evento ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."EVENTO_PAGO_id_evento_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."HISTORIAL_ESTADO_PEDIDO" (
+    id_historial bigint NOT NULL,
+    estado_anterior character varying(255) NOT NULL,
+    estado_nuevo character varying(255) NOT NULL,
+    fecha timestamp with time zone NOT NULL,
+    motivo text NOT NULL,
+    id_actor bigint,
+    id_pedido bigint NOT NULL
+);
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO_id_historial_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."HISTORIAL_ESTADO_PEDIDO" ALTER COLUMN id_historial ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."HISTORIAL_ESTADO_PEDIDO_id_historial_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: HORARIO_ATENCION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."HORARIO_ATENCION" (
+    id_horario bigint NOT NULL,
+    dia_semana integer NOT NULL,
+    hora_inicio time without time zone NOT NULL,
+    hora_fin time without time zone NOT NULL,
+    activo boolean NOT NULL,
+    CONSTRAINT horario_atencion_valores_validos CHECK ((((dia_semana >= 1) AND (dia_semana <= 7)) AND (hora_fin > hora_inicio)))
+);
+
+
+--
+-- Name: HORARIO_ATENCION_id_horario_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."HORARIO_ATENCION" ALTER COLUMN id_horario ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."HORARIO_ATENCION_id_horario_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."IMPORTACION_PRODUCTOS" (
+    id_importacion bigint NOT NULL,
+    nombre_archivo character varying(255) NOT NULL,
+    archivo_referencia character varying(255) NOT NULL,
+    hash_archivo character varying(255) NOT NULL,
+    total_registros integer NOT NULL,
+    registros_validos integer NOT NULL,
+    registros_con_error integer NOT NULL,
+    registros_duplicados integer NOT NULL,
+    estado character varying(255) NOT NULL,
+    fecha_inicio timestamp with time zone NOT NULL,
+    fecha_fin timestamp with time zone NOT NULL,
+    id_usuario bigint NOT NULL
+);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS_id_importacion_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."IMPORTACION_PRODUCTOS" ALTER COLUMN id_importacion ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."IMPORTACION_PRODUCTOS_id_importacion_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: INVENTARIO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."INVENTARIO" (
+    id_inventario bigint NOT NULL,
+    cantidad_disponible integer NOT NULL,
+    cantidad_reservada integer NOT NULL,
+    stock_minimo integer NOT NULL,
+    version integer NOT NULL,
+    ultima_actualizacion timestamp with time zone NOT NULL,
+    id_producto bigint NOT NULL,
+    CONSTRAINT inventario_valores_validos CHECK (((cantidad_disponible >= 0) AND (cantidad_reservada >= 0) AND (stock_minimo >= 0)))
+);
+
+
+--
+-- Name: INVENTARIO_id_inventario_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."INVENTARIO" ALTER COLUMN id_inventario ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."INVENTARIO_id_inventario_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."MOVIMIENTO_INVENTARIO" (
+    id_movimiento bigint NOT NULL,
+    tipo character varying(255) NOT NULL,
+    cantidad_delta integer NOT NULL,
+    motivo text NOT NULL,
+    fecha timestamp with time zone NOT NULL,
+    clave_operacion character varying(255),
+    id_importacion bigint,
+    id_inventario bigint NOT NULL,
+    id_pedido bigint,
+    id_usuario bigint,
+    CONSTRAINT movimiento_importacion_con_origen CHECK (((NOT ((tipo)::text = 'importacion'::text)) OR (id_importacion IS NOT NULL))),
+    CONSTRAINT movimiento_un_solo_origen CHECK (((id_pedido IS NULL) OR (id_importacion IS NULL)))
+);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_id_movimiento_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."MOVIMIENTO_INVENTARIO" ALTER COLUMN id_movimiento ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."MOVIMIENTO_INVENTARIO_id_movimiento_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: NOTIFICACION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."NOTIFICACION" (
+    id_notificacion bigint NOT NULL,
+    tipo character varying(255) NOT NULL,
+    canal character varying(255) NOT NULL,
+    destinatario character varying(255) NOT NULL,
+    estado character varying(255) NOT NULL,
+    intentos integer NOT NULL,
+    fecha_envio timestamp with time zone NOT NULL,
+    referencia_entidad character varying(255) NOT NULL,
+    id_usuario bigint
+);
+
+
+--
+-- Name: NOTIFICACION_id_notificacion_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."NOTIFICACION" ALTER COLUMN id_notificacion ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."NOTIFICACION_id_notificacion_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: PAGO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."PAGO" (
+    id_pago bigint NOT NULL,
+    metodo character varying(255) NOT NULL,
+    proveedor character varying(255) NOT NULL,
+    referencia_externa character varying(255),
+    monto numeric(12,2) NOT NULL,
+    estado character varying(255) NOT NULL,
+    fecha_pago timestamp with time zone NOT NULL,
+    datos_respuesta text NOT NULL,
+    id_pedido bigint NOT NULL,
+    CONSTRAINT pago_estado_valido CHECK (((estado)::text = ANY ((ARRAY['pendiente'::character varying, 'aprobado'::character varying, 'rechazado'::character varying, 'expirado'::character varying])::text[]))),
+    CONSTRAINT pago_valores_validos CHECK ((monto >= (0)::numeric))
+);
+
+
+--
+-- Name: PAGO_id_pago_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."PAGO" ALTER COLUMN id_pago ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."PAGO_id_pago_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: PEDIDO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."PEDIDO" (
+    id_pedido bigint NOT NULL,
+    fecha_pedido timestamp with time zone NOT NULL,
+    estado character varying(255) NOT NULL,
+    subtotal numeric(12,2) NOT NULL,
+    impuestos numeric(12,2) NOT NULL,
+    costo_envio numeric(12,2) NOT NULL,
+    total numeric(12,2) NOT NULL,
+    metodo_pago character varying(255) NOT NULL,
+    direccion_snapshot text NOT NULL,
+    clave_idempotencia character varying(255) NOT NULL,
+    fecha_actualizacion timestamp with time zone NOT NULL,
+    id_direccion bigint NOT NULL,
+    id_usuario bigint NOT NULL,
+    CONSTRAINT pedido_estado_valido CHECK (((estado)::text = ANY ((ARRAY['pendiente_pago'::character varying, 'pagado'::character varying, 'en_preparacion'::character varying, 'enviado'::character varying, 'entregado'::character varying, 'cancelado'::character varying])::text[]))),
+    CONSTRAINT pedido_valores_validos CHECK (((costo_envio >= (0)::numeric) AND (impuestos >= (0)::numeric) AND (subtotal >= (0)::numeric) AND (total >= (0)::numeric)))
+);
+
+
+--
+-- Name: PEDIDO_id_pedido_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."PEDIDO" ALTER COLUMN id_pedido ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."PEDIDO_id_pedido_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: PRODUCTO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."PRODUCTO" (
+    id_producto bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    descripcion text NOT NULL,
+    precio numeric(12,2) NOT NULL,
+    sku character varying(255) NOT NULL,
+    estado character varying(255) NOT NULL,
+    imagen_url character varying(255) NOT NULL,
+    id_categoria_producto bigint NOT NULL,
+    CONSTRAINT producto_valores_validos CHECK ((precio >= (0)::numeric))
+);
+
+
+--
+-- Name: PRODUCTO_id_producto_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."PRODUCTO" ALTER COLUMN id_producto ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."PRODUCTO_id_producto_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: ROL; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."ROL" (
+    id_rol bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    descripcion text NOT NULL
+);
+
+
+--
+-- Name: ROL_id_rol_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."ROL" ALTER COLUMN id_rol ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."ROL_id_rol_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: SERVICIO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."SERVICIO" (
+    id_servicio bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    descripcion text NOT NULL,
+    precio numeric(12,2) NOT NULL,
+    duracion_minutos integer NOT NULL,
+    activo boolean NOT NULL,
+    id_categoria_servicio bigint NOT NULL,
+    CONSTRAINT servicio_valores_validos CHECK (((duracion_minutos > 0) AND (precio >= (0)::numeric)))
+);
+
+
+--
+-- Name: SERVICIO_id_servicio_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."SERVICIO" ALTER COLUMN id_servicio ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."SERVICIO_id_servicio_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: TOKEN_RECUPERACION; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."TOKEN_RECUPERACION" (
+    id_token bigint NOT NULL,
+    hash_token character varying(255) NOT NULL,
+    vence_en timestamp with time zone NOT NULL,
+    usado_en timestamp with time zone,
+    creado_en timestamp with time zone NOT NULL,
+    id_usuario bigint NOT NULL
+);
+
+
+--
+-- Name: TOKEN_RECUPERACION_id_token_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."TOKEN_RECUPERACION" ALTER COLUMN id_token ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."TOKEN_RECUPERACION_id_token_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: USUARIO; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public."USUARIO" (
+    last_login timestamp with time zone,
+    id_usuario bigint NOT NULL,
+    nombre character varying(255) NOT NULL,
+    apellido character varying(255) NOT NULL,
+    correo character varying(255) NOT NULL,
+    password_hash character varying(255) NOT NULL,
+    telefono character varying(255) NOT NULL,
+    activo boolean NOT NULL,
+    fecha_registro timestamp with time zone NOT NULL,
+    id_rol bigint NOT NULL
+);
+
+
+--
+-- Name: USUARIO_id_usuario_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public."USUARIO" ALTER COLUMN id_usuario ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public."USUARIO_id_usuario_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: auth_group; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.auth_group (
+    id integer NOT NULL,
+    name character varying(150) NOT NULL
+);
+
+
+--
+-- Name: auth_group_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.auth_group ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.auth_group_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: auth_group_permissions; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.auth_group_permissions (
+    id bigint NOT NULL,
+    group_id integer NOT NULL,
+    permission_id integer NOT NULL
+);
+
+
+--
+-- Name: auth_group_permissions_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.auth_group_permissions ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.auth_group_permissions_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: auth_permission; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.auth_permission (
+    id integer NOT NULL,
+    name character varying(255) NOT NULL,
+    content_type_id integer NOT NULL,
+    codename character varying(100) NOT NULL
+);
+
+
+--
+-- Name: auth_permission_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.auth_permission ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.auth_permission_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: django_admin_log; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.django_admin_log (
+    id integer NOT NULL,
+    action_time timestamp with time zone NOT NULL,
+    object_id text,
+    object_repr character varying(200) NOT NULL,
+    action_flag smallint NOT NULL,
+    change_message text NOT NULL,
+    content_type_id integer,
+    user_id bigint NOT NULL,
+    CONSTRAINT django_admin_log_action_flag_check CHECK ((action_flag >= 0))
+);
+
+
+--
+-- Name: django_admin_log_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.django_admin_log ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.django_admin_log_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: django_content_type; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.django_content_type (
+    id integer NOT NULL,
+    app_label character varying(100) NOT NULL,
+    model character varying(100) NOT NULL
+);
+
+
+--
+-- Name: django_content_type_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.django_content_type ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.django_content_type_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: django_migrations; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.django_migrations (
+    id bigint NOT NULL,
+    app character varying(255) NOT NULL,
+    name character varying(255) NOT NULL,
+    applied timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: django_migrations_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.django_migrations ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.django_migrations_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: django_session; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.django_session (
+    session_key character varying(40) NOT NULL,
+    session_data text NOT NULL,
+    expire_date timestamp with time zone NOT NULL
+);
+
+
+--
+-- Name: token_blacklist_blacklistedtoken; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.token_blacklist_blacklistedtoken (
+    id bigint NOT NULL,
+    blacklisted_at timestamp with time zone NOT NULL,
+    token_id bigint NOT NULL
+);
+
+
+--
+-- Name: token_blacklist_blacklistedtoken_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.token_blacklist_blacklistedtoken ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.token_blacklist_blacklistedtoken_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: token_blacklist_outstandingtoken; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.token_blacklist_outstandingtoken (
+    id bigint NOT NULL,
+    token text NOT NULL,
+    created_at timestamp with time zone,
+    expires_at timestamp with time zone NOT NULL,
+    user_id bigint,
+    jti character varying(255) CONSTRAINT token_blacklist_outstandingtoken_jti_hex_not_null NOT NULL
+);
+
+
+--
+-- Name: token_blacklist_outstandingtoken_id_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.token_blacklist_outstandingtoken ALTER COLUMN id ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME public.token_blacklist_outstandingtoken_id_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: AUDITORIA AUDITORIA_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."AUDITORIA"
+    ADD CONSTRAINT "AUDITORIA_pkey" PRIMARY KEY (id_auditoria);
+
+
+--
+-- Name: BLOQUEO_AGENDA BLOQUEO_AGENDA_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."BLOQUEO_AGENDA"
+    ADD CONSTRAINT "BLOQUEO_AGENDA_pkey" PRIMARY KEY (id_bloqueo);
+
+
+--
+-- Name: CARRITO CARRITO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CARRITO"
+    ADD CONSTRAINT "CARRITO_pkey" PRIMARY KEY (id_carrito);
+
+
+--
+-- Name: CATEGORIA_PRODUCTO CATEGORIA_PRODUCTO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CATEGORIA_PRODUCTO"
+    ADD CONSTRAINT "CATEGORIA_PRODUCTO_pkey" PRIMARY KEY (id_categoria_producto);
+
+
+--
+-- Name: CATEGORIA_SERVICIO CATEGORIA_SERVICIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CATEGORIA_SERVICIO"
+    ADD CONSTRAINT "CATEGORIA_SERVICIO_pkey" PRIMARY KEY (id_categoria_servicio);
+
+
+--
+-- Name: CITA CITA_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT "CITA_pkey" PRIMARY KEY (id_cita);
+
+
+--
+-- Name: CONFIGURACION_HORARIO CONFIGURACION_HORARIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CONFIGURACION_HORARIO"
+    ADD CONSTRAINT "CONFIGURACION_HORARIO_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: DETALLE_CARRITO DETALLE_CARRITO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_CARRITO"
+    ADD CONSTRAINT "DETALLE_CARRITO_pkey" PRIMARY KEY (id_detalle_carrito);
+
+
+--
+-- Name: DETALLE_IMPORTACION DETALLE_IMPORTACION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_IMPORTACION"
+    ADD CONSTRAINT "DETALLE_IMPORTACION_pkey" PRIMARY KEY (id_detalle_importacion);
+
+
+--
+-- Name: DETALLE_PEDIDO DETALLE_PEDIDO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_PEDIDO"
+    ADD CONSTRAINT "DETALLE_PEDIDO_pkey" PRIMARY KEY (id_detalle_pedido);
+
+
+--
+-- Name: DIRECCION DIRECCION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DIRECCION"
+    ADD CONSTRAINT "DIRECCION_pkey" PRIMARY KEY (id_direccion);
+
+
+--
+-- Name: ERROR_IMPORTACION ERROR_IMPORTACION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ERROR_IMPORTACION"
+    ADD CONSTRAINT "ERROR_IMPORTACION_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO ESPECIALISTA_SERVICIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ESPECIALISTA_SERVICIO"
+    ADD CONSTRAINT "ESPECIALISTA_SERVICIO_pkey" PRIMARY KEY (id_especialista_servicio);
+
+
+--
+-- Name: EVENTO_PAGO EVENTO_PAGO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."EVENTO_PAGO"
+    ADD CONSTRAINT "EVENTO_PAGO_pkey" PRIMARY KEY (id_evento);
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO HISTORIAL_ESTADO_PEDIDO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."HISTORIAL_ESTADO_PEDIDO"
+    ADD CONSTRAINT "HISTORIAL_ESTADO_PEDIDO_pkey" PRIMARY KEY (id_historial);
+
+
+--
+-- Name: HORARIO_ATENCION HORARIO_ATENCION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."HORARIO_ATENCION"
+    ADD CONSTRAINT "HORARIO_ATENCION_pkey" PRIMARY KEY (id_horario);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS IMPORTACION_PRODUCTOS_hash_archivo_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."IMPORTACION_PRODUCTOS"
+    ADD CONSTRAINT "IMPORTACION_PRODUCTOS_hash_archivo_key" UNIQUE (hash_archivo);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS IMPORTACION_PRODUCTOS_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."IMPORTACION_PRODUCTOS"
+    ADD CONSTRAINT "IMPORTACION_PRODUCTOS_pkey" PRIMARY KEY (id_importacion);
+
+
+--
+-- Name: INVENTARIO INVENTARIO_id_producto_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."INVENTARIO"
+    ADD CONSTRAINT "INVENTARIO_id_producto_key" UNIQUE (id_producto);
+
+
+--
+-- Name: INVENTARIO INVENTARIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."INVENTARIO"
+    ADD CONSTRAINT "INVENTARIO_pkey" PRIMARY KEY (id_inventario);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARIO_clave_operacion_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARIO_clave_operacion_key" UNIQUE (clave_operacion);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARIO_pkey" PRIMARY KEY (id_movimiento);
+
+
+--
+-- Name: NOTIFICACION NOTIFICACION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."NOTIFICACION"
+    ADD CONSTRAINT "NOTIFICACION_pkey" PRIMARY KEY (id_notificacion);
+
+
+--
+-- Name: PAGO PAGO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PAGO"
+    ADD CONSTRAINT "PAGO_pkey" PRIMARY KEY (id_pago);
+
+
+--
+-- Name: PEDIDO PEDIDO_clave_idempotencia_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PEDIDO"
+    ADD CONSTRAINT "PEDIDO_clave_idempotencia_key" UNIQUE (clave_idempotencia);
+
+
+--
+-- Name: PEDIDO PEDIDO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PEDIDO"
+    ADD CONSTRAINT "PEDIDO_pkey" PRIMARY KEY (id_pedido);
+
+
+--
+-- Name: PRODUCTO PRODUCTO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PRODUCTO"
+    ADD CONSTRAINT "PRODUCTO_pkey" PRIMARY KEY (id_producto);
+
+
+--
+-- Name: PRODUCTO PRODUCTO_sku_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PRODUCTO"
+    ADD CONSTRAINT "PRODUCTO_sku_key" UNIQUE (sku);
+
+
+--
+-- Name: ROL ROL_nombre_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ROL"
+    ADD CONSTRAINT "ROL_nombre_key" UNIQUE (nombre);
+
+
+--
+-- Name: ROL ROL_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ROL"
+    ADD CONSTRAINT "ROL_pkey" PRIMARY KEY (id_rol);
+
+
+--
+-- Name: SERVICIO SERVICIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."SERVICIO"
+    ADD CONSTRAINT "SERVICIO_pkey" PRIMARY KEY (id_servicio);
+
+
+--
+-- Name: TOKEN_RECUPERACION TOKEN_RECUPERACION_hash_token_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."TOKEN_RECUPERACION"
+    ADD CONSTRAINT "TOKEN_RECUPERACION_hash_token_key" UNIQUE (hash_token);
+
+
+--
+-- Name: TOKEN_RECUPERACION TOKEN_RECUPERACION_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."TOKEN_RECUPERACION"
+    ADD CONSTRAINT "TOKEN_RECUPERACION_pkey" PRIMARY KEY (id_token);
+
+
+--
+-- Name: USUARIO USUARIO_correo_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."USUARIO"
+    ADD CONSTRAINT "USUARIO_correo_key" UNIQUE (correo);
+
+
+--
+-- Name: USUARIO USUARIO_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."USUARIO"
+    ADD CONSTRAINT "USUARIO_pkey" PRIMARY KEY (id_usuario);
+
+
+--
+-- Name: auth_group auth_group_name_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group
+    ADD CONSTRAINT auth_group_name_key UNIQUE (name);
+
+
+--
+-- Name: auth_group_permissions auth_group_permissions_group_id_permission_id_0cd325b0_uniq; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group_permissions
+    ADD CONSTRAINT auth_group_permissions_group_id_permission_id_0cd325b0_uniq UNIQUE (group_id, permission_id);
+
+
+--
+-- Name: auth_group_permissions auth_group_permissions_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group_permissions
+    ADD CONSTRAINT auth_group_permissions_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: auth_group auth_group_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group
+    ADD CONSTRAINT auth_group_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: auth_permission auth_permission_content_type_id_codename_01ab375a_uniq; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_permission
+    ADD CONSTRAINT auth_permission_content_type_id_codename_01ab375a_uniq UNIQUE (content_type_id, codename);
+
+
+--
+-- Name: auth_permission auth_permission_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_permission
+    ADD CONSTRAINT auth_permission_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: CITA cita_especialista_sin_solapamiento; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT cita_especialista_sin_solapamiento EXCLUDE USING gist (id_especialista WITH =, tstzrange(fecha_inicio, fecha_fin, '[)'::text) WITH &&) WHERE (((id_especialista IS NOT NULL) AND ((estado)::text = 'confirmada'::text)));
+
+
+--
+-- Name: CITA cita_servicio_sin_solapamiento; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT cita_servicio_sin_solapamiento EXCLUDE USING gist (id_servicio WITH =, tstzrange(fecha_inicio, fecha_fin, '[)'::text) WITH &&) WHERE (((estado)::text = 'confirmada'::text));
+
+
+--
+-- Name: django_admin_log django_admin_log_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_admin_log
+    ADD CONSTRAINT django_admin_log_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: django_content_type django_content_type_app_label_model_76bd3d3b_uniq; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_content_type
+    ADD CONSTRAINT django_content_type_app_label_model_76bd3d3b_uniq UNIQUE (app_label, model);
+
+
+--
+-- Name: django_content_type django_content_type_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_content_type
+    ADD CONSTRAINT django_content_type_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: django_migrations django_migrations_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_migrations
+    ADD CONSTRAINT django_migrations_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: django_session django_session_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_session
+    ADD CONSTRAINT django_session_pkey PRIMARY KEY (session_key);
+
+
+--
+-- Name: token_blacklist_blacklistedtoken token_blacklist_blacklistedtoken_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_blacklistedtoken
+    ADD CONSTRAINT token_blacklist_blacklistedtoken_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: token_blacklist_blacklistedtoken token_blacklist_blacklistedtoken_token_id_key; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_blacklistedtoken
+    ADD CONSTRAINT token_blacklist_blacklistedtoken_token_id_key UNIQUE (token_id);
+
+
+--
+-- Name: token_blacklist_outstandingtoken token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_uniq; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_outstandingtoken
+    ADD CONSTRAINT token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_uniq UNIQUE (jti);
+
+
+--
+-- Name: token_blacklist_outstandingtoken token_blacklist_outstandingtoken_pkey; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_outstandingtoken
+    ADD CONSTRAINT token_blacklist_outstandingtoken_pkey PRIMARY KEY (id);
+
+
+--
+-- Name: DETALLE_CARRITO uq_detalle_carrito; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_CARRITO"
+    ADD CONSTRAINT uq_detalle_carrito UNIQUE (id_carrito, id_producto);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO uq_especialista_servicio; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ESPECIALISTA_SERVICIO"
+    ADD CONSTRAINT uq_especialista_servicio UNIQUE (id_especialista, id_servicio);
+
+
+--
+-- Name: EVENTO_PAGO uq_evento_pago; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."EVENTO_PAGO"
+    ADD CONSTRAINT uq_evento_pago UNIQUE (proveedor, id_evento_externo);
+
+
+--
+-- Name: PAGO uq_pago; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PAGO"
+    ADD CONSTRAINT uq_pago UNIQUE (proveedor, referencia_externa);
+
+
+--
+-- Name: AUDITORIA_id_usuario_a5125c22; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "AUDITORIA_id_usuario_a5125c22" ON public."AUDITORIA" USING btree (id_usuario);
+
+
+--
+-- Name: CARRITO_id_usuario_87c79ae4; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "CARRITO_id_usuario_87c79ae4" ON public."CARRITO" USING btree (id_usuario);
+
+
+--
+-- Name: CITA_id_cliente_ed5d5a33; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "CITA_id_cliente_ed5d5a33" ON public."CITA" USING btree (id_cliente);
+
+
+--
+-- Name: CITA_id_especialista_6f1452f1; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "CITA_id_especialista_6f1452f1" ON public."CITA" USING btree (id_especialista);
+
+
+--
+-- Name: CITA_id_servicio_b85a37a5; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "CITA_id_servicio_b85a37a5" ON public."CITA" USING btree (id_servicio);
+
+
+--
+-- Name: CONFIGURACION_HORARIO_actualizado_por_db02af69; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "CONFIGURACION_HORARIO_actualizado_por_db02af69" ON public."CONFIGURACION_HORARIO" USING btree (actualizado_por);
+
+
+--
+-- Name: DETALLE_CARRITO_id_carrito_023a0827; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DETALLE_CARRITO_id_carrito_023a0827" ON public."DETALLE_CARRITO" USING btree (id_carrito);
+
+
+--
+-- Name: DETALLE_CARRITO_id_producto_43f2057e; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DETALLE_CARRITO_id_producto_43f2057e" ON public."DETALLE_CARRITO" USING btree (id_producto);
+
+
+--
+-- Name: DETALLE_IMPORTACION_id_importacion_cabc44a8; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DETALLE_IMPORTACION_id_importacion_cabc44a8" ON public."DETALLE_IMPORTACION" USING btree (id_importacion);
+
+
+--
+-- Name: DETALLE_PEDIDO_id_pedido_44c3bf32; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DETALLE_PEDIDO_id_pedido_44c3bf32" ON public."DETALLE_PEDIDO" USING btree (id_pedido);
+
+
+--
+-- Name: DETALLE_PEDIDO_id_producto_cc9a524c; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DETALLE_PEDIDO_id_producto_cc9a524c" ON public."DETALLE_PEDIDO" USING btree (id_producto);
+
+
+--
+-- Name: DIRECCION_id_usuario_8de8d90c; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "DIRECCION_id_usuario_8de8d90c" ON public."DIRECCION" USING btree (id_usuario);
+
+
+--
+-- Name: ERROR_IMPORTACION_detalle_id_ea87f5c7; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "ERROR_IMPORTACION_detalle_id_ea87f5c7" ON public."ERROR_IMPORTACION" USING btree (detalle_id);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO_id_especialista_56485c7f; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "ESPECIALISTA_SERVICIO_id_especialista_56485c7f" ON public."ESPECIALISTA_SERVICIO" USING btree (id_especialista);
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO_id_servicio_d6f1fc41; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "ESPECIALISTA_SERVICIO_id_servicio_d6f1fc41" ON public."ESPECIALISTA_SERVICIO" USING btree (id_servicio);
+
+
+--
+-- Name: EVENTO_PAGO_id_pago_0c33600f; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "EVENTO_PAGO_id_pago_0c33600f" ON public."EVENTO_PAGO" USING btree (id_pago);
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO_id_actor_897234ec; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "HISTORIAL_ESTADO_PEDIDO_id_actor_897234ec" ON public."HISTORIAL_ESTADO_PEDIDO" USING btree (id_actor);
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO_id_pedido_704c7a8e; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "HISTORIAL_ESTADO_PEDIDO_id_pedido_704c7a8e" ON public."HISTORIAL_ESTADO_PEDIDO" USING btree (id_pedido);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS_hash_archivo_e13092c6_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "IMPORTACION_PRODUCTOS_hash_archivo_e13092c6_like" ON public."IMPORTACION_PRODUCTOS" USING btree (hash_archivo varchar_pattern_ops);
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS_id_usuario_ea76a39c; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "IMPORTACION_PRODUCTOS_id_usuario_ea76a39c" ON public."IMPORTACION_PRODUCTOS" USING btree (id_usuario);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_clave_operacion_5feae3c8_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "MOVIMIENTO_INVENTARIO_clave_operacion_5feae3c8_like" ON public."MOVIMIENTO_INVENTARIO" USING btree (clave_operacion varchar_pattern_ops);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_id_importacion_5e5aba75; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "MOVIMIENTO_INVENTARIO_id_importacion_5e5aba75" ON public."MOVIMIENTO_INVENTARIO" USING btree (id_importacion);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_id_inventario_e4c299ef; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "MOVIMIENTO_INVENTARIO_id_inventario_e4c299ef" ON public."MOVIMIENTO_INVENTARIO" USING btree (id_inventario);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_id_pedido_f7d8404a; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "MOVIMIENTO_INVENTARIO_id_pedido_f7d8404a" ON public."MOVIMIENTO_INVENTARIO" USING btree (id_pedido);
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO_id_usuario_f75ea777; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "MOVIMIENTO_INVENTARIO_id_usuario_f75ea777" ON public."MOVIMIENTO_INVENTARIO" USING btree (id_usuario);
+
+
+--
+-- Name: NOTIFICACION_id_usuario_5086a162; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "NOTIFICACION_id_usuario_5086a162" ON public."NOTIFICACION" USING btree (id_usuario);
+
+
+--
+-- Name: PAGO_id_pedido_422e3217; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PAGO_id_pedido_422e3217" ON public."PAGO" USING btree (id_pedido);
+
+
+--
+-- Name: PEDIDO_clave_idempotencia_8575fec9_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PEDIDO_clave_idempotencia_8575fec9_like" ON public."PEDIDO" USING btree (clave_idempotencia varchar_pattern_ops);
+
+
+--
+-- Name: PEDIDO_id_direccion_385de5a6; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PEDIDO_id_direccion_385de5a6" ON public."PEDIDO" USING btree (id_direccion);
+
+
+--
+-- Name: PEDIDO_id_usuario_a6a471ac; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PEDIDO_id_usuario_a6a471ac" ON public."PEDIDO" USING btree (id_usuario);
+
+
+--
+-- Name: PRODUCTO_id_categoria_producto_8cbcdbfb; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PRODUCTO_id_categoria_producto_8cbcdbfb" ON public."PRODUCTO" USING btree (id_categoria_producto);
+
+
+--
+-- Name: PRODUCTO_sku_468d8b42_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "PRODUCTO_sku_468d8b42_like" ON public."PRODUCTO" USING btree (sku varchar_pattern_ops);
+
+
+--
+-- Name: ROL_nombre_fffcc55d_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "ROL_nombre_fffcc55d_like" ON public."ROL" USING btree (nombre varchar_pattern_ops);
+
+
+--
+-- Name: SERVICIO_id_categoria_servicio_a99b51a9; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "SERVICIO_id_categoria_servicio_a99b51a9" ON public."SERVICIO" USING btree (id_categoria_servicio);
+
+
+--
+-- Name: TOKEN_RECUPERACION_hash_token_bd9c7813_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "TOKEN_RECUPERACION_hash_token_bd9c7813_like" ON public."TOKEN_RECUPERACION" USING btree (hash_token varchar_pattern_ops);
+
+
+--
+-- Name: TOKEN_RECUPERACION_id_usuario_3e6e076e; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "TOKEN_RECUPERACION_id_usuario_3e6e076e" ON public."TOKEN_RECUPERACION" USING btree (id_usuario);
+
+
+--
+-- Name: USUARIO_correo_994c3207_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "USUARIO_correo_994c3207_like" ON public."USUARIO" USING btree (correo varchar_pattern_ops);
+
+
+--
+-- Name: USUARIO_id_rol_154d5a68; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX "USUARIO_id_rol_154d5a68" ON public."USUARIO" USING btree (id_rol);
+
+
+--
+-- Name: auth_group_name_a6ea08ec_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX auth_group_name_a6ea08ec_like ON public.auth_group USING btree (name varchar_pattern_ops);
+
+
+--
+-- Name: auth_group_permissions_group_id_b120cbf9; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX auth_group_permissions_group_id_b120cbf9 ON public.auth_group_permissions USING btree (group_id);
+
+
+--
+-- Name: auth_group_permissions_permission_id_84c5c92e; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX auth_group_permissions_permission_id_84c5c92e ON public.auth_group_permissions USING btree (permission_id);
+
+
+--
+-- Name: auth_permission_content_type_id_2f476e4b; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX auth_permission_content_type_id_2f476e4b ON public.auth_permission USING btree (content_type_id);
+
+
+--
+-- Name: cita_especialista_inicio_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cita_especialista_inicio_idx ON public."CITA" USING btree (id_especialista, fecha_inicio);
+
+
+--
+-- Name: cita_servicio_inicio_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX cita_servicio_inicio_idx ON public."CITA" USING btree (id_servicio, fecha_inicio);
+
+
+--
+-- Name: django_admin_log_content_type_id_c4bce8eb; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX django_admin_log_content_type_id_c4bce8eb ON public.django_admin_log USING btree (content_type_id);
+
+
+--
+-- Name: django_admin_log_user_id_c564eba6; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX django_admin_log_user_id_c564eba6 ON public.django_admin_log USING btree (user_id);
+
+
+--
+-- Name: django_session_expire_date_a5c62663; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX django_session_expire_date_a5c62663 ON public.django_session USING btree (expire_date);
+
+
+--
+-- Name: django_session_session_key_c0390e0f_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX django_session_session_key_c0390e0f_like ON public.django_session USING btree (session_key varchar_pattern_ops);
+
+
+--
+-- Name: pedido_usuario_fecha_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pedido_usuario_fecha_idx ON public."PEDIDO" USING btree (id_usuario, fecha_pedido);
+
+
+--
+-- Name: token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_like; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX token_blacklist_outstandingtoken_jti_hex_d9bdf6f7_like ON public.token_blacklist_outstandingtoken USING btree (jti varchar_pattern_ops);
+
+
+--
+-- Name: token_blacklist_outstandingtoken_user_id_83bc629a; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX token_blacklist_outstandingtoken_user_id_83bc629a ON public.token_blacklist_outstandingtoken USING btree (user_id);
+
+
+--
+-- Name: uq_carrito_activo_usuario; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_carrito_activo_usuario ON public."CARRITO" USING btree (id_usuario) WHERE ((estado)::text = 'activo'::text);
+
+
+--
+-- Name: uq_direccion_principal_usuario; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX uq_direccion_principal_usuario ON public."DIRECCION" USING btree (id_usuario) WHERE (es_principal AND ((estado)::text = ANY ((ARRAY['activo'::character varying, 'activa'::character varying])::text[])));
+
+
+--
+-- Name: AUDITORIA AUDITORIA_id_usuario_a5125c22_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."AUDITORIA"
+    ADD CONSTRAINT "AUDITORIA_id_usuario_a5125c22_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: CARRITO CARRITO_id_usuario_87c79ae4_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CARRITO"
+    ADD CONSTRAINT "CARRITO_id_usuario_87c79ae4_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: CITA CITA_id_cliente_ed5d5a33_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT "CITA_id_cliente_ed5d5a33_fk_USUARIO_id_usuario" FOREIGN KEY (id_cliente) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: CITA CITA_id_especialista_6f1452f1_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT "CITA_id_especialista_6f1452f1_fk_USUARIO_id_usuario" FOREIGN KEY (id_especialista) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: CITA CITA_id_servicio_b85a37a5_fk_SERVICIO_id_servicio; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CITA"
+    ADD CONSTRAINT "CITA_id_servicio_b85a37a5_fk_SERVICIO_id_servicio" FOREIGN KEY (id_servicio) REFERENCES public."SERVICIO"(id_servicio) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: CONFIGURACION_HORARIO CONFIGURACION_HORARI_actualizado_por_db02af69_fk_USUARIO_i; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."CONFIGURACION_HORARIO"
+    ADD CONSTRAINT "CONFIGURACION_HORARI_actualizado_por_db02af69_fk_USUARIO_i" FOREIGN KEY (actualizado_por) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DETALLE_CARRITO DETALLE_CARRITO_id_carrito_023a0827_fk_CARRITO_id_carrito; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_CARRITO"
+    ADD CONSTRAINT "DETALLE_CARRITO_id_carrito_023a0827_fk_CARRITO_id_carrito" FOREIGN KEY (id_carrito) REFERENCES public."CARRITO"(id_carrito) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DETALLE_CARRITO DETALLE_CARRITO_id_producto_43f2057e_fk_PRODUCTO_id_producto; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_CARRITO"
+    ADD CONSTRAINT "DETALLE_CARRITO_id_producto_43f2057e_fk_PRODUCTO_id_producto" FOREIGN KEY (id_producto) REFERENCES public."PRODUCTO"(id_producto) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DETALLE_IMPORTACION DETALLE_IMPORTACION_id_importacion_cabc44a8_fk_IMPORTACI; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_IMPORTACION"
+    ADD CONSTRAINT "DETALLE_IMPORTACION_id_importacion_cabc44a8_fk_IMPORTACI" FOREIGN KEY (id_importacion) REFERENCES public."IMPORTACION_PRODUCTOS"(id_importacion) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DETALLE_PEDIDO DETALLE_PEDIDO_id_pedido_44c3bf32_fk_PEDIDO_id_pedido; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_PEDIDO"
+    ADD CONSTRAINT "DETALLE_PEDIDO_id_pedido_44c3bf32_fk_PEDIDO_id_pedido" FOREIGN KEY (id_pedido) REFERENCES public."PEDIDO"(id_pedido) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DETALLE_PEDIDO DETALLE_PEDIDO_id_producto_cc9a524c_fk_PRODUCTO_id_producto; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DETALLE_PEDIDO"
+    ADD CONSTRAINT "DETALLE_PEDIDO_id_producto_cc9a524c_fk_PRODUCTO_id_producto" FOREIGN KEY (id_producto) REFERENCES public."PRODUCTO"(id_producto) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: DIRECCION DIRECCION_id_usuario_8de8d90c_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."DIRECCION"
+    ADD CONSTRAINT "DIRECCION_id_usuario_8de8d90c_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: ERROR_IMPORTACION ERROR_IMPORTACION_detalle_id_ea87f5c7_fk_DETALLE_I; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ERROR_IMPORTACION"
+    ADD CONSTRAINT "ERROR_IMPORTACION_detalle_id_ea87f5c7_fk_DETALLE_I" FOREIGN KEY (detalle_id) REFERENCES public."DETALLE_IMPORTACION"(id_detalle_importacion) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO ESPECIALISTA_SERVICI_id_especialista_56485c7f_fk_USUARIO_i; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ESPECIALISTA_SERVICIO"
+    ADD CONSTRAINT "ESPECIALISTA_SERVICI_id_especialista_56485c7f_fk_USUARIO_i" FOREIGN KEY (id_especialista) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: ESPECIALISTA_SERVICIO ESPECIALISTA_SERVICI_id_servicio_d6f1fc41_fk_SERVICIO_; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."ESPECIALISTA_SERVICIO"
+    ADD CONSTRAINT "ESPECIALISTA_SERVICI_id_servicio_d6f1fc41_fk_SERVICIO_" FOREIGN KEY (id_servicio) REFERENCES public."SERVICIO"(id_servicio) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: EVENTO_PAGO EVENTO_PAGO_id_pago_0c33600f_fk_PAGO_id_pago; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."EVENTO_PAGO"
+    ADD CONSTRAINT "EVENTO_PAGO_id_pago_0c33600f_fk_PAGO_id_pago" FOREIGN KEY (id_pago) REFERENCES public."PAGO"(id_pago) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO HISTORIAL_ESTADO_PEDIDO_id_actor_897234ec_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."HISTORIAL_ESTADO_PEDIDO"
+    ADD CONSTRAINT "HISTORIAL_ESTADO_PEDIDO_id_actor_897234ec_fk_USUARIO_id_usuario" FOREIGN KEY (id_actor) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: HISTORIAL_ESTADO_PEDIDO HISTORIAL_ESTADO_PEDIDO_id_pedido_704c7a8e_fk_PEDIDO_id_pedido; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."HISTORIAL_ESTADO_PEDIDO"
+    ADD CONSTRAINT "HISTORIAL_ESTADO_PEDIDO_id_pedido_704c7a8e_fk_PEDIDO_id_pedido" FOREIGN KEY (id_pedido) REFERENCES public."PEDIDO"(id_pedido) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: IMPORTACION_PRODUCTOS IMPORTACION_PRODUCTOS_id_usuario_ea76a39c_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."IMPORTACION_PRODUCTOS"
+    ADD CONSTRAINT "IMPORTACION_PRODUCTOS_id_usuario_ea76a39c_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: INVENTARIO INVENTARIO_id_producto_3f065e53_fk_PRODUCTO_id_producto; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."INVENTARIO"
+    ADD CONSTRAINT "INVENTARIO_id_producto_3f065e53_fk_PRODUCTO_id_producto" FOREIGN KEY (id_producto) REFERENCES public."PRODUCTO"(id_producto) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARIO_id_pedido_f7d8404a_fk_PEDIDO_id_pedido; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARIO_id_pedido_f7d8404a_fk_PEDIDO_id_pedido" FOREIGN KEY (id_pedido) REFERENCES public."PEDIDO"(id_pedido) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARIO_id_usuario_f75ea777_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARIO_id_usuario_f75ea777_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARI_id_importacion_5e5aba75_fk_IMPORTACI; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARI_id_importacion_5e5aba75_fk_IMPORTACI" FOREIGN KEY (id_importacion) REFERENCES public."IMPORTACION_PRODUCTOS"(id_importacion) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: MOVIMIENTO_INVENTARIO MOVIMIENTO_INVENTARI_id_inventario_e4c299ef_fk_INVENTARI; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."MOVIMIENTO_INVENTARIO"
+    ADD CONSTRAINT "MOVIMIENTO_INVENTARI_id_inventario_e4c299ef_fk_INVENTARI" FOREIGN KEY (id_inventario) REFERENCES public."INVENTARIO"(id_inventario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: NOTIFICACION NOTIFICACION_id_usuario_5086a162_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."NOTIFICACION"
+    ADD CONSTRAINT "NOTIFICACION_id_usuario_5086a162_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: PAGO PAGO_id_pedido_422e3217_fk_PEDIDO_id_pedido; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PAGO"
+    ADD CONSTRAINT "PAGO_id_pedido_422e3217_fk_PEDIDO_id_pedido" FOREIGN KEY (id_pedido) REFERENCES public."PEDIDO"(id_pedido) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: PEDIDO PEDIDO_id_direccion_385de5a6_fk_DIRECCION_id_direccion; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PEDIDO"
+    ADD CONSTRAINT "PEDIDO_id_direccion_385de5a6_fk_DIRECCION_id_direccion" FOREIGN KEY (id_direccion) REFERENCES public."DIRECCION"(id_direccion) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: PEDIDO PEDIDO_id_usuario_a6a471ac_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PEDIDO"
+    ADD CONSTRAINT "PEDIDO_id_usuario_a6a471ac_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: PRODUCTO PRODUCTO_id_categoria_product_8cbcdbfb_fk_CATEGORIA; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."PRODUCTO"
+    ADD CONSTRAINT "PRODUCTO_id_categoria_product_8cbcdbfb_fk_CATEGORIA" FOREIGN KEY (id_categoria_producto) REFERENCES public."CATEGORIA_PRODUCTO"(id_categoria_producto) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: SERVICIO SERVICIO_id_categoria_servici_a99b51a9_fk_CATEGORIA; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."SERVICIO"
+    ADD CONSTRAINT "SERVICIO_id_categoria_servici_a99b51a9_fk_CATEGORIA" FOREIGN KEY (id_categoria_servicio) REFERENCES public."CATEGORIA_SERVICIO"(id_categoria_servicio) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: TOKEN_RECUPERACION TOKEN_RECUPERACION_id_usuario_3e6e076e_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."TOKEN_RECUPERACION"
+    ADD CONSTRAINT "TOKEN_RECUPERACION_id_usuario_3e6e076e_fk_USUARIO_id_usuario" FOREIGN KEY (id_usuario) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: USUARIO USUARIO_id_rol_154d5a68_fk_ROL_id_rol; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public."USUARIO"
+    ADD CONSTRAINT "USUARIO_id_rol_154d5a68_fk_ROL_id_rol" FOREIGN KEY (id_rol) REFERENCES public."ROL"(id_rol) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: auth_group_permissions auth_group_permissio_permission_id_84c5c92e_fk_auth_perm; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group_permissions
+    ADD CONSTRAINT auth_group_permissio_permission_id_84c5c92e_fk_auth_perm FOREIGN KEY (permission_id) REFERENCES public.auth_permission(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: auth_group_permissions auth_group_permissions_group_id_b120cbf9_fk_auth_group_id; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_group_permissions
+    ADD CONSTRAINT auth_group_permissions_group_id_b120cbf9_fk_auth_group_id FOREIGN KEY (group_id) REFERENCES public.auth_group(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: auth_permission auth_permission_content_type_id_2f476e4b_fk_django_co; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.auth_permission
+    ADD CONSTRAINT auth_permission_content_type_id_2f476e4b_fk_django_co FOREIGN KEY (content_type_id) REFERENCES public.django_content_type(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: django_admin_log django_admin_log_content_type_id_c4bce8eb_fk_django_co; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_admin_log
+    ADD CONSTRAINT django_admin_log_content_type_id_c4bce8eb_fk_django_co FOREIGN KEY (content_type_id) REFERENCES public.django_content_type(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: django_admin_log django_admin_log_user_id_c564eba6_fk_USUARIO_id_usuario; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.django_admin_log
+    ADD CONSTRAINT "django_admin_log_user_id_c564eba6_fk_USUARIO_id_usuario" FOREIGN KEY (user_id) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: token_blacklist_blacklistedtoken token_blacklist_blacklistedtoken_token_id_3cc7fe56_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_blacklistedtoken
+    ADD CONSTRAINT token_blacklist_blacklistedtoken_token_id_3cc7fe56_fk FOREIGN KEY (token_id) REFERENCES public.token_blacklist_outstandingtoken(id) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- Name: token_blacklist_outstandingtoken token_blacklist_outs_user_id_83bc629a_fk_USUARIO_i; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.token_blacklist_outstandingtoken
+    ADD CONSTRAINT "token_blacklist_outs_user_id_83bc629a_fk_USUARIO_i" FOREIGN KEY (user_id) REFERENCES public."USUARIO"(id_usuario) DEFERRABLE INITIALLY DEFERRED;
+
+
+--
+-- PostgreSQL database dump complete
+--
+
+\unrestrict SilkRoadSchema

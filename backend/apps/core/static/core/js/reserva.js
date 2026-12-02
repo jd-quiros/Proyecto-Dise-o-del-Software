@@ -1,6 +1,9 @@
+/* SilkRoad · Reserva de citas conectada a la API.
 
-/* SilkRoad · Reserva visual de demostración.
-   NO consulta disponibilidad, NO bloquea horarios, NO guarda reservas. */
+   - Servicio:        GET  /servicios/{id}                 (RF-04)
+   - Disponibilidad:  GET  /servicios/{id}/disponibilidad   (RF-08, usa el horario del DSL)
+   - Reservar:        POST /citas                           (RF-09)
+   - Sugerencias:     GET  /servicios/{id}/sugerencias      (RF-27, BeautyAdvisor Agent) */
 
 (() => {
     "use strict";
@@ -8,119 +11,41 @@
     const mount = document.querySelector(".booking-page");
     if (!mount) return;
 
+    const api = window.SilkRoadAPI;
     const $ = id => document.getElementById(id);
 
-    const photos = [
-        "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=1000",
-        "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=1000",
-        "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=1000"
-    ];
-
-    // Los IDs coinciden con el catálogo de servicios.
-    const records = [
-        ["Microblading", "cejas", "Diseño pelo a pelo con pigmento semipermanente.", 120, 85000, 0],
-        ["Retoque de microblading", "cejas", "Repaso del pigmento a los 30 días de sesión.", 60, 35000, 0],
-        ["Laminado de cejas", "cejas", "Peinado y fijación para cejas más definidas.", 60, 22000, 0],
-        ["Diseño con hilo", "cejas", "Forma según tu rostro con hilo de algodón.", 60, 15000, 0],
-        ["Tinte de cejas", "cejas", "Color uniforme que dura de 3 a 4 semanas.", 60, 12000, 0],
-        ["Microshading", "cejas", "Efecto polvo para un acabado más definido.", 120, 90000, 0],
-
-        ["Corte y peinado", "cabello", "Corte personalizado con acabado profesional.", 60, 18000, 2],
-        ["Coloración completa", "cabello", "Color y tratamiento según tu cabello.", 150, 45000, 2],
-        ["Alisado", "cabello", "Tratamiento para un cabello más suave.", 180, 65000, 2],
-        ["Hidratación capilar", "cabello", "Nutrición intensa y brillo.", 60, 25000, 2],
-
-        ["Depilación de piernas", "depilacion", "Sesión de depilación con cuidado de piel.", 60, 28000, 1],
-        ["Depilación de axilas", "depilacion", "Sesión rápida y confortable.", 30, 15000, 1],
-        ["Depilación facial", "depilacion", "Cuidado delicado de zonas faciales.", 30, 18000, 1],
-        ["Depilación de brazos", "depilacion", "Sesión completa para brazos.", 45, 22000, 1],
-
-        ["Masaje relajante", "masajes", "Presión media con aceites tibios.", 60, 28000, 1],
-        ["Masaje descontracturante", "masajes", "Ayuda a aliviar la tensión muscular.", 90, 35000, 1],
-        ["Masaje con piedras", "masajes", "Relajación con piedras calientes.", 90, 38000, 1],
-        ["Masaje de espalda", "masajes", "Sesión centrada en espalda y cuello.", 45, 22000, 1],
-
-        ["Limpieza facial profunda", "facial", "Exfoliación, extracción y mascarilla.", 75, 32000, 1],
-        ["Hidratación facial", "facial", "Tratamiento hidratante personalizado.", 60, 27000, 1],
-        ["Facial revitalizante", "facial", "Recuperá luminosidad y suavidad.", 90, 40000, 1],
-        ["Tratamiento anti-edad", "facial", "Cuidado facial de efecto reafirmante.", 90, 45000, 1],
-
-        ["Envoltura de arcilla", "corporal", "Tratamiento reafirmante para la piel.", 90, 38000, 1],
-        ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, 1],
-        ["Corte, color y peinado", "cabello", "Asesoría de estilo, lavado, corte o color y peinado personalizado.", 60, 18000, 2],
-        ["Depilación láser", "depilacion", "Valoración de la piel, sesión de depilación láser y recomendaciones posteriores.", 30, 25000, 1]
-    ];
-
-    const names = {
-        cejas: "Cejas",
-        cabello: "Cabello",
-        depilacion: "Depilación",
-        masajes: "Masajes",
-        facial: "Facial",
-        corporal: "Corporal"
+    const photos = {
+        cejas: "https://images.pexels.com/photos/3993449/pexels-photo-3993449.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        cabello: "https://images.pexels.com/photos/3993443/pexels-photo-3993443.jpeg?auto=compress&cs=tinysrgb&w=1000",
+        otro: "https://images.pexels.com/photos/3985360/pexels-photo-3985360.jpeg?auto=compress&cs=tinysrgb&w=1000"
     };
+    const galleryPhotos = [photos.cejas, photos.otro, photos.cabello];
 
-    /* ==========================================
-       SERVICIO SELECCIONADO
-       ========================================== */
-
-    const param = new URLSearchParams(location.search).get("servicio");
-    const index = param === null ? NaN : Number(param);
-
-    // No abrir Microblading por defecto si el servicio no existe.
-    // Una reserva siempre debe iniciar con la selección explícita del servicio.
-    if (!Number.isInteger(index) || index < 0 || index >= records.length) {
+    const serviceId = Number(new URLSearchParams(location.search).get("servicio"));
+    if (!Number.isInteger(serviceId) || serviceId <= 0) {
         window.location.replace("/servicios/");
         return;
     }
 
-    const item = records[index];
-
-    const [
-        name,
-        category,
-        description,
-        duration,
-        price,
-        photoIndex
-    ] = item;
-
-    const money = amount =>
-        "₡" + amount.toLocaleString("es-CR").replace(/\./g, " ");
+    let service = null;
+    let photo = photos.otro;
 
     /* ==========================================
-       FECHAS Y HORARIOS
+       FECHAS
        ========================================== */
 
     const dateFormatter = new Intl.DateTimeFormat("es-CR", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "America/Costa_Rica"
+        day: "numeric", month: "long", year: "numeric"
     });
 
     const today = new Date();
     today.setHours(0, 0, 0, 0);
 
-    let month = new Date(
-        today.getFullYear(),
-        today.getMonth(),
-        1
-    );
-
+    let month = new Date(today.getFullYear(), today.getMonth(), 1);
     let chosenDate = null;
-    let chosenTime = null;
-    let stage = "detail";
-
-    // Horarios demostrativos.
-    const timeOptions = [
-        { t: "8:00 a. m.", full: true },
-        { t: "10:00 a. m.", full: true },
-        { t: "12:00 p. m.", full: true },
-        { t: "1:00 p. m.", full: false },
-        { t: "3:00 p. m.", full: false },
-        { t: "5:00 p. m.", full: false }
-    ];
+    let chosenSlot = null;   // { inicio, fin } tal como los devuelve la API
+    let slots = [];          // lista de { inicio, fin, libre }
+    let dayReason = "";
 
     const dayKey = date => [
         date.getFullYear(),
@@ -128,490 +53,474 @@
         String(date.getDate()).padStart(2, "0")
     ].join("-");
 
-    const weekday = date =>
-        new Intl.DateTimeFormat("es-CR", {
-            weekday: "long"
-        }).format(date);
+    const weekday = date => new Intl.DateTimeFormat("es-CR", { weekday: "long" }).format(date);
+    const prettyDate = date => date ? dateFormatter.format(date) : "Por elegir";
+    const labelDate = date => date
+        ? weekday(date) + " " + date.getDate() + " de " +
+          new Intl.DateTimeFormat("es-CR", { month: "long" }).format(date)
+        : "Elegí un día";
 
-    const prettyDate = date =>
-        date ? dateFormatter.format(date) : "Por elegir";
-
-    const labelDate = date =>
-        date
-            ? weekday(date) + " " +
-              date.getDate() + " de " +
-              new Intl.DateTimeFormat("es-CR", {
-                  month: "long"
-              }).format(date)
-            : "Elegí un día";
-
-    /* ==========================================
-       FECHAS MÓVILES
-       ========================================== */
-
-    function mobileDays() {
-        const container = $("booking-mobile-days");
-        container.replaceChildren();
-
-        for (let offset = 0; offset < 5; offset++) {
-            const date = new Date(today);
-            date.setDate(today.getDate() + offset);
-
-            const button = document.createElement("button");
-            button.type = "button";
-
-            button.innerHTML = `
-                <span>
-                    ${new Intl.DateTimeFormat("es-CR", {
-                        weekday: "short"
-                    }).format(date)}
-                </span>
-                <strong>${date.getDate()}</strong>
-            `;
-
-            button.classList.toggle(
-                "is-selected",
-                !!chosenDate &&
-                dayKey(date) === dayKey(chosenDate)
-            );
-
-            button.addEventListener("click", () => {
-                pickDate(date);
-            });
-
-            container.append(button);
-        }
+    function showError(text) {
+        $("booking-error").textContent = text || "";
     }
 
     /* ==========================================
        CALENDARIO
        ========================================== */
 
-    function calendar() {
-        const title = new Intl.DateTimeFormat("es-CR", {
-            month: "long",
-            year: "numeric"
-        }).format(month);
-
-        $("booking-month-title").textContent =
-            title[0].toUpperCase() + title.slice(1);
-
-        $("booking-prev-month").disabled =
-            month.getFullYear() === today.getFullYear() &&
-            month.getMonth() === today.getMonth();
-
-        const grid = $("booking-calendar");
-        grid.replaceChildren();
-
-        const first = (
-            new Date(
-                month.getFullYear(),
-                month.getMonth(),
-                1
-            ).getDay() + 6
-        ) % 7;
-
-        for (let i = 0; i < first; i++) {
-            grid.append(document.createElement("span"));
-        }
-
-        const count = new Date(
-            month.getFullYear(),
-            month.getMonth() + 1,
-            0
-        ).getDate();
-
-        for (let day = 1; day <= count; day++) {
-            const date = new Date(
-                month.getFullYear(),
-                month.getMonth(),
-                day
-            );
-
-            const button = document.createElement("button");
-
-            button.type = "button";
-            button.textContent = String(day);
-            button.disabled = date < today;
-
-            button.classList.toggle(
-                "is-today",
-                dayKey(date) === dayKey(today)
-            );
-
-            button.classList.toggle(
-                "is-selected",
-                !!chosenDate &&
-                dayKey(date) === dayKey(chosenDate)
-            );
-
-            button.setAttribute(
-                "aria-label",
-                prettyDate(date)
-            );
-
-            if (
-                chosenDate &&
-                dayKey(date) === dayKey(chosenDate)
-            ) {
-                button.setAttribute("aria-pressed", "true");
-            }
-
-            button.addEventListener("click", () => {
-                pickDate(date);
-            });
-
-            grid.append(button);
-        }
-
-        mobileDays();
-    }
-
-    function pickDate(date) {
-        chosenDate = new Date(date);
-        chosenTime = null;
-
-        month = new Date(
-            date.getFullYear(),
-            date.getMonth(),
-            1
-        );
-
-        $("booking-suggestions").hidden = true;
-
-        calendar();
-        renderSlots();
-        updateSummary();
-    }
-
-    function chooseTime(time) {
-        chosenTime = time;
-
-        $("booking-suggestions").hidden = true;
-
-        renderSlots();
-        updateSummary();
-    }
-
-    /* ==========================================
-       HORARIOS
-       ========================================== */
-
-    function renderSlots() {
-        const container = $("booking-slots");
+    function mobileDays() {
+        const container = $("booking-mobile-days");
         container.replaceChildren();
-
-        $("booking-selected-day-label").textContent =
-            labelDate(chosenDate);
-
-        for (const option of timeOptions) {
+        for (let offset = 0; offset < 5; offset++) {
+            const date = new Date(today);
+            date.setDate(today.getDate() + offset);
             const button = document.createElement("button");
-
             button.type = "button";
-
-            button.innerHTML = `
-                ${option.t}
-                <span>
-                    ${option.full ? "Ocupado" : "Ejemplo"}
-                </span>
-            `;
-
-            button.classList.toggle(
-                "is-full",
-                option.full
-            );
-
-            button.classList.toggle(
-                "is-selected",
-                chosenTime === option.t
-            );
-
-            button.disabled = !chosenDate;
-
-            button.addEventListener("click", () => {
-                if (option.full) {
-                    showSuggestions();
-                    return;
-                }
-
-                chooseTime(option.t);
-            });
-
+            button.innerHTML = "<span>" +
+                new Intl.DateTimeFormat("es-CR", { weekday: "short" }).format(date) +
+                "</span><strong>" + date.getDate() + "</strong>";
+            button.classList.toggle("is-selected", !!chosenDate && dayKey(date) === dayKey(chosenDate));
+            button.addEventListener("click", () => pickDate(date));
             container.append(button);
         }
     }
 
+    function calendar() {
+        const title = new Intl.DateTimeFormat("es-CR", { month: "long", year: "numeric" }).format(month);
+        $("booking-month-title").textContent = title[0].toUpperCase() + title.slice(1);
+        $("booking-prev-month").disabled =
+            month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth();
+
+        const grid = $("booking-calendar");
+        grid.replaceChildren();
+        const first = (new Date(month.getFullYear(), month.getMonth(), 1).getDay() + 6) % 7;
+        for (let i = 0; i < first; i++) {
+            grid.append(document.createElement("span"));
+        }
+        const count = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+        for (let day = 1; day <= count; day++) {
+            const date = new Date(month.getFullYear(), month.getMonth(), day);
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = String(day);
+            button.disabled = date < today;
+            button.classList.toggle("is-today", dayKey(date) === dayKey(today));
+            const selected = !!chosenDate && dayKey(date) === dayKey(chosenDate);
+            button.classList.toggle("is-selected", selected);
+            button.setAttribute("aria-label", prettyDate(date));
+            if (selected) button.setAttribute("aria-pressed", "true");
+            button.addEventListener("click", () => pickDate(date));
+            grid.append(button);
+        }
+        mobileDays();
+    }
+
+    async function pickDate(date) {
+        chosenDate = new Date(date);
+        chosenSlot = null;
+        month = new Date(date.getFullYear(), date.getMonth(), 1);
+        $("booking-suggestions").hidden = true;
+        showError("");
+        calendar();
+        await loadSlots();
+        renderSlots();
+        updateSummary();
+    }
+
     /* ==========================================
-       SUGERENCIAS DE HORARIOS
+       DISPONIBILIDAD REAL
        ========================================== */
 
-    function showSuggestions() {
-        const box = $("booking-suggestions");
-        box.hidden = false;
+    // Pide los bloques libres a la API. Los huecos entre bloques libres (en horas
+    // y medias horas) se muestran como "No disponible": al tocarlos se consulta
+    // al agente BeautyAdvisor para que sugiera alternativas.
+    async function loadSlots() {
+        slots = [];
+        dayReason = "";
+        $("booking-slots").innerHTML = "<p>Consultando disponibilidad…</p>";
+        const result = await api.solicitar(
+            "GET", "/servicios/" + serviceId + "/disponibilidad?fecha=" + dayKey(chosenDate)
+        );
+        if (!result.ok) {
+            showError(api.mensajeError(result, "No se pudo consultar la disponibilidad."));
+            return;
+        }
+        const free = result.datos.bloques;
+        dayReason = result.datos.motivo || "";
+        if (free.length === 0) return;
 
-        const list = $("booking-suggestions-list");
-        list.replaceChildren();
+        const step = 30 * 60000;
+        const libres = {};
+        for (const bloque of free) {
+            libres[new Date(bloque.inicio).getTime()] = bloque;
+        }
+        const start = new Date(free[0].inicio).getTime();
+        const end = new Date(free[free.length - 1].inicio).getTime();
+        for (let t = start; t <= end; t += step) {
+            if (libres[t]) {
+                slots.push({ inicio: libres[t].inicio, fin: libres[t].fin, libre: true });
+            } else {
+                slots.push({ inicio: new Date(t).toISOString(), fin: null, libre: false });
+            }
+        }
+    }
 
-        const suggested = timeOptions
-            .filter(option => !option.full)
-            .slice(0, 3);
+    function renderSlots() {
+        const container = $("booking-slots");
+        container.replaceChildren();
+        $("booking-selected-day-label").textContent = labelDate(chosenDate);
 
-        for (const time of suggested) {
+        if (chosenDate && slots.length === 0) {
+            const p = document.createElement("p");
+            p.textContent = dayReason === "feriado"
+                ? "Ese día es feriado. Elegí otra fecha."
+                : "No hay horarios disponibles ese día. Elegí otra fecha.";
+            container.append(p);
+            return;
+        }
+
+        for (const slot of slots) {
             const button = document.createElement("button");
-
             button.type = "button";
-            button.textContent = time.t + " · Sugerido";
-
+            button.innerHTML = api.hora(slot.inicio) +
+                "<span>" + (slot.libre ? "Disponible" : "No disponible") + "</span>";
+            button.classList.toggle("is-full", !slot.libre);
+            button.classList.toggle("is-selected", !!chosenSlot && chosenSlot.inicio === slot.inicio);
             button.addEventListener("click", () => {
-                chooseTime(time.t);
+                if (!slot.libre) {
+                    showSuggestions(slot.inicio);
+                    return;
+                }
+                chooseSlot(slot);
             });
+            container.append(button);
+        }
+    }
 
+    function chooseSlot(slot) {
+        chosenSlot = { inicio: slot.inicio, fin: slot.fin };
+        $("booking-suggestions").hidden = true;
+        showError("");
+        renderSlots();
+        updateSummary();
+    }
+
+    /* ==========================================
+       AGENTE BEAUTYADVISOR
+       ========================================== */
+
+    async function showSuggestions(requestedIso) {
+        const box = $("booking-suggestions");
+        const list = $("booking-suggestions-list");
+        box.hidden = false;
+        list.replaceChildren();
+        $("booking-suggestions-text").textContent = "BeautyAdvisor está buscando horarios cercanos…";
+
+        const result = await api.solicitar(
+            "GET", "/servicios/" + serviceId + "/sugerencias?inicio=" + encodeURIComponent(requestedIso)
+        );
+        if (!result.ok) {
+            $("booking-suggestions-text").textContent =
+                "El asistente no está disponible ahora; elegí un horario de la lista.";
+            return;
+        }
+        const alternatives = result.datos.alternativas;
+        $("booking-suggestions-text").textContent = alternatives.length
+            ? "BeautyAdvisor te sugiere estos horarios cercanos:"
+            : (result.datos.mensaje || "No hay alternativas cercanas.");
+
+        for (const alt of alternatives) {
+            const button = document.createElement("button");
+            button.type = "button";
+            const sameDay = chosenDate && dayKey(new Date(alt.inicio)) === dayKey(chosenDate);
+            button.textContent = (sameDay ? "" : prettyDate(new Date(alt.inicio)) + ", ") +
+                api.hora(alt.inicio) + " · Sugerido";
+            button.addEventListener("click", async () => {
+                const altDate = new Date(alt.inicio);
+                altDate.setHours(0, 0, 0, 0);
+                if (!chosenDate || dayKey(altDate) !== dayKey(chosenDate)) {
+                    await pickDate(altDate);
+                }
+                chooseSlot({ inicio: alt.inicio, fin: alt.fin });
+                showStage("calendar");
+            });
             list.append(button);
         }
     }
 
     /* ==========================================
-       RESUMEN DE RESERVA
+       BEAUTYADVISOR CON IA (POST /servicios/{id}/asistente)
+       ========================================== */
+
+    function describirOpcion(iso) {
+        const fecha = new Date(iso);
+        const dia = new Intl.DateTimeFormat("es-CR", {
+            weekday: "short", day: "numeric", month: "short", timeZone: "America/Costa_Rica"
+        }).format(fecha);
+        return dia + ", " + api.hora(iso);
+    }
+
+    async function elegirOpcionDelAsistente(opcion) {
+        // La fecha del calendario se toma en hora de Costa Rica, igual que el resto de la página.
+        const partes = new Intl.DateTimeFormat("en-CA", {
+            year: "numeric", month: "2-digit", day: "2-digit", timeZone: "America/Costa_Rica"
+        }).format(new Date(opcion.inicio)).split("-");
+        const fecha = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]));
+        await pickDate(fecha);
+        chooseSlot({ inicio: opcion.inicio, fin: opcion.fin });
+        $("booking-to-review").focus();
+    }
+
+    async function preguntarAlAsistente(evento) {
+        evento.preventDefault();
+        const campo = $("booking-advisor-text");
+        const boton = $("booking-advisor-send");
+        const resultado = $("booking-advisor-result");
+        const texto = campo.value.trim();
+
+        resultado.replaceChildren();
+        if (!texto) {
+            campo.setAttribute("aria-invalid", "true");
+            const aviso = document.createElement("p");
+            aviso.className = "is-error";
+            aviso.textContent = "Escribí cuándo te queda bien, por ejemplo: el sábado en la mañana.";
+            resultado.append(aviso);
+            campo.focus();
+            return;
+        }
+        campo.setAttribute("aria-invalid", "false");
+        boton.disabled = true;
+        boton.textContent = "Buscando…";
+        const espera = document.createElement("p");
+        espera.textContent = "BeautyAdvisor está revisando la agenda…";
+        resultado.append(espera);
+
+        const respuesta = await api.solicitar("POST", "/servicios/" + serviceId + "/asistente", { texto: texto });
+        boton.disabled = false;
+        boton.textContent = "Buscar";
+        resultado.replaceChildren();
+
+        if (!respuesta.ok) {
+            const error = document.createElement("p");
+            error.className = "is-error";
+            if (respuesta.estado === 429) {
+                error.textContent = "Hiciste muchas consultas seguidas. Esperá un minuto o elegí en el calendario.";
+            } else {
+                error.textContent = api.mensajeError(respuesta, "El asistente no respondió. Elegí un horario en el calendario.");
+            }
+            resultado.append(error);
+            return;
+        }
+
+        const mensaje = document.createElement("p");
+        mensaje.textContent = respuesta.datos.mensaje;
+        resultado.append(mensaje);
+
+        const opciones = respuesta.datos.opciones;
+        if (opciones.length) {
+            const lista = document.createElement("div");
+            lista.className = "booking-advisor-options";
+            for (const opcion of opciones) {
+                const elegir = document.createElement("button");
+                elegir.type = "button";
+                elegir.textContent = describirOpcion(opcion.inicio);
+                elegir.setAttribute("aria-label", "Elegir " + api.fechaLarga(opcion.inicio) + " a las " + api.hora(opcion.inicio));
+                elegir.addEventListener("click", function () {
+                    elegirOpcionDelAsistente(opcion);
+                });
+                lista.append(elegir);
+            }
+            resultado.append(lista);
+        }
+
+        const origen = document.createElement("span");
+        origen.className = "booking-advisor-origin";
+        if (respuesta.datos.origen === "ia") {
+            origen.textContent = "Sugerido por IA · verificado con la agenda";
+        } else {
+            origen.textContent = "Sugerido por reglas (asistente IA no disponible)";
+        }
+        resultado.append(origen);
+    }
+
+    $("booking-advisor").addEventListener("submit", preguntarAlAsistente);
+
+    /* ==========================================
+       RESUMEN Y ETAPAS
        ========================================== */
 
     function updateSummary() {
-        $("summary-date").textContent =
-            prettyDate(chosenDate);
-
-        $("summary-time").textContent =
-            chosenTime || "Por elegir";
-
-        $("booking-to-review").disabled =
-            !(chosenDate && chosenTime);
+        $("summary-date").textContent = prettyDate(chosenDate);
+        $("summary-time").textContent = chosenSlot ? api.hora(chosenSlot.inicio) : "Por elegir";
+        $("booking-to-review").disabled = !(chosenDate && chosenSlot);
     }
-
-    /* ==========================================
-       NAVEGACIÓN ENTRE ETAPAS
-       ========================================== */
 
     function showStage(next) {
-        stage = next;
-
         mount.dataset.mobileStep = next;
-
         document.querySelectorAll(".booking-stage").forEach(section => {
             const current = section.dataset.stage;
+            section.hidden = current === "detail" ? false : current !== next;
+        });
+        document.querySelector('[data-stage="detail"]').hidden = next === "confirmed";
+        if (next === "detail") {
+            $("booking-to-review").disabled = !(chosenDate && chosenSlot);
+        }
+        window.scrollTo({ top: 0, behavior: "instant" });
+    }
 
-            if (current === "detail") {
-                // En escritorio, el detalle permanece visible.
-                section.hidden = false;
-            } else {
-                section.hidden = current !== next;
-            }
+    /* ==========================================
+       CONFIRMAR (POST /citas)
+       ========================================== */
+
+    async function confirm() {
+        if (!(chosenDate && chosenSlot)) return;
+        if (!api.haySesion()) {
+            api.pedirSesion();
+            return;
+        }
+        const button = $("booking-confirm");
+        button.disabled = true;
+        button.textContent = "Confirmando…";
+
+        const result = await api.solicitar("POST", "/citas", {
+            servicio_id: serviceId,
+            inicio: chosenSlot.inicio
         });
 
-        document.querySelector(
-            '[data-stage="detail"]'
-        ).hidden = next === "confirmed";
+        button.disabled = false;
+        button.textContent = "Confirmar cita";
 
-        if (next === "detail") {
-            $("booking-to-review").disabled =
-                !(chosenDate && chosenTime);
+        if (result.ok) {
+            const cita = result.datos;
+            $("confirmed-service").textContent = cita.servicio.nombre;
+            $("confirmed-date").textContent = api.fechaLarga(cita.inicio);
+            $("confirmed-time").textContent = api.hora(cita.inicio) + " – " + api.hora(cita.fin);
+            $("confirmed-price").textContent = api.colones(service.precio);
+            showStage("confirmed");
+            return;
         }
 
-        window.scrollTo({
-            top: 0,
-            behavior: "instant"
-        });
+        if (result.estado === 401) {
+            api.pedirSesion();
+            return;
+        }
+
+        // 409 horario_ocupado: otra persona tomó el horario. Se vuelve al calendario
+        // con la disponibilidad actualizada y las sugerencias del agente.
+        const requested = chosenSlot.inicio;
+        showStage("calendar");
+        if (result.estado === 409) {
+            chosenSlot = null;
+            await loadSlots();
+            renderSlots();
+            updateSummary();
+            showError("Ese horario se acaba de ocupar.");
+            await showSuggestions(requested);
+        } else {
+            showError(api.mensajeError(result, "No se pudo reservar la cita."));
+        }
     }
 
     /* ==========================================
-       MOSTRAR INFORMACIÓN DEL SERVICIO
+       CARGA DEL SERVICIO
        ========================================== */
 
-    $("breadcrumb-category").textContent =
-        names[category];
+    function fillService() {
+        const category = api.clave(service.categoria.nombre);
+        photo = photos[category] || photos.otro;
+        const price = api.colones(service.precio);
 
-    $("breadcrumb-service").textContent =
-        name;
+        $("breadcrumb-category").textContent = service.categoria.nombre;
+        $("breadcrumb-service").textContent = service.nombre;
+        $("booking-category").textContent = service.categoria.nombre.toUpperCase();
+        $("booking-service-title").textContent = service.nombre;
+        $("booking-duration").textContent = "◷ " + service.duracion_minutos + " min";
+        $("booking-price").textContent = "▤ " + price;
+        $("booking-mobile-price").textContent = price;
+        $("booking-description").textContent = service.descripcion;
+        $("booking-extra").textContent = "✓ Atención personalizada";
+        $("summary-service").textContent = service.nombre;
+        $("summary-price").textContent = price;
+        $("booking-photo").src = photo;
 
-    $("booking-category").textContent =
-        names[category].toUpperCase();
-
-    $("booking-service-title").textContent =
-        name;
-
-    $("booking-duration").textContent =
-        "◷ " + duration + " min";
-
-    $("booking-price").textContent =
-        "▤ " + money(price);
-
-    $("booking-mobile-price").textContent =
-        money(price);
-
-    $("booking-description").textContent =
-        description;
-
-    $("booking-extra").textContent =
-        category === "cejas" && index === 0
-            ? "▣ Retoque incluido a 30 días"
-            : "✓ Atención personalizada";
-
-    $("summary-service").textContent = name;
-    $("summary-price").textContent = money(price);
-
-    $("booking-photo").src = photos[photoIndex];
-
-    /* ==========================================
-       QUÉ INCLUYE EL SERVICIO
-       ========================================== */
-
-    const includes = index === 0
-        ? [
-            "Diagnóstico de forma y color según tu rostro",
-            "Diseño previo con lápiz para tu aprobación",
-            "Anestesia tópica para mayor comodidad",
-            "Retoque a los 30 días sin costo adicional"
-        ]
-        : [
+        const list = $("booking-includes-list");
+        list.replaceChildren();
+        const includes = [
             "Evaluación del servicio y asesoría personalizada",
-            "Atención profesional según tus necesidades"
+            "Atención profesional según tus necesidades",
+            "Duración aproximada: " + service.duracion_minutos + " minutos"
         ];
-
-    $("booking-includes-list").replaceChildren();
-
-    for (const statement of includes) {
-        const li = document.createElement("li");
-
-        li.textContent = statement;
-
-        $("booking-includes-list").append(li);
+        for (const statement of includes) {
+            const li = document.createElement("li");
+            li.textContent = statement;
+            list.append(li);
+        }
     }
 
     /* ==========================================
-       GALERÍA DE IMÁGENES
+       EVENTOS
        ========================================== */
 
     document.querySelectorAll("[data-photo]").forEach(button => {
         button.addEventListener("click", () => {
-            $("booking-photo").src =
-                photos[Number(button.dataset.photo)];
-
+            $("booking-photo").src = galleryPhotos[Number(button.dataset.photo)] || photo;
             document.querySelectorAll("[data-photo]").forEach(other => {
-                other.classList.toggle(
-                    "is-selected",
-                    other === button
-                );
+                other.classList.toggle("is-selected", other === button);
             });
         });
     });
 
-    /* ==========================================
-       EVENTOS DEL CALENDARIO
-       ========================================== */
-
     $("booking-prev-month").addEventListener("click", () => {
-        month = new Date(
-            month.getFullYear(),
-            month.getMonth() - 1,
-            1
-        );
-
+        month = new Date(month.getFullYear(), month.getMonth() - 1, 1);
         calendar();
     });
-
     $("booking-next-month").addEventListener("click", () => {
-        month = new Date(
-            month.getFullYear(),
-            month.getMonth() + 1,
-            1
-        );
-
+        month = new Date(month.getFullYear(), month.getMonth() + 1, 1);
         calendar();
     });
-
-    /* ==========================================
-       BOTONES DE NAVEGACIÓN
-       ========================================== */
-
-    $("booking-open-calendar").addEventListener("click", () => {
-        showStage("calendar");
-    });
-
-    $("booking-back-calendar").addEventListener("click", () => {
-        showStage("detail");
-    });
-
+    $("booking-open-calendar").addEventListener("click", () => showStage("calendar"));
+    $("booking-back-calendar").addEventListener("click", () => showStage("detail"));
     $("booking-to-review").addEventListener("click", () => {
-        if (!(chosenDate && chosenTime)) return;
-
-        $("review-photo").src = photos[photoIndex];
-
-        $("review-name").textContent = name;
-
-        $("review-meta").textContent =
-            duration + " min · " + money(price);
-
-        $("review-date").textContent =
-            prettyDate(chosenDate);
-
-        $("review-time").textContent =
-            chosenTime;
-
-        $("review-total").textContent =
-            money(price);
-
+        if (!(chosenDate && chosenSlot)) return;
+        $("review-photo").src = photo;
+        $("review-name").textContent = service.nombre;
+        $("review-meta").textContent = service.duracion_minutos + " min · " + api.colones(service.precio);
+        $("review-date").textContent = api.fechaLarga(chosenSlot.inicio);
+        $("review-time").textContent = api.hora(chosenSlot.inicio);
+        $("review-total").textContent = api.colones(service.precio);
         showStage("review");
     });
-
-    $("booking-back-review").addEventListener("click", () => {
-        showStage("calendar");
-    });
-
-    /* ==========================================
-       CONFIRMACIÓN DEMOSTRATIVA
-       ========================================== */
-
-    $("booking-confirm").addEventListener("click", () => {
-        // No envía ni registra reservas reales.
-
-        $("confirmed-service").textContent = name;
-
-        $("confirmed-date").textContent =
-            prettyDate(chosenDate);
-
-        $("confirmed-time").textContent =
-            chosenTime;
-
-        $("confirmed-price").textContent =
-            money(price);
-
-        showStage("confirmed");
-    });
-
+    $("booking-back-review").addEventListener("click", () => showStage("calendar"));
+    $("booking-confirm").addEventListener("click", confirm);
     $("booking-restart").addEventListener("click", () => {
-        chosenTime = null;
+        chosenSlot = null;
         chosenDate = null;
-
-        month = new Date(
-            today.getFullYear(),
-            today.getMonth(),
-            1
-        );
-
+        slots = [];
+        month = new Date(today.getFullYear(), today.getMonth(), 1);
         calendar();
         renderSlots();
         updateSummary();
-
-        showStage("detail");
+        showStage("calendar");
     });
 
     /* ==========================================
        INICIALIZACIÓN
        ========================================== */
 
-    calendar();
-    renderSlots();
-    updateSummary();
-    showStage("calendar");
+    async function start() {
+        const result = await api.solicitar("GET", "/servicios/" + serviceId);
+        if (!result.ok) {
+            window.location.replace("/servicios/");
+            return;
+        }
+        service = result.datos;
+        fillService();
+        calendar();
+        renderSlots();
+        updateSummary();
+        showStage("calendar");
+        mount.dataset.mobileStep = "detail";
+    }
 
-    // En móvil se inicia desde el detalle.
-    // En escritorio se muestra el calendario a la derecha.
-    mount.dataset.mobileStep = "detail";
+    start();
 })();

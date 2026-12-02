@@ -7,7 +7,7 @@ reflejarse también en el documento de la Etapa 1 que corresponda (columna "Actu
 | ID | Fecha | Cambio | Componente | Actualizar |
 |---|---|---|---|---|
 | RCA-01 | 12/11/2026 | Stack: Django + DRF y React en lugar de Next.js/Node | Todo el sistema | Requerimientos (RNF-17), Visión |
-| RCA-02 | 12/11/2026 | Frontend como aplicación React separada, autenticación con JWT | Web, Identidad | Arquitectura (C4 nivel 2 y 3) |
+| RCA-02 | 12/11/2026, actualizado 21/11/2026 | Frontend con plantillas de Django y JavaScript que consume la API; autenticación con JWT | Web, Identidad | Arquitectura (C4 nivel 2 y 3) |
 | RCA-03 | 12/11/2026 | Pasarela de pagos simulada detrás de un adaptador | Pagos | Arquitectura (sección 5.2, ADR-003), Requerimientos (RF-14, RF-15) |
 | RCA-04 | 12/11/2026 | Nuevo DSL de horarios dentro de Administración | Administración, Citas | Arquitectura (C4 nivel 3), Modelo de datos |
 | RCA-05 | 12/11/2026 | Notificaciones por adaptador de consola | Notificaciones | Arquitectura (C4 nivel 2) |
@@ -29,18 +29,25 @@ reflejarse también en el documento de la Etapa 1 que corresponda (columna "Actu
   mantiene porque las decisiones de integridad (ADR-002, ADR-003) dependen de él.
 - **Impacto:** ninguno sobre los requerimientos funcionales. Se actualiza el texto del RNF-17.
 
-## RCA-02 - Frontend separado y JWT
+## RCA-02 - Frontend que consume la API y JWT
 
 - **Antes:** el C4 nivel 2 indica que la web consume la API por HTTPS y que la separación
   frontend/backend es lógica; el componente de Identidad menciona una "API de sesiones".
-- **Ahora:** el frontend es una aplicación React independiente que consume la API REST
-  (`docs/api-contract.md`). La autenticación usa JWT: token de acceso de 30 minutos (en
-  memoria del navegador) y token de refresco de 7 días (en localStorage) con lista negra al
-  cerrar sesión.
-- **Motivo:** permite que frontend y backend avancen en paralelo con un contrato fijo y que
-  el frontend trabaje con datos simulados mientras la API se completa. JWT evita depender de
-  cookies de sesión entre dos orígenes distintos durante el desarrollo.
-- **Impacto:** el cierre de sesión (RF-06) se cumple invalidando el token de refresco.
+- **Decisión inicial (12/11):** frontend en React como aplicación separada.
+- **Ahora (21/11):** el frontend se implementó con **plantillas de Django y JavaScript**
+  (app `core`), servidas por el mismo proyecto. Las pantallas no leen la base de datos: todo
+  dato pasa por la API REST (`docs/api-contract.md`) mediante `fetch`, a través de un único
+  cliente (`core/static/core/js/api.js`). Así se mantiene la separación lógica del C4 nivel 2
+  aunque ambos se desplieguen juntos, como ya permitía la Arquitectura.
+- **Autenticación:** JWT. Token de acceso de 30 minutos solo en memoria del navegador y token
+  de refresco de 7 días en localStorage; al cargar cada página se pide un acceso nuevo con el
+  refresco. Al cerrar sesión el refresco se invalida en el servidor (lista negra).
+- **Motivo del cambio a plantillas:** el equipo avanzó más rápido con HTML, CSS y JavaScript
+  sin una herramienta de compilación adicional; al servirse desde el mismo origen no hace
+  falta configurar CORS.
+- **Impacto:** el cierre de sesión (RF-06) se cumple invalidando el token de refresco. El
+  frontend trabajó primero con datos simulados y luego se conectó a la API sin cambiar el
+  contrato.
 
 ## RCA-03 - Pasarela de pagos simulada
 

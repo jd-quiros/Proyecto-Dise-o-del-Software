@@ -4,6 +4,8 @@ from rest_framework_simplejwt.views import TokenRefreshView
 from . import views
 
 urlpatterns = [
+    path("auth/recuperar", views.recuperar),
+    path("auth/recuperar/confirmar", views.confirmar_recuperacion),
     path("auth/registro", views.registrar),
     path("auth/login", views.iniciar_sesion),
     path("auth/refresh", TokenRefreshView.as_view()),

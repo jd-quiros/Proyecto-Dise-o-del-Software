@@ -24,7 +24,7 @@ def bloques_libres(fecha, franjas, ocupados, duracion, intervalo, ahora):
     return bloques
 
 
-def disponibilidad(servicio, fecha, ahora=None):
+def disponibilidad(servicio, fecha, ahora=None, excluir_cita=None):
     ahora = ahora or timezone.now()
     desde = datetime.combine(fecha, time.min, ZONA)
     hasta = desde + timedelta(days=1)
@@ -43,7 +43,7 @@ def disponibilidad(servicio, fecha, ahora=None):
     ocupados = list(bloqueos.values_list("fecha_inicio", "fecha_fin"))
     ocupados.extend(Cita.objects.filter(
         servicio=servicio, estado="confirmada", fecha_inicio__lt=hasta, fecha_fin__gt=desde,
-    ).values_list("fecha_inicio", "fecha_fin"))
+    ).exclude(pk=excluir_cita).values_list("fecha_inicio", "fecha_fin"))
     intervalo = ConfiguracionHorario.objects.order_by("-actualizado_en", "-pk").values_list(
         "intervalo_minutos", flat=True
     ).first() or 15

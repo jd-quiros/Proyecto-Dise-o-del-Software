@@ -2,7 +2,7 @@
 /* ==========================================
    SILKROAD ESTÉTICA - CATÁLOGO DE SERVICIOS
 
-   Datos de demostración.
+   Datos desde la API del backend.
    Buscador conectado con Inicio.
    ========================================== */
 
@@ -33,48 +33,36 @@ document.addEventListener("DOMContentLoaded", () => {
        SERVICIOS
        ========================================== */
 
-    const servicios = [
-        ["Microblading", "cejas", "Diseño pelo a pelo con pigmento semipermanente.", 120, 85000, imgCejas],
-        ["Retoque de microblading", "cejas", "Repaso del pigmento a los 30 días de sesión.", 60, 35000, imgCejas],
-        ["Laminado de cejas", "cejas", "Peinado y fijación para cejas más definidas.", 60, 22000, imgCejas],
-        ["Diseño con hilo", "cejas", "Forma según tu rostro con hilo de algodón.", 60, 15000, imgCejas],
-        ["Tinte de cejas", "cejas", "Color uniforme que dura de 3 a 4 semanas.", 60, 12000, imgCejas],
-        ["Microshading", "cejas", "Efecto polvo para un acabado más definido.", 120, 90000, imgCejas],
+    /* Los servicios vienen de la API (GET /api/v1/servicios).
+       La imagen se elige según la categoría porque el modelo de datos
+       no guarda imagen para los servicios. */
 
-        ["Corte y peinado", "cabello", "Corte personalizado con acabado profesional.", 60, 18000, imgCabello],
-        ["Coloración completa", "cabello", "Color y tratamiento según tu cabello.", 150, 45000, imgCabello],
-        ["Alisado", "cabello", "Tratamiento para un cabello más suave.", 180, 65000, imgCabello],
-        ["Hidratación capilar", "cabello", "Nutrición intensa y brillo.", 60, 25000, imgCabello],
+    const imagenPorCategoria = {
+        cejas: imgCejas,
+        cabello: imgCabello
+    };
 
-        ["Depilación de piernas", "depilacion", "Sesión de depilación con cuidado de piel.", 60, 28000, imgFacial],
-        ["Depilación de axilas", "depilacion", "Sesión rápida y confortable.", 30, 15000, imgFacial],
-        ["Depilación facial", "depilacion", "Cuidado delicado de zonas faciales.", 30, 18000, imgFacial],
-        ["Depilación de brazos", "depilacion", "Sesión completa para brazos.", 45, 22000, imgFacial],
+    let servicios = [];
 
-        ["Masaje relajante", "masajes", "Presión media con aceites tibios.", 60, 28000, imgFacial],
-        ["Masaje descontracturante", "masajes", "Ayuda a aliviar la tensión muscular.", 90, 35000, imgFacial],
-        ["Masaje con piedras", "masajes", "Relajación con piedras calientes.", 90, 38000, imgFacial],
-        ["Masaje de espalda", "masajes", "Sesión centrada en espalda y cuello.", 45, 22000, imgFacial],
-
-        ["Limpieza facial profunda", "facial", "Exfoliación, extracción y mascarilla.", 75, 32000, imgFacial],
-        ["Hidratación facial", "facial", "Tratamiento hidratante personalizado.", 60, 27000, imgFacial],
-        ["Facial revitalizante", "facial", "Recuperá luminosidad y suavidad.", 90, 40000, imgFacial],
-        ["Tratamiento anti-edad", "facial", "Cuidado facial de efecto reafirmante.", 90, 45000, imgFacial],
-
-        ["Envoltura de arcilla", "corporal", "Tratamiento reafirmante para la piel.", 90, 38000, imgFacial],
-        ["Exfoliación corporal", "corporal", "Renovación y suavidad de la piel.", 60, 30000, imgFacial]
-    ].map((
-        [nombre, categoria, descripcion, duracion, precio, imagen],
-        id
-    ) => ({
-        id,
-        nombre,
-        categoria,
-        descripcion,
-        duracion,
-        precio,
-        imagen
-    }));
+    async function cargarServicios() {
+        const resultado = await window.SilkRoadAPI.solicitar("GET", "/servicios?page_size=100");
+        const lista = [];
+        if (resultado.ok) {
+            for (const item of resultado.datos.resultados) {
+                const categoria = window.SilkRoadAPI.clave(item.categoria.nombre);
+                lista.push({
+                    id: item.id,
+                    nombre: item.nombre,
+                    categoria: categoria,
+                    descripcion: item.descripcion,
+                    duracion: item.duracion_minutos,
+                    precio: Number(item.precio),
+                    imagen: imagenPorCategoria[categoria] || imgFacial
+                });
+            }
+        }
+        servicios = lista;
+    }
 
     /* ==========================================
        ELEMENTOS DEL HTML
@@ -630,5 +618,5 @@ document.addEventListener("DOMContentLoaded", () => {
        INICIALIZACIÓN
        ========================================== */
 
-    render();
+    cargarServicios().then(render);
 });

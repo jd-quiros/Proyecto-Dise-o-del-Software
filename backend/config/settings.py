@@ -8,6 +8,7 @@ Nota: los nombres en mayúscula de este archivo los exige Django; no son constan
 """
 
 import os
+from secrets import token_urlsafe
 from datetime import timedelta
 from pathlib import Path
 
@@ -37,6 +38,7 @@ def leer_lista(nombre, por_defecto):
 
 
 SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY", "solo-para-desarrollo-cambiar")
+PAGO_SIMULADO_SECRETO = os.environ.get("PAGO_SIMULADO_SECRETO") or token_urlsafe(48)
 DEBUG = leer_booleano("DJANGO_DEBUG", True)
 ALLOWED_HOSTS = leer_lista("DJANGO_ALLOWED_HOSTS", ["localhost", "127.0.0.1"])
 
@@ -166,14 +168,27 @@ REST_FRAMEWORK = {
     ],
     "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
     "EXCEPTION_HANDLER": "apps.comun.api.manejar_excepcion",
+    "DEFAULT_THROTTLE_RATES": {
+        "asistente": os.environ.get("ASISTENTE_LIMITE", "10/min"),
+    },
 }
+
+# Agente BeautyAdvisor con IA (apps/agente/asistente.py). Sin llave se usan las reglas.
+GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
+# Lista separada por comas: si un modelo está saturado o retirado se prueba el siguiente.
+GEMINI_MODELO = os.environ.get("GEMINI_MODELO", "gemini-3.5-flash-lite,gemini-3.8-flash,gemini-3.1-flash-lite")
+GEMINI_TIEMPO_MAXIMO_MS = int(os.environ.get("GEMINI_TIEMPO_MAXIMO_MS", "30000"))
+GEMINI_TIEMPO_POR_MODELO_MS = int(os.environ.get("GEMINI_TIEMPO_POR_MODELO_MS", "12000"))
 
 SIMPLE_JWT = {
     "USER_ID_FIELD": "id_usuario",
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
-    "ROTATE_REFRESH_TOKENS": True,
-    "BLACKLIST_AFTER_ROTATION": True,
+    # Sin rotación: cada página renueva el acceso al cargar, y con rotación una navegación
+    # rápida (o dos pestañas) dejaba al navegador con un refresco ya invalidado y cerraba la
+    # sesión sola. El cierre de sesión sigue invalidando el refresco (lista negra).
+    "ROTATE_REFRESH_TOKENS": False,
+    "BLACKLIST_AFTER_ROTATION": False,
 }
 
 SPECTACULAR_SETTINGS = {

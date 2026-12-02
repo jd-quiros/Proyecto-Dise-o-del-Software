@@ -364,7 +364,7 @@ Cliente. Mismo formato de respuesta.
 
 ### POST `/carrito/items` [E2E]
 Cliente. `{ "producto_id": 30, "cantidad": 1 }`. Si el producto ya está, suma la cantidad.
-Errores: 409 `stock_insuficiente`, 400 si supera el máximo por compra (R6).
+Errores: 409 `stock_insuficiente`, 400 si supera 10 unidades por producto (R6).
 
 ### PATCH `/carrito/items/{producto_id}` [E2E]
 `{ "cantidad": 3 }`. Cantidad 0 equivale a eliminar.
@@ -427,7 +427,8 @@ precios y stock, crea el pedido en `pendiente_pago`, **reserva temporalmente el 
 }
 ```
 `metodo_entrega`: `envio` | `retiro_local`. `metodo_pago` en el prototipo: `tarjeta`
-(pasarela simulada). Errores: 409 `stock_insuficiente`, 400 carrito vacío o dirección ajena,
+(pasarela simulada). El demo cobra ₡2 500 por envío y ₡0 por retiro. Una repetición
+con la misma clave y solicitud devuelve 200 con el mismo pedido. Errores: 409 `stock_insuficiente`, 400 carrito vacío o dirección ajena,
 409 `operacion_repetida`.
 
 ### Pasarela simulada [E2E] - RF-15

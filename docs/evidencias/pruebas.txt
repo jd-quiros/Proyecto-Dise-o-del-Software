@@ -40,3 +40,40 @@ Destroying test database for alias 'default'...
 
 Verificación de Gemini real mediante el endpoint del asistente
 HTTP 200 | origen: ia | modelo: gemini-3.5-flash-lite
+
+Guía de lectura de la evidencia
+===============================
+
+- Found 62 test(s). Django encontró 62 pruebas.
+- Creating test database for alias 'default'... Django creó una base temporal
+  para la conexión de pruebas.
+- System check identified no issues (0 silenced). Los chequeos iniciales de
+  Django terminaron sin problemas ni avisos silenciados.
+- Cada punto indica una prueba que pasó. Los mensajes del asistente y del
+  comando de pagos pueden aparecer intercalados entre los puntos.
+- La respuesta no trae JSON. Una prueba simula una respuesta con formato
+  inválido para verificar que el asistente use las reglas de respaldo.
+- Falló la llamada a Gemini / Traceback. Una prueba inyecta una excepción
+  para verificar que el asistente siga respondiendo cuando falla el modelo.
+  En asistente.py:302, recomendar llama a preguntar_a_gemini. En
+  asistente.py:275, se llama a generate_content. En test_asistente.py:40,
+  el cliente falso ejecuta el guion de la prueba. En test_asistente.py:191,
+  el guion ejecuta raise ConnectionError("sin red"). Las marcas ^ indican
+  las expresiones que Python estaba ejecutando. La prueba comprueba que
+  el asistente devuelve HTTP 200 con origen: reglas.
+- modelo-a y modelo-b, 503 UNAVAILABLE. Los dos modelos simulados fallan.
+  El asistente agota los reintentos y usa las reglas de respaldo.
+- modelo-saturado, 503, y modelo-retirado, 404. Otra prueba simula ambos
+  errores y verifica que se pruebe el siguiente modelo disponible.
+- No hay GEMINI_API_KEY configurada. Una prueba vacía la clave a propósito
+  para verificar el respaldo en un entorno sin credenciales.
+- InsecureKeyLengthWarning. La clave JWT de desarrollo tiene 28 bytes.
+  PyJWT recomienda al menos 32 para SHA-256. El aviso aparece tanto al
+  firmar como al verificar el token.
+- Pagos expirados: 1. La primera ejecución del comando procesa un pago vencido.
+- Pagos expirados: 0. Al repetir el comando, el mismo pago no se vuelve a procesar.
+- Ran 62 tests in 7.110s / OK. Pasaron las 62 pruebas, sin fallos ni errores.
+- Destroying test database for alias 'default'... Django eliminó la base
+  temporal al terminar.
+- HTTP 200 | origen: ia | modelo: gemini-3.5-flash-lite. En una consulta
+  aparte al endpoint del asistente, Gemini real generó la respuesta.

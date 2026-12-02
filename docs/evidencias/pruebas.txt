@@ -33,7 +33,10 @@ Gemini modelo-retirado no respondió (404 NOT_FOUND) en 0.0 s; se prueba el sigu
 Pagos expirados: 0
 ......
 ----------------------------------------------------------------------
-Ran 62 tests in 6.823s
+Ran 62 tests in 7.110s
 
 OK
 Destroying test database for alias 'default'...
+
+Verificación de Gemini real mediante el endpoint del asistente
+HTTP 200 | origen: ia | modelo: gemini-3.5-flash-lite

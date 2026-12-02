@@ -663,9 +663,6 @@ La aprobación de JP del 12/11/2026 corresponde a la versión 1.0; esta revisió
 - [Carga de datos](evidencias/carga-datos-demo.txt), [vista previa ETL](evidencias/etl-vista-previa.png) e [importación aplicada](evidencias/etl-importacion-aplicada.png) son evidencias existentes.
 - La aplicación de notificaciones no tiene rutas propias registradas; el correo de recuperación usa el backend configurado. Confirmaciones automáticas de citas/pedidos no se acreditan por este contrato.
 - No se localizaron endpoints de gestión de roles, escritura de categorías ni reprogramación administrativa separada. El máximo de 10 unidades por producto es una constante de código, no una configuración administrativa expuesta.
-- Revisar la creación de servicios por la discrepancia de `imagen_url` (sección 3), los casos de concurrencia y las validaciones manuales E2E y responsive.
-- La configuración Swagger aún declara Etapa 2 y versión 0.1.0 en `SPECTACULAR_SETTINGS`; actualizar su metadata sin cambiar `/api/v1/`.
-- Los objetivos de rendimiento, cobertura y seguridad de los RNF requieren evidencias específicas. El timeout de Gemini no acredita el objetivo de latencia.
 - No subir claves reales ni archivos `.env`. Revisar la advertencia de longitud de clave JWT reportada en la evidencia.
 
 Este contrato documenta el código localizado en el ZIP indicado; no modifica el repositorio ni certifica una instalación o ejecución nueva.

@@ -25,14 +25,60 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    function destinoDespuesDeEntrar() {
-        const siguiente = new URLSearchParams(location.search).get("siguiente");
-        // Solo se aceptan rutas internas.
-        if (siguiente && siguiente.startsWith("/") && !siguiente.startsWith("//")) {
-            return siguiente;
-        }
-        return "/servicios/";
+function destinoDespuesDeEntrar(usuario) {
+
+    const siguiente = new URLSearchParams(
+        location.search
+    ).get("siguiente");
+
+    const rol = usuario ? usuario.rol : null;
+
+    // Cada rol interno tiene su pantalla principal.
+    if (rol === "especialista") {
+
+        return "/agenda/";
+
     }
+
+    if (rol === "administrador") {
+
+        return "/panel/";
+
+    }
+
+    // Para clientes se conserva el destino original,
+    // siempre que sea una ruta interna válida.
+    if (siguiente) {
+
+        try {
+
+            const destino = new URL(
+                siguiente,
+                location.origin
+            );
+
+            if (
+                siguiente.startsWith("/") &&
+                destino.origin === location.origin
+            ) {
+
+                return destino.pathname +
+                    destino.search +
+                    destino.hash;
+
+            }
+
+        } catch (error) {
+
+            // Se utilizará el destino predeterminado.
+
+        }
+
+    }
+
+    return "/servicios/";
+
+}
 
     /* ===== Iniciar sesión ===== */
 
@@ -54,8 +100,9 @@ document.addEventListener("DOMContentLoaded", function () {
             const resultado = await api.iniciarSesion(correo, contrasena);
             if (resultado.ok) {
                 mostrarEstado(estado, "Bienvenida, " + resultado.datos.usuario.nombre + ".", false);
-                location.href = destinoDespuesDeEntrar();
-            } else {
+            location.href = destinoDespuesDeEntrar(
+                resultado.datos.usuario
+            );            } else {
                 mostrarEstado(estado, api.mensajeError(resultado, "Correo o contraseña incorrectos."), true);
             }
         });

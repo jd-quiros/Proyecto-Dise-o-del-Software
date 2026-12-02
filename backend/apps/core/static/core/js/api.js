@@ -224,11 +224,19 @@
                 continue;
             }
             enlace.textContent = "Mi cuenta (" + usuario.nombre + ")";
-            // El administrador va a su panel; el cliente, a sus citas.
+            // Redirección según el rol del usuario autenticado.
             if (usuario.rol === "administrador") {
+
                 enlace.setAttribute("href", "/panel/");
+
+            } else if (usuario.rol === "especialista") {
+
+                enlace.setAttribute("href", "/agenda/");
+
             } else {
+
                 enlace.setAttribute("href", "/mis-citas/");
+
             }
         }
     }

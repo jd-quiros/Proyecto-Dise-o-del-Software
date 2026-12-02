@@ -48,6 +48,14 @@ urlpatterns = [
     path("recuperar-contrasena/",TemplateView.as_view(template_name="core/recuperar_contrasena.html"),name="recuperar_contrasena",),
     #mis citas
     path("mis-citas/",TemplateView.as_view(template_name="core/mis_citas.html"),name="mis_citas"),
+    # Agenda del especialista
+path(
+    "agenda/",
+    TemplateView.as_view(
+        template_name="core/agenda.html"
+    ),
+    name="agenda",
+),
     #mis pedidos
     path("mis-pedidos/",TemplateView.as_view(template_name="core/mis_pedidos.html"),name="mis_pedidos"),
     #perfil

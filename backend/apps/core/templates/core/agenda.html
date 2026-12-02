@@ -1,0 +1,305 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta name="description"
+          content="Agenda de citas del especialista de SilkRoad Estética">
+
+    <title>Mi agenda | SilkRoad Estética</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <script>
+        try {
+            if (localStorage.getItem("silkroad-theme") === "dark") {
+                document.documentElement.classList.add("dark-mode");
+            }
+        } catch (error) {}
+    </script>
+
+    <link rel="stylesheet"
+          href="{% static 'core/css/inicio.css' %}?v=9">
+
+    <link rel="stylesheet"
+          href="{% static 'core/css/agenda.css' %}?v=1">
+
+    <script defer src="{% static 'core/js/api.js' %}?v=4"></script>
+    <script defer src="{% static 'core/js/agenda.js' %}?v=1"></script>
+</head>
+
+<body class="agenda-body">
+
+    <!-- Encabezado -->
+    <header class="agenda-header">
+        <div class="agenda-header-inner">
+
+            <a href="/" class="agenda-brand"
+               aria-label="SilkRoad Estética, inicio">
+
+                <span class="agenda-brand-name">SilkRoad</span>
+                <span class="agenda-brand-subtitle">ESTÉTICA</span>
+
+            </a>
+
+            <nav class="agenda-navigation"
+                 aria-label="Navegación del especialista">
+
+                <a href="/agenda/"
+                   class="agenda-nav-link"
+                   aria-current="page">
+                    Mi agenda
+                </a>
+
+                <button type="button"
+                        id="agenda-theme"
+                        class="agenda-secondary-button"
+                        aria-pressed="false">
+                    Modo oscuro
+                </button>
+
+                <button type="button"
+                        id="agenda-logout"
+                        class="agenda-secondary-button">
+                    Cerrar sesión
+                </button>
+
+            </nav>
+
+        </div>
+    </header>
+
+    <!-- Contenido principal -->
+    <main class="agenda-main" id="contenido-principal">
+
+        <section class="agenda-intro">
+
+            <span class="agenda-eyebrow">
+                PORTAL DEL ESPECIALISTA
+            </span>
+
+            <h1>Mi agenda de citas</h1>
+
+            <p id="agenda-bienvenida">
+                Consulta tus citas asignadas y registra
+                los servicios atendidos.
+            </p>
+
+        </section>
+
+        <!-- Mensajes accesibles -->
+        <div id="agenda-status"
+             class="agenda-message"
+             role="status"
+             aria-live="polite">
+            Verificando sesión...
+        </div>
+
+        <div id="agenda-error"
+             class="agenda-message agenda-message-error"
+             role="alert"
+             hidden>
+        </div>
+
+        <!-- Solo se muestra después de validar el rol -->
+        <div id="agenda-content" hidden>
+
+            <!-- Resumen -->
+            <section class="agenda-summary"
+                     aria-label="Resumen de citas">
+
+                <article class="agenda-summary-card">
+                    <span>Total de citas</span>
+                    <strong id="agenda-total">0</strong>
+                </article>
+
+                <article class="agenda-summary-card">
+                    <span>Confirmadas</span>
+                    <strong id="agenda-confirmadas">0</strong>
+                </article>
+
+                <article class="agenda-summary-card">
+                    <span>Completadas</span>
+                    <strong id="agenda-completadas">0</strong>
+                </article>
+
+            </section>
+
+            <!-- Filtros -->
+            <section class="agenda-filter-panel">
+
+                <h2>Filtrar citas</h2>
+
+                <form id="agenda-filters"
+                      class="agenda-filter-form">
+
+                    <div class="agenda-field">
+
+                        <label for="agenda-fecha">
+                            Fecha
+                        </label>
+
+                        <input type="date" id="agenda-fecha">
+
+                    </div>
+
+                    <div class="agenda-field">
+
+                        <label for="agenda-estado">
+                            Estado
+                        </label>
+
+                        <select id="agenda-estado">
+                            <option value="">Todos los estados</option>
+                            <option value="confirmada">Confirmadas</option>
+                            <option value="completada">Completadas</option>
+                            <option value="cancelada">Canceladas</option>
+                        </select>
+
+                    </div>
+
+                    <div class="agenda-filter-actions">
+
+                        <button type="submit"
+                                id="agenda-buscar"
+                                class="agenda-primary-button">
+                            Buscar citas
+                        </button>
+
+                        <button type="button"
+                                id="agenda-limpiar"
+                                class="agenda-secondary-button">
+                            Limpiar
+                        </button>
+
+                    </div>
+
+                </form>
+
+                <p class="agenda-help">
+                    Deja la fecha vacía para consultar todas
+                    tus citas asignadas.
+                </p>
+
+            </section>
+
+            <!-- Listado -->
+            <section class="agenda-results"
+                     aria-labelledby="agenda-results-title">
+
+                <div class="agenda-results-header">
+
+                    <h2 id="agenda-results-title">
+                        Citas asignadas
+                    </h2>
+
+                    <span id="agenda-results-count">
+                        0 resultados
+                    </span>
+
+                </div>
+
+                <div id="agenda-list"
+                     class="agenda-list"
+                     aria-busy="false">
+                </div>
+
+                <!-- Estado vacío -->
+                <div id="agenda-empty"
+                     class="agenda-empty"
+                     hidden>
+
+                    <h3>No hay citas para mostrar</h3>
+
+                    <p>
+                        No tienes citas asignadas que coincidan
+                        con los filtros seleccionados.
+                    </p>
+
+                </div>
+
+                <!-- Paginación -->
+                <nav id="agenda-pagination"
+                     class="agenda-pagination"
+                     aria-label="Paginación de citas"
+                     hidden>
+
+                    <button type="button"
+                            id="agenda-anterior"
+                            class="agenda-secondary-button">
+                        Anterior
+                    </button>
+
+                    <span id="agenda-page">
+                        Página 1 de 1
+                    </span>
+
+                    <button type="button"
+                            id="agenda-siguiente"
+                            class="agenda-secondary-button">
+                        Siguiente
+                    </button>
+
+                </nav>
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- Confirmación de atención -->
+    <dialog id="agenda-dialog"
+            class="agenda-dialog"
+            aria-labelledby="agenda-dialog-title">
+
+        <h2 id="agenda-dialog-title">
+            Confirmar atención
+        </h2>
+
+        <p id="agenda-dialog-text">
+            ¿Deseas marcar esta cita como atendida?
+        </p>
+
+        <p class="agenda-help">
+            Esta acción cambiará el estado de la cita
+            a completada.
+        </p>
+
+        <div class="agenda-dialog-actions">
+
+            <button type="button"
+                    id="agenda-dialog-cancel"
+                    class="agenda-secondary-button">
+                Volver
+            </button>
+
+            <button type="button"
+                    id="agenda-dialog-confirm"
+                    class="agenda-primary-button">
+                Confirmar atención
+            </button>
+
+        </div>
+
+    </dialog>
+
+    <footer class="agenda-footer">
+
+        <p>SilkRoad Estética | Portal del especialista</p>
+
+        <small>
+            Gestión interna de citas y servicios.
+        </small>
+
+    </footer>
+
+</body>
+</html>

@@ -1,79 +1,99 @@
-Found 62 test(s).
-Creating test database for alias 'default'...
-System check identified no issues (0 silenced).
-...........BeautyAdvisor IA no disponible: La respuesta no trae JSON.
-.Falló la llamada a Gemini
-Traceback (most recent call last):
-  File "/home/cazuniga07/uni/proyecto_diseño/backend/apps/agente/asistente.py", line 302, in recomendar
-    mensaje, opciones, modelo = preguntar_a_gemini(servicio, texto, herramientas, ahora)
-                                ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/cazuniga07/uni/proyecto_diseño/backend/apps/agente/asistente.py", line 275, in preguntar_a_gemini
-    respuesta = cliente.models.generate_content(
-        model=modelo,
-        contents="Mensaje de la clienta (solo preferencia de horario):\n<<<\n" + texto + "\n>>>",
-        config=configuracion,
-    )
-  File "/home/cazuniga07/uni/proyecto_diseño/backend/apps/agente/tests/test_asistente.py", line 40, in generate_content
-    return RespuestaFalsa(self.guion(herramientas))
-                          ~~~~~~~~~~^^^^^^^^^^^^^^
-  File "/home/cazuniga07/uni/proyecto_diseño/backend/apps/agente/tests/test_asistente.py", line 191, in guion
-    raise ConnectionError("sin red")
-ConnectionError: sin red
-..Gemini modelo-a no respondió (503 UNAVAILABLE) en 0.0 s; se prueba el siguiente modelo.
-Gemini modelo-b no respondió (503 UNAVAILABLE) en 0.0 s; se prueba el siguiente modelo.
-BeautyAdvisor IA no disponible: Ningún modelo respondió (modelo-a: 503, modelo-b: 503).
-.Gemini modelo-saturado no respondió (503 UNAVAILABLE) en 0.0 s; se prueba el siguiente modelo.
-Gemini modelo-retirado no respondió (404 NOT_FOUND) en 0.0 s; se prueba el siguiente modelo.
-.BeautyAdvisor IA no disponible: No hay GEMINI_API_KEY configurada.
-....................../home/cazuniga07/uni/proyecto_diseño/backend/.venv/lib/python3.14/site-packages/jwt/api_jwt.py:149: InsecureKeyLengthWarning: The HMAC key is 28 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
-  return self._jws.encode(
-/home/cazuniga07/uni/proyecto_diseño/backend/.venv/lib/python3.14/site-packages/jwt/api_jwt.py:370: InsecureKeyLengthWarning: The HMAC key is 28 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
-  decoded = self.decode_complete(
-..................Pagos expirados: 1
-Pagos expirados: 0
-......
-----------------------------------------------------------------------
-Ran 62 tests in 7.110s
+Evidencia de pruebas automatizadas - SilkRoad Estética, Etapa 3
+Comando: cd backend && python manage.py test -v 2
+Entorno: Django 5.2, PostgreSQL 16, base de pruebas limpia creada por Django. Fecha: 02/12/2026
+Resultado: Ran 66 tests ... OK (todas pasan, ninguna falla ni error).
+Los mensajes 'BeautyAdvisor IA no disponible', 'Falló la llamada a Gemini' o 'Pagos expirados' que imprime la
+suite son esperados: vienen de pruebas que simulan a Gemini caído o reservas vencidas.
+Cobertura de código: ver cobertura.txt (91 %).
 
-OK
-Destroying test database for alias 'default'...
+[apps.administracion.tests.test_dsl]
+  OK  HorarioDSLTests.test_duracion_e_intervalo_son_independientes
+  OK  HorarioDSLTests.test_ejemplo_documentado
+  OK  HorarioDSLTests.test_reglas_y_posiciones
+  OK  HorarioDSLTests.test_tildes_y_advertencias
 
-Verificación de Gemini real mediante el endpoint del asistente
-HTTP 200 | origen: ia | modelo: gemini-3.5-flash-lite
+[apps.agente.tests.test_api]
+  OK  AgendaTests.test_cliente_reprograma_y_especialista_atiende
+  OK  AgendaTests.test_feriado_bloqueo_y_sin_alternativas
+  OK  AgendaTests.test_reserva_agente_y_cancelacion
 
-Guía de lectura de la evidencia
-===============================
+[apps.agente.tests.test_asistente]
+  OK  AsistenteTests.test_descarta_un_horario_inventado
+  OK  AsistenteTests.test_descarta_un_horario_que_se_ocupo_mientras_respondia
+  OK  AsistenteTests.test_el_cliente_sigue_abierto_mientras_usa_las_herramientas
+  OK  AsistenteTests.test_el_texto_de_la_clienta_va_delimitado
+  OK  AsistenteTests.test_herramientas_rechazan_fechas_fuera_de_rango
+  OK  AsistenteTests.test_limita_las_consultas_seguidas
+  OK  AsistenteTests.test_nunca_devuelve_mas_de_tres_opciones
+  OK  AsistenteTests.test_propone_horarios_que_salieron_de_las_herramientas
+  OK  AsistenteTests.test_respuesta_que_no_es_json_usa_las_reglas
+  OK  AsistenteTests.test_si_gemini_falla_responde_con_las_reglas
+  OK  AsistenteTests.test_si_todo_lo_propuesto_es_invalido_usa_las_reglas
+  OK  AsistenteTests.test_si_todos_los_modelos_fallan_usa_las_reglas
+  OK  AsistenteTests.test_si_un_modelo_falla_prueba_el_siguiente
+  OK  AsistenteTests.test_sin_llave_usa_las_reglas
+  OK  AsistenteTests.test_usa_las_reglas_como_herramienta
+  OK  AsistenteTests.test_valida_el_texto
 
-- Found 62 test(s). Django encontró 62 pruebas.
-- Creating test database for alias 'default'... Django creó una base temporal
-  para la conexión de pruebas.
-- System check identified no issues (0 silenced). Los chequeos iniciales de
-  Django terminaron sin problemas ni avisos silenciados.
-- Cada punto indica una prueba que pasó. Los mensajes del asistente y del
-  comando de pagos pueden aparecer intercalados entre los puntos.
-- La respuesta no trae JSON. Una prueba simula una respuesta con formato
-  inválido para verificar que el asistente use las reglas de respaldo.
-- Falló la llamada a Gemini / Traceback. Una prueba inyecta una excepción
-  para verificar que el asistente siga respondiendo cuando falla el modelo.
-  En asistente.py:302, recomendar llama a preguntar_a_gemini. En
-  asistente.py:275, se llama a generate_content. En test_asistente.py:40,
-  el cliente falso ejecuta el guion de la prueba. En test_asistente.py:191,
-  el guion ejecuta raise ConnectionError("sin red"). Las marcas ^ indican
-  las expresiones que Python estaba ejecutando. La prueba comprueba que
-  el asistente devuelve HTTP 200 con origen: reglas.
-- modelo-a y modelo-b, 503 UNAVAILABLE. Los dos modelos simulados fallan.
-  El asistente agota los reintentos y usa las reglas de respaldo.
-- modelo-saturado, 503, y modelo-retirado, 404. Otra prueba simula ambos
-  errores y verifica que se pruebe el siguiente modelo disponible.
-- No hay GEMINI_API_KEY configurada. Una prueba vacía la clave a propósito
-  para verificar el respaldo en un entorno sin credenciales.
-- InsecureKeyLengthWarning. La clave JWT de desarrollo tiene 28 bytes.
-  PyJWT recomienda al menos 32 para SHA-256. El aviso aparece tanto al
-  firmar como al verificar el token.
-- Pagos expirados: 1. La primera ejecución del comando procesa un pago vencido.
-- Pagos expirados: 0. Al repetir el comando, el mismo pago no se vuelve a procesar.
-- Ran 62 tests in 7.110s / OK. Pasaron las 62 pruebas, sin fallos ni errores.
-- Destroying test database for alias 'default'... Django eliminó la base
-  temporal al terminar.
-- HTTP 200 | origen: ia | modelo: gemini-3.5-flash-lite. En una consulta
-  aparte al endpoint del asistente, Gemini real generó la respuesta.
+[apps.catalogo.tests.test_api]
+  OK  CatalogoTests.test_filtros_combinados_buscan_en_nombre_y_descripcion_y_ordenan_por_precio
+  OK  CatalogoTests.test_paginacion_mantiene_totales_y_orden
+  OK  CatalogoTests.test_productos_inactivos_y_de_categorias_inactivas_no_son_publicos
+  OK  CatalogoTests.test_rechaza_rango_de_precios_invertido
+  OK  CatalogoTests.test_servicio_inactivo_se_oculta_del_listado_y_del_detalle
+
+[apps.citas.tests.test_atender]
+  OK  AtenderCitaTests.test_marca_atendida_una_cita_que_ya_paso
+  OK  AtenderCitaTests.test_no_marca_atendida_una_cita_futura
+  OK  AtenderCitaTests.test_no_marca_dos_veces
+  OK  AtenderCitaTests.test_no_marca_la_cita_de_otra_especialista
+
+[apps.citas.tests.test_restricciones]
+  OK  ReservasConcurrentesTests.test_100_solicitudes_producen_una_confirmada
+  OK  RestriccionesTests.test_mismo_especialista_en_otro_servicio_y_citas_contiguas
+
+[apps.comun.tests.test_permisos]
+  OK  PermisosPorRolTests.test_rol_autorizado_pasa_la_autorizacion
+  OK  PermisosPorRolTests.test_roles_sin_permiso_reciben_403
+  OK  PermisosPorRolTests.test_usuario_desactivado_no_entra
+  OK  PermisosPorRolTests.test_visitante_recibe_401_en_todo_lo_restringido
+  OK  RecursosAjenosTests.test_cita_ajena_no_se_cancela
+  OK  RecursosAjenosTests.test_direccion_ajena_no_se_ve_ni_se_modifica
+  OK  RecursosAjenosTests.test_pedido_ajeno_no_se_ve
+
+[apps.core.tests.test_carga_demo]
+  OK  CargaDemoTests.test_cada_producto_tiene_inventario_y_la_clienta_tiene_cita_proxima
+  OK  CargaDemoTests.test_carga_mas_de_50_registros_e_imprime_conteos
+  OK  CargaDemoTests.test_pedidos_coherentes_con_sus_lineas_y_pagos
+  OK  CargaDemoTests.test_se_puede_repetir_sin_duplicar
+  OK  CargaDemoTests.test_usuarios_de_los_tres_roles_pueden_entrar
+
+[apps.identidad.tests.test_api]
+  OK  IdentidadTests.test_recuperacion_es_de_un_solo_uso
+  OK  IdentidadTests.test_registro_login_y_token
+  OK  PerfilTests.test_actualizar_perfil_guarda_en_la_base
+  OK  PerfilTests.test_el_correo_no_se_cambia_por_esta_ruta
+  OK  PerfilTests.test_sin_sesion_responde_401
+  OK  PerfilTests.test_telefono_invalido_no_modifica_nada
+  OK  PerfilTests.test_yo_devuelve_los_datos_de_quien_inicio_sesion
+
+[apps.importacion.tests.test_api]
+  OK  ImportacionTests.test_vista_previa_confirmacion_y_repeticion
+
+[apps.inventario.tests.test_api]
+  OK  InventarioTests.test_ajuste_al_limite_de_reservas_registra_delta_y_version
+  OK  InventarioTests.test_ajuste_bajo_la_cantidad_reservada_no_cambia_el_inventario
+  OK  InventarioTests.test_filtro_stock_bajo_compara_existencias_libres_con_el_umbral
+
+[apps.pagos.tests.test_compra]
+  OK  CompraTests.test_ajuste_y_cancelacion_administrativa
+  OK  CompraTests.test_catalogo_y_webhook_con_reintento
+  OK  CompraTests.test_dos_clientes_compiten_por_la_ultima_unidad
+  OK  CompraTests.test_expiracion_libera_reserva
+  OK  CompraTests.test_simulacion_rechazada_libera_reserva
+
+[apps.pedidos.tests.test_carrito]
+  OK  CarritoTests.test_agrega_acumula_modifica_y_elimina_un_item
+  OK  CarritoTests.test_checkout_rechaza_stock_agotado_despues_de_agregar
+  OK  CarritoTests.test_fusion_con_stock_insuficiente_conserva_el_carrito
+  OK  CarritoTests.test_validacion_publica_agrupa_repetidos_y_descuenta_reservas

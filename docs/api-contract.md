@@ -2,7 +2,7 @@
 
 **Versión documental:** 2.0 — 01/12/2026. Revisión técnica propuesta para el cierre de Etapa 3.
 
-**Base de revisión:** ZIP de la rama main, revisión `163c256e9a87acbc394c6280f377546b9f38e244`.
+**Base:** código de la rama `main` de la entrega final de la Etapa 3.
 
 Contrato de la API REST entre la interfaz servida mediante Django Templates, HTML, CSS y JavaScript, y el backend Django + Django REST Framework. El sistema emplea un monolito modular con PostgreSQL. No requiere un frontend React independiente.
 
@@ -659,10 +659,10 @@ La aprobación de JP del 12/11/2026 corresponde a la versión 1.0; esta revisió
 
 ## 15. Evidencias, límites y cierre
 
-- El registro [pruebas.txt](evidencias/pruebas.txt) reporta 62 pruebas exitosas (7.110 s) y una consulta real de Gemini HTTP 200. No equivale a verificar cada operación ni a una nueva ejecución de esta revisión.
+- El registro [pruebas.txt](evidencias/pruebas.txt) reporta 66 pruebas exitosas, con 91 % de cobertura de código ([cobertura.txt](evidencias/cobertura.txt)). Los tiempos de respuesta medidos en local están en [rendimiento-local.txt](evidencias/rendimiento-local.txt).
 - [Carga de datos](evidencias/carga-datos-demo.txt), [vista previa ETL](evidencias/etl-vista-previa.png) e [importación aplicada](evidencias/etl-importacion-aplicada.png) son evidencias existentes.
 - La aplicación de notificaciones no tiene rutas propias registradas; el correo de recuperación usa el backend configurado. Confirmaciones automáticas de citas/pedidos no se acreditan por este contrato.
 - No se localizaron endpoints de gestión de roles, escritura de categorías ni reprogramación administrativa separada. El máximo de 10 unidades por producto es una constante de código, no una configuración administrativa expuesta.
 - No subir claves reales ni archivos `.env`. Revisar la advertencia de longitud de clave JWT reportada en la evidencia.
 
-Este contrato documenta el código localizado en el ZIP indicado; no modifica el repositorio ni certifica una instalación o ejecución nueva.
+Este contrato documenta la API tal como está implementada en el código de la entrega final.

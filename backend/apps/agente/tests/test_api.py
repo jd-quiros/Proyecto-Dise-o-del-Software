@@ -77,5 +77,9 @@ class AgendaTests(TestCase):
         self.api.force_authenticate(especialista)
         agenda = self.api.get("/api/v1/especialista/citas", {"fecha": self.fecha.isoformat()})
         self.assertEqual(agenda.data["total"], 1)
-        atendida = self.api.post(f"/api/v1/especialista/citas/{cita_id}/atender")
+        # Solo se marca atendida cuando la cita ya empezó: se simula estar a esa hora.
+        from unittest import mock
+
+        with mock.patch("django.utils.timezone.now", return_value=nuevo + timedelta(minutes=5)):
+            atendida = self.api.post(f"/api/v1/especialista/citas/{cita_id}/atender")
         self.assertEqual(atendida.data["estado"], "completada")

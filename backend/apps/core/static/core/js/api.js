@@ -216,6 +216,13 @@
         }
 
         const usuario = usuarioActual();
+
+        // El enlace a la agenda solo tiene sentido para el rol especialista.
+        const esEspecialista = Boolean(usuario && haySesion() && usuario.rol === "especialista");
+        for (const enlace of document.querySelectorAll('a[href="/agenda/"]')) {
+            enlace.style.display = esEspecialista ? "" : "none";
+        }
+
         if (!usuario || !haySesion()) {
             return;
         }

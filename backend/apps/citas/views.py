@@ -226,6 +226,9 @@ def cambiar_estado(usuario, cita_id, estado, motivo="", propia=False):
     if cita.estado != "confirmada":
         raise ErrorAPI(409, "transicion_invalida", "La cita no admite ese cambio.")
     ahora = timezone.now()
+    # Una cita no puede quedar atendida antes de que empiece (RF-12).
+    if estado == "completada" and cita.fecha_inicio > ahora:
+        raise ErrorAPI(409, "cita_futura", "La cita todavía no empieza; se puede marcar como atendida desde su hora de inicio.")
     Auditoria.objects.create(
         usuario=usuario, entidad="cita", accion=estado, identificador_registro=str(cita.pk),
         datos_anteriores=cita.estado, datos_nuevos=motivo or estado, fecha=ahora,

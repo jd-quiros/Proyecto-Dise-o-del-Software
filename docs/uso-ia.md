@@ -150,3 +150,52 @@ ajustaron los textos que decían "demostración".
 en el navegador (registro, reserva, conflicto de horario con dos sesiones y sugerencias del
 agente, compra con pago aprobado y rechazado, panel con un error de DSL y un CSV con filas
 inválidas); un cliente que entra al panel recibe 403 de la API.
+
+## Sesión 4 - 01/12/2026 - Correcciones de la retroalimentación y agente con IA (David)
+
+**Herramienta:** Claude (Anthropic), modelo Claude Opus 5.5.
+
+**Propósito:** atender la retroalimentación de la Etapa 2 y avanzar el código de la Etapa 3,
+punto por punto (Parte A de `docs/plan-etapa-3.md`).
+
+**Prompt o especificación relevante (resumen):** "Revisá el repositorio contra la
+retroalimentación y el enunciado de la Etapa 3, armá un plan por puntos y empecemos por los
+bugs que encontré (la cuenta muestra datos de otra persona)."
+
+**Resultado obtenido:**
+- Plan de ejecución por puntos y reparto entre integrantes (`docs/plan-etapa-3.md`).
+- Cuenta de usuario conectada a la API (`GET/PATCH /auth/yo`, direcciones reales) y corrección
+  del cierre de sesión inesperado (rotación del token de refresco).
+- BeautyAdvisor con Gemini: herramientas de solo lectura, validación de cada horario contra la
+  agenda, lista de modelos con cambio automático y respaldo por reglas.
+- Pruebas de permisos por rol, datos de demostración coherentes y eliminación de controles de
+  prototipo (carrito falso del inicio, recuperación de contraseña sin conectar, enlaces vacíos).
+- Defectos D-01 a D-13 registrados en el plan.
+
+**Modificaciones realizadas por David:** decisiones de alcance y orden de los puntos, elección
+de Gemini y del modelo, pruebas manuales en su computadora con la llave real (los errores 404,
+503 y 504 de Gemini que aparecieron llevaron a la lista de modelos y al tope de tiempo por
+modelo) y revisión visual de cada pantalla antes de cada commit.
+
+**Validación realizada:** 50 pruebas automáticas OK; recorridos en navegador a 1280 px y 375 px;
+consulta real a Gemini respondida en 1,4 s; comprobación de que las pruebas nuevas fallan con
+el código anterior.
+
+## Sesión 5 - 02/12/2026 - Revisión final de la entrega (David)
+
+**Herramienta:** Claude (Anthropic), modelo Claude Opus 5.5.
+
+**Propósito:** revisar los últimos commits del equipo contra la retroalimentación y el
+enunciado antes de entregar.
+
+**Resultado obtenido:**
+- Regla de negocio que faltaba: la especialista solo puede marcar como atendida una cita que ya
+  empezó (antes se podía marcar una cita futura); prueba nueva `citas/tests/test_atender.py`.
+- El enlace "Agenda" del menú solo se muestra al rol especialista.
+- Se quitaron las páginas `/checkout/` y `/mis-pedidos/detalle/`, que no estaban enlazadas y
+  mostraban la tienda por error (el checkout real está en `/carrito/`).
+- Evidencias: lista de las 66 pruebas, cobertura de código (91 %) y tiempos de respuesta
+  medidos en local (`docs/evidencias/`).
+
+**Validación realizada:** 66 pruebas automáticas OK en una base limpia; agenda probada con los
+tres roles en el navegador.

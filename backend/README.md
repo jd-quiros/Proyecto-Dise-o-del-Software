@@ -988,7 +988,7 @@ Según la evidencia almacenada en el repositorio:
 Salida registrada:
 
 ```text
-Ran 62 tests in 7.110s
+Ran 66 tests in 17.031s
 
 OK
 ```

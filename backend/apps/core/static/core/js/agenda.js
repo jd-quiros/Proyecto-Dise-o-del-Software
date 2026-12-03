@@ -575,7 +575,22 @@ document.addEventListener("DOMContentLoaded", function () {
 
         acciones.appendChild(indicador);
 
-        if (cita.estado === "confirmada") {
+        const yaEmpezo = new Date(cita.inicio).getTime() <= Date.now();
+
+        if (cita.estado === "confirmada" && !yaEmpezo) {
+
+            // El backend rechaza marcar atendida una cita que todavía no empieza.
+            acciones.appendChild(
+                crearElemento(
+                    "span",
+                    "agenda-help",
+                    "Se podrá marcar al iniciar la cita"
+                )
+            );
+
+        }
+
+        if (cita.estado === "confirmada" && yaEmpezo) {
 
             const boton = crearElemento(
                 "button",

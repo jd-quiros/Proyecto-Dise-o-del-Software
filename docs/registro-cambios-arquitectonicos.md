@@ -1244,7 +1244,7 @@ La evidencia automatizada incluida en el repositorio registra:
 Resultado registrado de la suite:
 
 ```text
-Ran 62 tests in 7.110s
+Ran 66 tests in 17.031s
 
 OK
 ```
@@ -1315,10 +1315,11 @@ Estos aspectos no deben presentarse como resultados validados sin evidencia corr
 | 1.x | 20/11/2026 | Incorporación de RCA-08 |
 | 1.x | 21/11/2026 | Actualización del frontend mediante plantillas Django |
 | 2.0 | 01/12/2026 | Actualización para Etapa 3 e incorporación propuesta de RCA-09 a RCA-12 |
+| 2.1 | 02/12/2026 | Revisión final: regla de atención solo para citas iniciadas, enlace de agenda por rol, retiro de páginas de compra sin uso y evidencias de cobertura (91 %) y rendimiento |
 
 La numeración de las revisiones intermedias se presenta de forma referencial, debido a que el registro anterior no establecía números de versión para cada modificación.
 
-La versión 2.0 queda pendiente de revisión y aprobación del equipo.
+La versión 2.1 corresponde a la entrega final de la Etapa 3, revisada por el equipo.
 
 ## 10. Conclusiones
 

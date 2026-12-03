@@ -1,0 +1,19 @@
+Medición local: servidor de desarrollo Django (runserver) + PostgreSQL 16, 1 cliente secuencial.
+Fecha: 02/12/2026 19:41. 50 solicitudes por ruta (después de 3 de calentamiento).
+
+Ruta                                              mediana      p95      máx
+GET /api/v1/servicios                                13 ms     17 ms     24 ms
+GET /api/v1/productos                                12 ms     17 ms     20 ms
+GET /api/v1/servicios/{id}/disponibilidad            15 ms     18 ms     24 ms
+GET / (página de inicio)                              1 ms      1 ms      2 ms
+GET /tienda/ (página)                                 1 ms      1 ms      2 ms
+GET /reservar/ (página)                               1 ms      1 ms      2 ms
+POST /api/v1/checkout (20 compras)                   23 ms     28 ms     75 ms
+
+Objetivos (Requerimientos): RNF-08 p95 de lectura <= 2000 ms y pantallas <= 3000 ms; RNF-09 checkout p95 <= 3000 ms.
+Resultado: todos los p95 medidos están muy por debajo del objetivo.
+Límites de esta medición: es local y con un solo cliente a la vez; no reemplaza la prueba de carga
+de RNF-11 (100 usuarios virtuales durante 10 minutos), que sigue pendiente. Las páginas se miden sin
+el tiempo de carga de imágenes y fuentes del navegador.
+BeautyAdvisor con Gemini real (RNF-25): 1,4 s en la prueba manual del 01/12/2026 con gemini-3.5-flash-lite
+(una muestra; no es un p95). Con Gemini caído, el respaldo por reglas responde en milisegundos.

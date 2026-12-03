@@ -199,3 +199,100 @@ enunciado antes de entregar.
 
 **Validación realizada:** 66 pruebas automáticas OK en una base limpia; agenda probada con los
 tres roles en el navegador.
+
+---
+
+## Sesión 4 - Etapa 3 - Revisión del frontend y cumplimiento de las correcciones (JP)
+
+**Responsable:** José Pablo Barrantes Hernández.
+
+**Herramienta:** ChatGPT (OpenAI).
+
+**Propósito:**
+- Analizar la retroalimentación del profesor correspondiente a la Etapa 2.
+- Identificar funcionalidades pendientes y oportunidades de mejora en el frontend.
+- Revisar la consistencia entre la interfaz, el backend y las especificaciones del proyecto.
+- Verificar el cumplimiento de los requerimientos de la Etapa 3.
+
+**Prompt o especificación relevante (resumen de la conversación):**
+- "Revisa el estado actual del proyecto y compáralo con las correcciones del profesor."
+- "Identifica qué funcionalidades faltan por implementar según el enunciado de la Etapa 3."
+- "Revisa la integración entre el frontend y el backend."
+- "Indica qué aspectos del repositorio deben actualizarse antes de la entrega final."
+
+**Resultado obtenido:**
+- Identificación de inconsistencias entre la arquitectura documentada y la implementación real.
+- Revisión de los recorridos de reserva, carrito, checkout, perfil, agenda del especialista y panel administrativo.
+- Identificación de limitaciones relacionadas con accesibilidad, diseño responsive y evidencias de funcionamiento.
+- Identificación de un posible defecto en el tratamiento del atributo de imagen durante la creación administrativa de servicios.
+- Lista de actividades necesarias para cerrar la Etapa 3.
+
+**Decisiones tomadas:**
+- Mantener Django Templates, HTML, CSS y JavaScript como tecnologías del frontend, en concordancia con la implementación existente.
+- Priorizar la integración de los recorridos principales sobre la incorporación de funcionalidades fuera del alcance académico.
+- Diferenciar las funcionalidades implementadas de aquellas que todavía requieren validación o presentan cumplimiento parcial.
+
+**Modificaciones realizadas:**
+- Se ajustaron las recomendaciones al alcance real del producto.
+- Se descartaron propuestas que implicaban cambios arquitectónicos innecesarios.
+- Se organizaron los pendientes según su importancia para la entrega final.
+
+**Validación realizada:**
+- Inspección del código fuente y de la estructura del repositorio.
+- Comparación con los requerimientos funcionales y no funcionales.
+- Revisión de las correcciones solicitadas por el profesor.
+- Consulta de las evidencias de pruebas disponibles en el repositorio.
+
+---
+
+## Sesión 5 - 02/12/2026 - Revisión final, presentación ejecutiva (JP)
+
+**Responsable:** José Pablo Barrantes Hernández.
+
+**Herramienta:** ChatGPT (OpenAI).
+
+**Propósito:**
+- Evaluar el cumplimiento de los entregables oficiales de la Etapa 3.
+- Verificar que las correcciones de la Etapa 2 fueran atendidas.
+- Revisar el contenido de la presentación ejecutiva.
+
+**Prompt o especificación relevante (resumen de la conversación):**
+- "Este es el estado del proyecto, usa el enunciado de la Etapa 3 y las correcciones para ver si está todo implementado."
+- "¿Qué cosas me faltarían según el enunciado del proyecto?"
+
+**Resultado obtenido:**
+- Matriz de cumplimiento de los diez entregables oficiales.
+- Comparación del estado del proyecto con las observaciones del profesor.
+- Identificación de pendientes de documentación, validación y evidencias.
+- Revisión de la presentación ejecutiva según los tres momentos de evaluación: Elevator Pitch, exposición del análisis y desarrollo, y defensa técnica.
+- Recomendaciones para incorporar diagramas, capturas reales y demostraciones del producto.
+
+**Modificaciones realizadas:**
+- Se diferenciaron los entregables obligatorios de las recomendaciones adicionales de la retroalimentación anterior.
+- Se priorizaron las actividades necesarias para el cierre del proyecto.
+- Se mantuvo el formato institucional utilizado en la documentación técnica.
+- Se incorporó un anexo fotográfico con tres espacios para evidencias del trabajo realizado.
+
+**Validación realizada:**
+- Comparación con el enunciado oficial de la Etapa 3.
+- Revisión del contenido de la presentación ejecutiva.
+- Inspección de la documentación y las evidencias disponibles en el repositorio.
+
+---
+
+## Metodología de uso de IA (JP - Frontend y documentación)
+
+La inteligencia artificial se utilizó como herramienta de apoyo para la revisión técnica, el análisis de requerimientos, la identificación de inconsistencias y la elaboración de borradores de documentación.
+
+El trabajo se realizó de manera iterativa, proporcionando como contexto el enunciado, las especificaciones originales, la retroalimentación del profesor y las versiones disponibles del repositorio.
+
+Se aplicaron los siguientes principios:
+
+1. Utilizar el código fuente como referencia para documentar la implementación real.
+2. Conservar las decisiones y los identificadores establecidos en las especificaciones originales.
+3. Revisar las propuestas generadas antes de incorporarlas a los documentos del proyecto.
+4. Evitar declarar como implementadas funcionalidades que no cuentan con respaldo en el código.
+5. Diferenciar los resultados de pruebas registrados de las validaciones pendientes.
+6. Mantener la responsabilidad humana sobre las decisiones técnicas y los artefactos entregados.
+
+La IA facilitó la organización y actualización de la documentación, pero no sustituyó la responsabilidad del estudiante sobre la implementación, revisión, validación y defensa técnica del proyecto.

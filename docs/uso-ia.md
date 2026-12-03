@@ -202,7 +202,7 @@ tres roles en el navegador.
 
 ---
 
-## Sesión 4 - Etapa 3 - Revisión del frontend y cumplimiento de las correcciones (JP)
+## Sesión 6 - Etapa 3 - Revisión del frontend y cumplimiento de las correcciones (JP)
 
 **Responsable:** José Pablo Barrantes Hernández.
 
@@ -245,7 +245,7 @@ tres roles en el navegador.
 
 ---
 
-## Sesión 5 - 02/12/2026 - Revisión final, presentación ejecutiva (JP)
+## Sesión 7 - 02/12/2026 - Revisión final, presentación ejecutiva (JP)
 
 **Responsable:** José Pablo Barrantes Hernández.
 

@@ -5,6 +5,10 @@ Resultado: Ran 66 tests ... OK (todas pasan, ninguna falla ni error).
 Los mensajes 'BeautyAdvisor IA no disponible', 'Falló la llamada a Gemini' o 'Pagos expirados' que imprime la
 suite son esperados: vienen de pruebas que simulan a Gemini caído o reservas vencidas.
 Cobertura de código: ver cobertura.txt (91 %).
+Nota de trazabilidad: varios documentos PDF citan la ejecución del 01/12/2026 (62 pruebas). La versión
+final del repositorio tiene 66: las 4 adicionales (apps.citas.tests.test_atender) se agregaron en la
+revisión final del 02/12/2026 junto con la regla de que solo se marca como atendida una cita que ya
+empezó (registro de cambios, versión 2.1).
 
 [apps.administracion.tests.test_dsl]
   OK  HorarioDSLTests.test_duracion_e_intervalo_son_independientes
